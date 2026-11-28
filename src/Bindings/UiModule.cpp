@@ -11,6 +11,7 @@
 
 /* Internal */
 #include "Definition.h"
+#include "VoidColor/ColorEngine.h"
 #include "VoidCore/Serialization.h"
 #include "VoidMediaPlayer/Media/MediaBridge.h"
 #include "VoidMediaPlayer/Player/PlayerBridge.h"
@@ -88,7 +89,7 @@ void BindUi(py::module_& m)
         .def("active_viewer", &PlayerBridge::ActiveViewer, py::return_value_policy::reference)
         .def("set_volume", &PlayerBridge::SetVolume, py::arg("volume"))
         .def("reset_media_layer", &PlayerBridge::ResetMediaLayer, py::arg("layer"))
-        .def("set_color_display", &PlayerBridge::SetDisplay, py::arg("display"));
+        .def("color_engine", &PlayerBridge::ColorController, py::return_value_policy::reference_internal);
 
     /* Viewer Buffer */
     py::class_<ViewerBuffer>(m, "Viewer")
