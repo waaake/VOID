@@ -28,9 +28,12 @@ public:
     QString WorkingSpace() const;
     QString ActiveView() const { return m_View; };
     QString ActiveDisplay() const { return m_Display; }
+    bool IsInverseDirection() const { return m_InverseDirection; }
 
+    void SetWorkingSpace(const QString& colorspace);
     void SetDisplay(const QString& display);
     void SetView(const QString& view);
+    void SetInverse(bool inverse);
 
     QString VersionDescription() const;
 
@@ -43,6 +46,7 @@ private:
     QString m_View;
     QString m_Display;
     ColorProcessor& m_Processor;
+    bool m_InverseDirection;
 };
 
 VOID_NAMESPACE_CLOSE

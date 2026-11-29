@@ -19,6 +19,7 @@ namespace OCIO = OCIO_NAMESPACE;
 ColorEngine::ColorEngine(QObject* parent)
     : QObject(parent)
     , m_Processor(ColorProcessor::Instance())
+    , m_InverseDirection(false)
 {
     Init();
 }
@@ -56,12 +57,12 @@ void ColorEngine::Init()
         }
     }
 
-    m_Processor.ResetDisplay();
-
     /// Setup the defaults
     const std::string& display = m_Processor.DefaultDisplay();
     m_View = m_Processor.DefaultView(display).c_str();
     m_Display = display.c_str();
+
+    m_Processor.Set(display, m_View.toStdString(), m_InverseDirection);
 }
 
 QStringList ColorEngine::Roles() const
@@ -112,12 +113,20 @@ QString ColorEngine::WorkingSpace() const
     return m_Processor.WorkingSpace().c_str();
 }
 
+void ColorEngine::SetWorkingSpace(const QString& colorspace)
+{
+    m_Processor.SetWorkingSpace(colorspace.toStdString());
+    m_Processor.Set(m_Display.toStdString(), m_View.toStdString(), m_InverseDirection);
+
+    emit updated();
+}
+
 void ColorEngine::SetDisplay(const QString& display)
 {
     m_Display = display;
     const std::string& d = display.toStdString();
     m_View = m_Processor.DefaultView(d).c_str();
-    m_Processor.Set(d, m_View.toStdString());
+    m_Processor.Set(d, m_View.toStdString(), m_InverseDirection);
 
     emit displayChanged();
     emit updated();
@@ -126,11 +135,17 @@ void ColorEngine::SetDisplay(const QString& display)
 void ColorEngine::SetView(const QString& view)
 {
     m_View = view;
-    // const std::string& d = m_Display.toStdString();
-    // const std::string& v = view.toStdString();
-    m_Processor.Set(m_Display.toStdString(), view.toStdString());
+    m_Processor.Set(m_Display.toStdString(), view.toStdString(), m_InverseDirection);
 
     emit viewChanged();
+    emit updated();
+}
+
+void ColorEngine::SetInverse(bool inverse)
+{
+    m_InverseDirection = inverse;
+    m_Processor.Set(m_Display.toStdString(), m_View.toStdString(), m_InverseDirection);
+
     emit updated();
 }
 
