@@ -62,7 +62,9 @@ public:
      * Set Display for the processor
      */
     void Set(const std::string& display);
-    void Set(const std::string& display, const std::string& view);
+    void Set(const std::string& display, const std::string& view, bool inverse = false);
+
+    void SetWorkingSpace(const std::string& colorspace);
 
     void ResetDisplay();
 

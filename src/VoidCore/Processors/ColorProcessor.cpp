@@ -119,9 +119,20 @@ void ColorProcessor::Set(const std::string& display)
     Create(OCIO_NAMESPACE::ROLE_SCENE_LINEAR, display);
 }
 
-void ColorProcessor::Set(const std::string& display, const std::string& view)
+void ColorProcessor::Set(const std::string& display, const std::string& view, bool inverse)
 {
-    Create(OCIO_NAMESPACE::ROLE_SCENE_LINEAR, display, view);
+    OCIO::ConstProcessorRcPtr processor = m_Config->getProcessor(
+        s_Workingspace.c_str(),
+        display.c_str(),
+        view.c_str(),
+        static_cast<OCIO::TransformDirection>(inverse)
+    );
+    m_GProcessor = processor->getDefaultGPUProcessor();
+}
+
+void ColorProcessor::SetWorkingSpace(const std::string& colorspace)
+{
+    s_Workingspace = colorspace;
 }
 
 void ColorProcessor::ResetDisplay()
