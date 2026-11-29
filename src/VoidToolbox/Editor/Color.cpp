@@ -46,6 +46,8 @@ void ColorConfigEditor::Refresh()
     m_WorkingSpaceCombo->setCurrentText(m_Engine->WorkingSpace());
     m_DisplayCombo->setCurrentText(m_Engine->ActiveDisplay());
     m_ViewCombo->setCurrentText(m_Engine->ActiveView());
+
+    m_InverseCheckBox->setChecked(m_Engine->IsInverseDirection());
 }
 
 void ColorConfigEditor::Build()
@@ -70,6 +72,7 @@ void ColorConfigEditor::Setup()
     Refresh();
 
     // To ColorEngine
+    connect(m_WorkingSpaceCombo, &QComboBox::currentTextChanged, m_Engine, &ColorEngine::SetWorkingSpace);
     connect(m_DisplayCombo, &QComboBox::currentTextChanged, this, [this](const QString& display) -> void
     {
         m_Engine->SetDisplay(display);
@@ -79,6 +82,7 @@ void ColorConfigEditor::Setup()
         m_ViewCombo->setCurrentText(m_Engine->ActiveView());
     });
     connect(m_ViewCombo, &QComboBox::currentTextChanged, m_Engine, &ColorEngine::SetView);
+    connect(m_InverseCheckBox, &QCheckBox::toggled, m_Engine, &ColorEngine::SetInverse);
 
     // From ColorEngine
     connect(m_Engine, &ColorEngine::viewChanged, this, [this]() -> void
