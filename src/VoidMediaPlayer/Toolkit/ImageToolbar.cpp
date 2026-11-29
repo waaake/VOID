@@ -6,6 +6,7 @@
 
 /* Internal */
 #include "ImageToolbar.h"
+#include "VoidColor/ColorEngine.h"
 #include "VoidIconForge/IconForge.h"
 #include "VoidQExtensions/Frame.h"
 #include "VoidQExtensions/Tooltip.h"

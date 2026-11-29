@@ -6,6 +6,7 @@
 
 /* Internal */
 #include "WorkspaceManager.h"
+#include "VoidColor/ColorEngine.h"
 #include "VoidComponents/View.h"
 #include "VoidComponents/Widget.h"
 #include "VoidObjects/Preferences/Preferences.h"
