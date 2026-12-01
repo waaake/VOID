@@ -45,7 +45,7 @@ public: /* Enums */
     };
 
 public:
-    explicit ViewerBuffer(TimelineController* controller, QObject* parent = nullptr);
+    ViewerBuffer(TimelineController* controller, std::string&& name, QObject* parent = nullptr);
     ~ViewerBuffer();
 
     /// ImageData

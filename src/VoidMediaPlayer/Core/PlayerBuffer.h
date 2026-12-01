@@ -21,23 +21,6 @@ class VOID_API PlayerBuffer : public QObject
 {
     Q_OBJECT
 public:
-    /**
-     * Describes the playing components on the Buffer
-     * The components are Media Clip
-     * Track from a Sequence
-     * The entire sequence which means all tracks are included and their priority
-     * are controlled by the sequence itself
-     */
-    enum class PlayableComponent
-    {
-        Sequence,
-        Track,
-        Clip,
-        Playlist,
-        Grid
-    };
-
-public:
     PlayerBuffer(QObject* parent = nullptr);
 
     /// Attribs

@@ -53,9 +53,9 @@ private:
 
 /// ViewerBuffer
 
-ViewerBuffer::ViewerBuffer(TimelineController* controller, QObject* parent)
+ViewerBuffer::ViewerBuffer(TimelineController* controller, std::string&& name, QObject* parent)
     : PlayerBuffer(parent)
-    , m_Name("Viewer")
+    , m_Name(std::move(name))
     , m_Color(130, 110, 190)    // Purple
     , m_TimelineController(controller)
     , m_MaxMemory(VoidPreferences::Instance().GetCacheMemory() * 1024 * 1024 * 1024) // 1 GB by default
