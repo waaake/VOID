@@ -80,13 +80,16 @@ void WorkspaceManager::Init()
     // Task View
     m_TaskQueue = new TaskView;
 
+    // Main Player
+    Player* player = _PlayerBridge.NewPlayer();
+
     // Sequencer
     m_Sequencer = new SequencerTimeline(_PlayerBridge.TimeController());
     m_Spreadsheet = new Spreadsheet;
     m_Spreadsheet->SetContext(m_Sequencer->Context());
 
     manager.RegisterDock(m_MediaLister, "Media View");
-    manager.RegisterDock(_PlayerBridge.ActivePlayer(), "Viewer");
+    manager.RegisterDock(player, "Viewer");
     manager.RegisterDock(m_ScriptEditor, "Script Editor");
     manager.RegisterDock(m_MetadataViewer, "Metadata Viewer");
     manager.RegisterDock(m_PlayLister, "Playlist View");
