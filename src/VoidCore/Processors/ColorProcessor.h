@@ -105,6 +105,7 @@ public:
     void Process(const MediaColor& color, const FloatImage& image);
 
     std::string FromMediaColorspace(const MediaColor& color) const;
+    void Reset();
 
 private:
     // std::unordered_map

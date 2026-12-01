@@ -133,6 +133,9 @@ void ColorProcessor::Set(const std::string& display, const std::string& view, bo
 void ColorProcessor::SetWorkingSpace(const std::string& colorspace)
 {
     s_Workingspace = colorspace;
+
+    // Reset any color processors that have been set as they now need to work with the updated working space
+    MediaColorProcessor::Instance().Reset();
 }
 
 void ColorProcessor::ResetDisplay()
@@ -287,6 +290,12 @@ std::string MediaColorProcessor::FromMediaColorspace(const MediaColor& color) co
         return "Rec.2100-HLG - Display";
     else /// For now, going with SRGB as default
         return "sRGB - Texture";
+}
+
+void MediaColorProcessor::Reset()
+{
+    m_Processor = nullptr;
+    m_Processors.clear();
 }
 
 OCIO::ConstProcessorRcPtr MediaColorProcessor::Processor(const MediaColor& color)
