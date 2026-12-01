@@ -32,6 +32,7 @@ public:
     PlayerBridge& operator=(PlayerBridge&&) = delete;
 
     static PlayerBridge& Instance();
+    Player* NewPlayer();
     inline Player* ActivePlayer() const { return m_Player; }
     inline ViewerBuffer* ActiveViewer() const { return m_Player->ActiveViewer(); }
     TimelineController* TimeController() { return m_TimelineController; }
@@ -104,7 +105,7 @@ public:
     inline void TranscodeMedia() { m_Player->TranscodeMedia(); }
 
 signals:
-    void playComponentUpdated(const PlayerBuffer::PlayableComponent&);
+    void playComponentUpdated(const PlayableComponent&);
 
 private: /* Members */
     Player* m_Player;

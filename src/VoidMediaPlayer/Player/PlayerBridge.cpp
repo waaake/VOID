@@ -12,9 +12,6 @@ PlayerBridge::PlayerBridge()
     m_TimelineController = new TimelineController(this);
     m_ColorEngine = new ColorEngine;
 
-    m_Player = new Player(m_TimelineController);
-    m_Player->SetupColor(m_ColorEngine);
-
     m_Playlist = new Playlist();
 }
 
@@ -25,9 +22,6 @@ PlayerBridge::~PlayerBridge()
      * as this belongs to an internal layout from that, so that internally
      * marks this for deletion when the layout is destroyed
      */
-    // m_Player->deleteLater();
-    // delete m_Player;
-    // m_Player = nullptr;
 
     m_ColorEngine->deleteLater();
     delete m_ColorEngine;
@@ -48,6 +42,12 @@ PlayerBridge& PlayerBridge::Instance()
     return instance;
 }
 
+Player* PlayerBridge::NewPlayer()
+{
+    m_Player = new Player(m_TimelineController, m_ColorEngine);
+    return m_Player;
+}
+
 void PlayerBridge::SetDisplay(const std::string& display)
 {
     m_ColorEngine->SetDisplay(display.c_str());
@@ -56,31 +56,31 @@ void PlayerBridge::SetDisplay(const std::string& display)
 void PlayerBridge::SetMedia(const SharedMediaClip& media)
 {
     m_Player->SetMedia(media);
-    emit playComponentUpdated(PlayerBuffer::PlayableComponent::Clip);
+    emit playComponentUpdated(PlayableComponent::Clip);
 }
 
 void PlayerBridge::SetMedia(const SharedMediaClip& media, const PlayerViewBuffer& buffer)
 {
     m_Player->SetMedia(media, buffer);
-    emit playComponentUpdated(PlayerBuffer::PlayableComponent::Clip);
+    emit playComponentUpdated(PlayableComponent::Clip);
 }
 
 void PlayerBridge::SetMedia(const std::vector<SharedMediaClip>& media)
 {
     m_Player->SetMedia(media);
-    emit playComponentUpdated(PlayerBuffer::PlayableComponent::Clip);
+    emit playComponentUpdated(PlayableComponent::Clip);
 }
 
 void PlayerBridge::SetMedia(const std::vector<SharedMediaClip>& media, const PlayerViewBuffer& buffer)
 {
     m_Player->SetMedia(media, buffer);
-    emit playComponentUpdated(PlayerBuffer::PlayableComponent::Clip);
+    emit playComponentUpdated(PlayableComponent::Clip);
 }
 
 void PlayerBridge::SetSequence(const SharedPlaybackSequence& sequence)
 {
     m_Player->SetSequence(sequence);
-    emit playComponentUpdated(PlayerBuffer::PlayableComponent::Sequence);
+    emit playComponentUpdated(PlayableComponent::Sequence);
 }
 
 void PlayerBridge::InitMenu(MenuSystem* menuSystem)
