@@ -438,7 +438,11 @@ void BindCore(py::module_& m)
 
             return false;
         },
-        py::arg("display"));
+        py::arg("display"))
+        .def("filepath", [](ColorEngine* e) -> std::string
+        {
+            return e->Filepath().toStdString();
+        });
 }
 
 } // namespace bindings
