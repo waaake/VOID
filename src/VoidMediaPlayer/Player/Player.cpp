@@ -9,7 +9,7 @@
 #include "Player.h"
 #include "Internal/Descriptors.h"
 #include "VoidAudio/Core/Engine.h"
-#include "VoidBridge/Engine.h"
+#include "VoidBridge/Globals.h"
 #include "VoidColor/ColorEngine.h"
 #include "VoidCore/Timekeeper.h"
 #include "VoidCore/Media/Renderer.h"
@@ -34,7 +34,7 @@ Player::Player(TimelineController* tcon, ColorEngine* ceng, QWidget* parent)
     Connect();
     // m_AudioEngine = new AudioEngine;
     // If we have the player invoked with audio, only then start the underlying device (audio client)
-    if (_EngineBridge.AudioEnabled())
+    if (EngineGlobals::AudioEnabled())
         InitAudio();
 }
 
