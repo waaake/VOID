@@ -32,14 +32,12 @@ public:
     PlayerBridge& operator=(PlayerBridge&&) = delete;
 
     static PlayerBridge& Instance();
-    Player* NewPlayer();
+    Player* NewPlayer(ColorEngine* ceng);
     inline Player* ActivePlayer() const { return m_Player; }
     inline ViewerBuffer* ActiveViewer() const { return m_Player->ActiveViewer(); }
     TimelineController* TimeController() { return m_TimelineController; }
 
-    /// Temp
-    void SetDisplay(const std::string& display);
-    ColorEngine* ColorController() { return m_ColorEngine; }
+    ColorEngine* ColorController() { return m_Player->ColorController(); }
 
     void InitMenu(MenuSystem* menuSystem);
     inline void Clear() { m_Player->Clear(); }
@@ -111,7 +109,6 @@ private: /* Members */
     Player* m_Player;
     Playlist* m_Playlist;
     TimelineController* m_TimelineController;
-    ColorEngine* m_ColorEngine;
 };
 
 #define _PlayerBridge PlayerBridge::Instance()
