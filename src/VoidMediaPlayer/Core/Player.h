@@ -22,6 +22,7 @@ public:
     PlayerCore(TimelineController* tcon, ColorEngine* ceng);
     ~PlayerCore();
 
+    ColorEngine* ColorController() { return m_ColorEngine; }
     ViewerBuffer* ActiveViewer() const { return m_ActiveViewBuffer; }
     void SetVolume(int volume);
 
