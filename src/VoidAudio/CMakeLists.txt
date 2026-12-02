@@ -55,8 +55,4 @@ target_link_libraries(
 )
 endif()
 
-if (APPLE)
-    target_link_libraries(VoidAudio PRIVATE swresample)
-endif()
-
 target_compile_definitions(VoidAudio PRIVATE VOID_LIB)
