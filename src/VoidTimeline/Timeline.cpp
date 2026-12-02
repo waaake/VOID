@@ -12,7 +12,7 @@
 
 /* Internal */
 #include "Timeline.h"
-#include "VoidBridge/Engine.h"
+#include "VoidBridge/Globals.h"
 #include "VoidIconForge/IconForge.h"
 #include "VoidQExtensions/Tooltip.h"
 #include "VoidQExtensions/Frame.h"
@@ -214,7 +214,7 @@ void Timeline::Connect()
 
 void Timeline::Setup()
 {
-	SetFramerate(_EngineBridge.Framerate());
+	SetFramerate(EngineGlobals::Framerate());
 	SetFrame(m_Timeslider->minimum());
 	m_PlayTimer.setTimerType(Qt::PreciseTimer);
 
@@ -244,8 +244,8 @@ void Timeline::Setup()
 	m_InTimeEdit->Set(m_Timekeeper.DisplayStart());
 	m_OutTimeEdit->Set(m_Timekeeper.DisplayEnd());
 
-	m_VolumeButton->setEnabled(_EngineBridge.AudioEnabled());
-	if (_EngineBridge.AudioEnabled())
+	m_VolumeButton->setEnabled(EngineGlobals::AudioEnabled());
+	if (EngineGlobals::AudioEnabled())
 		m_VolumeButton->setToolTip(
 			ToolTipString("Adjust Volume", "Controls the player volume levels.")
 		);
