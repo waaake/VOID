@@ -38,6 +38,7 @@ void ColorEngine::Init()
     {
         VOID_LOG_INFO("Using Color Config from Environment.");
         m_Processor.SetConfig(ColorProcessor::Config::Environment);
+        m_Type = ColorProcessor::Config::Environment;
     }
     else
     {
@@ -47,6 +48,7 @@ void ColorEngine::Init()
         {
             VOID_LOG_INFO("Using Builtin Color Config.");
             m_Processor.SetConfig(ColorProcessor::Config::Builtin);
+            m_Type = ColorProcessor::Config::Builtin;
         }
         else
         {
@@ -54,6 +56,7 @@ void ColorEngine::Init()
             QByteArray data = ff.readAll();
             std::istringstream stream(data.toStdString());
             m_Processor.SetConfig(stream);
+            m_Type = ColorProcessor::Config::Internal;
         }
     }
 
@@ -152,6 +155,17 @@ void ColorEngine::SetInverse(bool inverse)
 QString ColorEngine::VersionDescription() const
 {
     return QString("OpenColorIO v%1").arg(OCIO_VERSION_FULL_STR);
+}
+
+QString ColorEngine::Filepath() const
+{
+    if (m_Type == ColorProcessor::Config::File)
+        return m_ConfigFile;
+    
+    if (m_Type == ColorProcessor::Config::Environment)
+        return QString(std::getenv("OCIO"));
+
+    return {};
 }
 
 VOID_NAMESPACE_CLOSE

@@ -36,6 +36,7 @@ public:
     void SetInverse(bool inverse);
 
     QString VersionDescription() const;
+    QString Filepath() const;
 
 signals:
     void displayChanged();
@@ -45,7 +46,9 @@ signals:
 private:
     QString m_View;
     QString m_Display;
+    QString m_ConfigFile;
     ColorProcessor& m_Processor;
+    ColorProcessor::Config m_Type;
     bool m_InverseDirection;
 };
 
