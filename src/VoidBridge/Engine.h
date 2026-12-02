@@ -21,12 +21,7 @@ public:
     static VoidEngineBridge& Instance();
 
     void QueueTask(Task* task) { emit taskQueued(task); }
-    float Framerate() const { return m_Framerate; }
-    void SetFramerate(float framerate) { m_Framerate = framerate; }
-    std::string FramerateString() const;
-
-    bool AudioEnabled() const { return m_Audio; }
-    void ToggleAudio(bool enable) { m_Audio = enable; }
+    // std::string FramerateString() const;
 
     bool IsDarkTheme() const { return m_Dark; }
     void SetLuminance(bool isdark) { m_Dark = isdark; }
@@ -35,8 +30,6 @@ signals:
     void taskQueued(Task*);
 
 private:
-    float m_Framerate { 24.f };
-    bool m_Audio { false };
     bool m_Dark { false };
 };
 

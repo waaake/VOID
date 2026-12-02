@@ -28,8 +28,6 @@ namespace UIGlobals {
     VOID_API Player* GetActivePlayer();
     VOID_API MetadataViewer* GetMetadataViewer();
     VOID_API SequencerTimeline* GetSequencer();
-    VOID_API void ToggleAudio(bool enable);
-    VOID_API void SetFramerate(float rate);
     VOID_API void SetLuminance(const QColor& color);
     VOID_API bool IsDarkTheme();
     VOID_API void QueueTask(Task* task);

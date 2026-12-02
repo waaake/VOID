@@ -116,9 +116,9 @@ void VoidEngine::Setup(QApplication& app)
     app.setWindowIcon(QIcon(QPixmap::fromImage(icon.scaled(128, 128, Qt::KeepAspectRatio, Qt::SmoothTransformation))));
 
     if (m_Args.framerate > 0)
-        UIGlobals::SetFramerate(m_Args.framerate);
+        EngineGlobals::SetFramerate(m_Args.framerate);
 
-    UIGlobals::ToggleAudio(m_Args.audio);
+    EngineGlobals::ToggleAudio(m_Args.audio);
 
     // Init Color config
     EngineGlobals::InitColorEngine();
