@@ -18,6 +18,7 @@
 #include "VoidCore/Writers/Registration.h"
 #include "VoidConformer/Rules/Registration.h"
 
+#include "VoidBridge/Globals.h"
 #include "VoidCore/Profiler.h"
 #include "VoidObjects/Core/Threads.h"
 #include "VoidObjects/Preferences/Preferences.h"
@@ -121,7 +122,7 @@ void VoidEngine::Setup(QApplication& app)
     UIGlobals::ToggleAudio(m_Args.audio);
 
     // Init Color config
-    ColorConfig::Init();
+    EngineGlobals::InitColorEngine();
 }
 
 void VoidEngine::Initialize()
