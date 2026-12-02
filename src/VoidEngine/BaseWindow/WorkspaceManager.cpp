@@ -6,6 +6,7 @@
 
 /* Internal */
 #include "WorkspaceManager.h"
+#include "VoidBridge/Globals.h"
 #include "VoidColor/ColorEngine.h"
 #include "VoidComponents/View.h"
 #include "VoidComponents/Widget.h"
@@ -81,7 +82,7 @@ void WorkspaceManager::Init()
     m_TaskQueue = new TaskView;
 
     // Main Player
-    Player* player = _PlayerBridge.NewPlayer();
+    Player* player = _PlayerBridge.NewPlayer(EngineGlobals::ColorController());
 
     // Sequencer
     m_Sequencer = new SequencerTimeline(_PlayerBridge.TimeController());
