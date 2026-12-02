@@ -24,7 +24,6 @@
 #include "VoidObjects/Preferences/Preferences.h"
 #include "VoidEngine/BaseWindow/StartupWindow.h"
 #include "VoidEngine/Engine/Bridge.h"
-#include "VoidEngine/Engine/Color.h"
 #include "VoidEngine/Engine/Globals.h"
 #include "VoidEngine/Engine/Controller.h"
 
