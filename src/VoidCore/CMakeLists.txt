@@ -5,6 +5,7 @@ find_package(Boost REQUIRED)
 # Build Core Library
 set(SOURCES
     FormatForge.cpp
+    Globals.cpp
     Identity.h
     ImageData.cpp
     Logging.cpp
