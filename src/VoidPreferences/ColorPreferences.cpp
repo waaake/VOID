@@ -1,6 +1,9 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
+/* Qt */
+#include <QFileDialog>
+
 /* Internal */
 #include "ColorPreferences.h"
 #include "VoidObjects/Preferences/Preferences.h"
@@ -18,9 +21,9 @@ ColorPreferences::ColorPreferences(QWidget* parent)
 
 void ColorPreferences::Reset()
 {
-    const VoidPreferences& pref = VoidPreferences::Instance();
-
-    m_FileEdit->setText(pref.GetSetting(Settings::ColorConfigFile).toString());
+    /// We want that our config combo be always fetched from the current active config,
+    /// this gives the users an accurate representation as to what's the current config
+    m_FileEdit->setText(VoidPreferences::Instance().GetSetting(Settings::ColorConfigFile).toString());
 }
 
 void ColorPreferences::Save()
@@ -66,6 +69,13 @@ void ColorPreferences::Setup()
         const bool enabled = static_cast<ColorProcessor::Config>(index) == ColorProcessor::Config::File;
         m_FileEdit->setEnabled(enabled);
         m_ChooseButton->setEnabled(enabled);
+    });
+
+    connect(m_ChooseButton, &QPushButton::clicked, this, [this]() -> void
+    {
+        QString filename = QFileDialog::getOpenFileName(this, "Browse Color Config", "", "Color Config Files (*.ocio)");
+        if (filename.isEmpty()) return;
+        m_FileEdit->setText(filename);
     });
 }
 
