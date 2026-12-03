@@ -26,9 +26,10 @@ public: /* Enum */
     enum class Config
     {
         Builtin,
-        Environment,
         Internal,
-        File
+        Environment,
+        File,
+        None
     };
 
 public:
