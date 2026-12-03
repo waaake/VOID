@@ -25,6 +25,8 @@ namespace Settings
     constexpr auto LastBrowsedLocation = "recents/browsed";
     constexpr auto DefaultWorkspace = "ui/workspace";
     constexpr auto LastPythonScript = "ui/pyscript";
+    constexpr auto ColorConfigType = "color/configType";
+    constexpr auto ColorConfigFile = "color/configFile";
 }
 
 class VOID_API VoidPreferences : public QObject
