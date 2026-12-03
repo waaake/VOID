@@ -19,8 +19,6 @@ ColorPreferences::ColorPreferences(QWidget* parent)
 void ColorPreferences::Reset()
 {
     const VoidPreferences& pref = VoidPreferences::Instance();
-    int index = pref.GetSetting(Settings::ColorConfigType).toInt();
-    m_ConfigCombo->setCurrentIndex(index);
 
     m_FileEdit->setText(pref.GetSetting(Settings::ColorConfigFile).toString());
 }
@@ -55,10 +53,12 @@ void ColorPreferences::Setup()
 {
     const ColorEngine* e = EngineGlobals::ColorController();
     const ColorProcessor::Config& c = e->ActiveConfig();
-    m_ConfigCombo->addItems( {"Built-in", "VOID-default", "Environment", "Custom"} );
+    m_ConfigCombo->addItems({ "Built-in", "VOID-default", "Environment", "Custom", "Disabled" });
     m_ConfigCombo->setCurrentIndex(static_cast<int>(c));
 
     m_FileEdit->setEnabled(c == ColorProcessor::Config::File);
+    m_FileEdit->setPlaceholderText("Custom OCIO Config");
+
     m_ChooseButton->setEnabled(c == ColorProcessor::Config::File);
 
     connect(m_ConfigCombo, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, [this](int index) -> void
