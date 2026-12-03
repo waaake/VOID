@@ -18,7 +18,7 @@ VOID_NAMESPACE_OPEN
  */
 
 static const char* s_VertexShaderSrc = R"(
-#version 330 core
+#version 410 core
 layout (location = 0) in vec2 position;
 layout (location = 1) in vec2 v_TexCoord;
 
@@ -34,7 +34,7 @@ void main() {
 std::string ComparisonFragmentShader(const std::string& ocioShader)
 {
     std::string fragmentShaderSrc = R"(
-#version 330 core
+#version 410 core
 in vec2 TexCoord;
 out vec4 FragColor;
 

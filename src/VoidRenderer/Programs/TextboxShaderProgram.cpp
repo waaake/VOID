@@ -14,7 +14,7 @@ VOID_NAMESPACE_OPEN
  * Shaders to be used for Textbox Rendering
  */
 static const char* s_VertexShaderSrc = R"(
-#version 330 core
+#version 410 core
 layout (location = 0) in vec2 position;
 
 out vec2 FragPos;
@@ -28,7 +28,7 @@ void main() {
 )";
 
 static const char* s_FragmentShaderSrc = R"(
-#version 330 core
+#version 410 core
 in vec2 FragPos;
 out vec4 FragColor;
 

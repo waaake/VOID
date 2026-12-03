@@ -14,7 +14,7 @@ VOID_NAMESPACE_OPEN
  * Lines Shaders -- The lines controlling the Actions on the Viewport
  */
 static const char* s_VertexShaderSrc = R"(
-#version 330 core
+#version 410 core
 layout (location = 0) in vec3 position;
 
 uniform mat4 uMVP;
@@ -25,7 +25,7 @@ void main() {
 )";
 
 static const char* s_FragmentShaderSrc = R"(
-#version 330 core
+#version 410 core
 out vec4 FragColor;
 
 uniform vec3 uColor;

@@ -14,7 +14,7 @@ VOID_NAMESPACE_OPEN
  * Shaders to be used for Text Rendering
  */
 static const char* s_VertexShaderSrc = R"(
-#version 330 core
+#version 410 core
 layout (location = 0) in vec2 position;
 layout (location = 1) in vec2 vTexCoord;
 out vec2 TexCoord;
@@ -29,7 +29,7 @@ void main() {
 )";
 
 static const char* s_FragmentShaderSrc = R"(
-#version 330 core
+#version 410 core
 in vec2 TexCoord;
 out vec4 FragColor;
 
