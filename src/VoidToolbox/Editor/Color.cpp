@@ -55,11 +55,11 @@ void ColorConfigEditor::Build()
     m_WorkingSpaceCombo = new QComboBox;
     m_DisplayCombo = new QComboBox;
     m_ViewCombo = new QComboBox;
-    m_InverseCheckBox = new QCheckBox("Inverse");
+    m_InverseCheckBox = new QCheckBox("Invert Direction");
 
-    AddControl({ "working_space", "Working Space", m_WorkingSpaceCombo });
-    AddControl({ "display", "Display", m_DisplayCombo });
-    AddControl({ "view", "View", m_ViewCombo });
+    AddControl({ "working_space", "Working Space", m_WorkingSpaceCombo }, 1, 2);
+    AddControl({ "display", "Display Device", m_DisplayCombo });
+    AddControl({ "view", "View Transform", m_ViewCombo });
     AddControl({ "inverse", m_InverseCheckBox });
 
     AddSeparator();
