@@ -9,6 +9,7 @@
 #include "VoidCore/Processors/ColorProcessor.h"
 #include "VoidIconForge/IconForge.h"
 #include "VoidColor/ColorEngine.h"
+#include "VoidQExtensions/Tooltip.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -68,7 +69,15 @@ void ColorController2::Build()
 
     m_SettingsButton = new QToolButton(this);
     m_SettingsButton->setAutoRaise(true);
-    m_SettingsButton->setIcon(IconForge::GetIcon(IconType::icon_manufacturing, _DARK_COLOR(QPalette::Text, 100)));
+
+    QIcon icon;
+	icon.addPixmap(
+        IconForge::GetPixmap(IconType::icon_manufacturing, _DARK_COLOR(QPalette::Text, 190)), QIcon::Disabled
+    );
+	icon.addPixmap(
+        IconForge::GetPixmap(IconType::icon_manufacturing, _DARK_COLOR(QPalette::Text, 120)), QIcon::Normal
+    );
+    m_SettingsButton->setIcon(icon);
 
     m_Layout->addWidget(m_ViewController);
     m_Layout->addWidget(m_SettingsButton);
@@ -78,10 +87,33 @@ void ColorController2::Build()
 void ColorController2::Reset()
 {
     const QSignalBlocker blocker(m_ViewController);
-
     m_ViewController->clear();
-    m_ViewController->addItems(m_Engine->Views());
-    m_ViewController->setCurrentText(m_Engine->ActiveView());
+
+    if (m_Engine->Enabled())
+    {
+        m_ViewController->addItems(m_Engine->Views());
+        m_ViewController->setCurrentText(m_Engine->ActiveView());
+
+        setEnabled(true);
+        m_ViewController->setToolTip(ToolTipString("View Transform", "Select OCIO display view transform to apply."));
+        m_SettingsButton->setToolTip(ToolTipString("OCIO Display Settings", "Configure OCIO Settings"));
+    }
+    else
+    {
+        setEnabled(false);
+        m_ViewController->setToolTip(
+            ToolTipString(
+                "View Transform",
+                "Color Management is currently Disabled. Enable them via VOID Preferences."
+            )
+        );
+        m_SettingsButton->setToolTip(
+            ToolTipString(
+                "OCIO Display Settings",
+                "Color Management is currently Disabled. Enable them via VOID Preferences."
+            )
+        );
+    }
 }
 
 VOID_NAMESPACE_CLOSE
