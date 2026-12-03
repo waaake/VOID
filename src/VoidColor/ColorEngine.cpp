@@ -31,11 +31,15 @@ bool ColorEngine::Init()
 {
     const VoidPreferences& pref = VoidPreferences::Instance();
     const auto config = static_cast<ColorProcessor::Config>(pref.GetSetting(Settings::ColorConfigType).toInt());
-    // auto config = ColorProcessor::Config::Internal;
     if (config == ColorProcessor::Config::File)
     {
         auto file = pref.GetSetting(Settings::ColorConfigFile).toString();
         return Init(ColorProcessor::Config::File, file.toStdString());
+    }
+    if (config == ColorProcessor::Config::None)
+    {
+        Disable();
+        return true;
     }
 
     return Init(config);
@@ -199,6 +203,25 @@ QString ColorEngine::Filepath() const
         return QString(std::getenv("OCIO"));
 
     return {};
+}
+
+void ColorEngine::Enable()
+{
+    VOID_LOG_INFO("Using Builtin Color Config.");
+    m_Processor.SetConfig(ColorProcessor::Config::Builtin);
+    m_Type = ColorProcessor::Config::Builtin;
+
+    SetupDefaults();
+}
+
+void ColorEngine::Disable()
+{
+    m_Processor.Disable();
+    m_Type = ColorProcessor::Config::None;
+
+    emit displayChanged();
+    emit viewChanged();
+    emit updated();
 }
 
 void ColorEngine::SetupDefaults()

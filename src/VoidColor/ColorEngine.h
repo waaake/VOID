@@ -41,6 +41,9 @@ public:
     QString Filepath() const;
 
     ColorProcessor::Config ActiveConfig() const { return m_Type; }
+    void Enable();
+    void Disable();
+    bool Enabled() const { return m_Type < ColorProcessor::Config::None; }
 
 signals:
     void displayChanged();
