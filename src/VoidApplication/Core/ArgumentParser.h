@@ -22,6 +22,7 @@ struct EngineArguments
     bool basic = false;
     bool audio = false;
     bool help = false;
+    bool color = true;
 };
 
 EngineArguments ParseArgs(int argc, char** argv);

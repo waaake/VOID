@@ -30,6 +30,8 @@ EngineArguments ParseArgs(int argc, char** argv)
             args.audio = true;
         else if ("--help" == arg)
             args.help = true;
+        else if ("--disable_color_management" == arg)
+            args.color = false;
     }
 
     return args;
