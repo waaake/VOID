@@ -2,6 +2,7 @@ set(SOURCES
     PreferencesUI.cpp
 
     CachePreferences.cpp
+    ColorPreferences.cpp
     GeneralPreferences.cpp
     MediaViewPreferences.cpp
     PlayerPreferences.cpp
