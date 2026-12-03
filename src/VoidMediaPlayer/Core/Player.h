@@ -16,7 +16,7 @@ class ColorEngine;
 class ViewerBuffer;
 class TimelineController;
 
-class PlayerCore
+class VOID_API PlayerCore
 {
 public:
     PlayerCore(TimelineController* tcon, ColorEngine* ceng);

@@ -28,7 +28,7 @@ class TimelineController;
 class VoidRenderer;
 class VoidPlaceholderRenderer;
 
-class PlayerWidget : public QWidget, public PlayerCore
+class VOID_API PlayerWidget : public QWidget, public PlayerCore
 {
 //     Q_OBJECT
 
