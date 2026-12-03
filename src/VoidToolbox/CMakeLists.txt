@@ -3,6 +3,7 @@ set(SOURCES
     Editor/Controls/Field.cpp
 
     # Editors
+    Editor/Color.cpp
     Editor/Editor.cpp
     Editor/Effects.cpp
     Editor/Media.cpp
@@ -28,6 +29,7 @@ set(SOURCES
 # Windows needs the headers to be able to link against the meta object generated for the Q_OBJECT translations
 if (WIN32)
     list(APPEND SOURCES
+        ../VoidColor/ColorEngine.h
         ../VoidObjects/Effects/Effects.h
         ../VoidObjects/Core/Entity.h
         ../VoidObjects/Core/Task.h
@@ -63,6 +65,7 @@ target_include_directories(
 target_link_libraries(
     VoidToolbox
     PUBLIC
+    VoidColor
     VoidCore
     VoidObjects
     VoidQExtensions

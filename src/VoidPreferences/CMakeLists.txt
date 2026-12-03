@@ -11,6 +11,7 @@ set(SOURCES
 # Windows needs the headers to be able to link against the meta object generated for the Q_OBJECT translations
 if (WIN32)
     list(APPEND SOURCES
+        ../VoidColor/ColorEngine.h
         ../VoidObjects/Preferences/Preferences.h
     )
 endif()
@@ -31,8 +32,11 @@ target_include_directories(
 target_link_libraries(
     VoidPreferences
     PUBLIC
+    VoidBridge
+    VoidColor
     VoidCore
     VoidObjects
+    VoidQExtensions
 )
 
 target_link_libraries(

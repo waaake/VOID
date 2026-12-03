@@ -13,6 +13,12 @@ set(SOURCES
     Commands/TagCommands.cpp
     Commands/EffectCommands.cpp
 
+    # Core
+    Core/AudioStreamBuffer.cpp
+    Core/Player.cpp
+    Core/PlayerBuffer.cpp
+    Core/ViewerBuffer.cpp
+
     # Media
     Media/MediaBridge.cpp
     Media/MediaLister.cpp
@@ -28,13 +34,8 @@ set(SOURCES
     Media/Delegates/ThumbnailDelegate.cpp
 
     # Player
-    Player/AudioStreamBuffer.cpp
-    Player/OverlayWidget.cpp
     Player/Player.cpp
     Player/PlayerBridge.cpp
-    Player/PlayerBuffer.cpp
-    Player/PlayerWidget.cpp
-    Player/ViewerBuffer.cpp
 
     # Playlist
     Playlist/PlayLister.cpp
@@ -60,6 +61,10 @@ set(SOURCES
     Toolkit/ImageToolbar.cpp
     Toolkit/LayerController.cpp
     Toolkit/ViewerController.cpp
+
+    # Player Widgets
+    Widgets/OverlayWidget.cpp
+    Widgets/PlayerWidget.cpp
 )
 
 # Windows needs the headers to be able to link against the meta object generated for the Q_OBJECT translations
@@ -73,6 +78,7 @@ endif()
 if (WIN32)
 list(APPEND SOURCES
         ../VoidBridge/Engine.h
+        ../VoidColor/ColorEngine.h
         ../VoidMenuSystem/MenuSystem.h
         ../VoidObjects/Core/Task.h
         ../VoidObjects/Core/Entity.h
