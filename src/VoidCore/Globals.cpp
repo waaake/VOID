@@ -15,6 +15,11 @@ void ToggleColorManagement(bool enable)
     g_ColorManagementEnabled = enable;
 }
 
+bool ColorManagementEnabled()
+{
+    return g_ColorManagementEnabled;
+}
+
 } // CoreGlobals
 
 VOID_NAMESPACE_CLOSE

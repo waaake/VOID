@@ -11,10 +11,10 @@ VOID_NAMESPACE_OPEN
 
 namespace CoreGlobals {
 
-extern bool g_ColorManagementEnabled;
+extern VOID_API bool g_ColorManagementEnabled;
 
 VOID_API void ToggleColorManagement(bool enable);
-VOID_API inline bool ColorManagementEnabled() { return g_ColorManagementEnabled; }
+VOID_API bool ColorManagementEnabled();
 
 } // namespace CoreGlobals
 
