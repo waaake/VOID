@@ -3,7 +3,6 @@ set(SOURCES
     Editor/Controls/Field.cpp
 
     # Editors
-    Editor/Color.cpp
     Editor/Editor.cpp
     Editor/Effects.cpp
     Editor/Media.cpp
@@ -30,9 +29,16 @@ set(SOURCES
 if (WIN32)
     list(APPEND SOURCES
         ../VoidObjects/Effects/Effects.h
+        ../VoidObjects/Core/Entity.h
         ../VoidObjects/Core/Task.h
+        ../VoidObjects/Media/MediaClip.h
         ../VoidObjects/Media/Tag.h
+        ../VoidObjects/Models/Framerate.h
+        ../VoidObjects/Models/TagModel.h
         ../VoidObjects/Models/TagMetadataModel.h
+        ../VoidObjects/Sequence/Sequence.h
+        ../VoidObjects/Sequence/Track.h
+        ../VoidObjects/Sequence/TrackItem.h
         ../VoidQExtensions/Frame.h
         ../VoidQExtensions/LineEdit.h
         ../VoidQExtensions/PushButton.h
@@ -57,7 +63,6 @@ target_include_directories(
 target_link_libraries(
     VoidToolbox
     PUBLIC
-    VoidColor
     VoidCore
     VoidObjects
     VoidQExtensions
