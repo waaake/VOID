@@ -1,8 +1,12 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
+/* STD */
+#include <format>
+
 /* Internal */
 #include "ColorProcessor.h"
+#include "VoidCore/Globals.h"
 #include "VoidCore/Logging.h"
 
 namespace OCIO = OCIO_NAMESPACE;
@@ -121,6 +125,9 @@ void ColorProcessor::Set(const std::string& display)
 
 void ColorProcessor::Set(const std::string& display, const std::string& view, bool inverse)
 {
+    // Ensure that Colormanagement is enabled
+    CoreGlobals::ToggleColorManagement(true);
+
     OCIO::ConstProcessorRcPtr processor = m_Config->getProcessor(
         s_Workingspace.c_str(),
         display.c_str(),
@@ -128,6 +135,13 @@ void ColorProcessor::Set(const std::string& display, const std::string& view, bo
         static_cast<OCIO::TransformDirection>(inverse)
     );
     m_GProcessor = processor->getDefaultGPUProcessor();
+}
+
+void ColorProcessor::Disable()
+{
+    VOID_LOG_INFO("Disabling Color Management");
+    m_GProcessor.reset();
+    CoreGlobals::ToggleColorManagement(false);
 }
 
 void ColorProcessor::SetWorkingSpace(const std::string& colorspace)
@@ -145,15 +159,16 @@ void ColorProcessor::ResetDisplay()
 
 std::string ColorProcessor::Shader(const std::string& function) const
 {
-    OCIO::GpuShaderDescRcPtr shaderDesc = OCIO::GpuShaderDesc::CreateShaderDesc();
-    shaderDesc->setLanguage(OCIO::GPU_LANGUAGE_GLSL_1_3);
-    shaderDesc->setFunctionName(function.c_str());
+    if (CoreGlobals::ColorManagementEnabled())
+    {
+        OCIO::GpuShaderDescRcPtr shaderDesc = OCIO::GpuShaderDesc::CreateShaderDesc();
+        shaderDesc->setLanguage(OCIO::GPU_LANGUAGE_GLSL_1_3);
+        shaderDesc->setFunctionName(function.c_str());
+        m_GProcessor->extractGpuShaderInfo(shaderDesc);
+        return shaderDesc->getShaderText();
+    }
 
-    /* Get the gpu shader info */
-    m_GProcessor->extractGpuShaderInfo(shaderDesc);
-
-    /* The Fragment Shader Code */
-    return shaderDesc->getShaderText();
+    return DefaultShader(function);
 }
 
 void ColorProcessor::ProcessImage(float* pixels, int width, int height, int channels, const std::string& outcolorspace) const
@@ -185,6 +200,11 @@ void ColorProcessor::ProcessImage(float* pixels, int width, int height, int chan
 //     OCIO::PackedImageDesc imgdesc(pixels, width, height, channels);
 //     cpuproc->apply(imgdesc);
 // }
+
+std::string ColorProcessor::DefaultShader(const std::string& function) const
+{
+    return std::format("vec4 {}(vec4 color) {{ return color; }}", function);
+}
 
 /// MediaColorProcessor
 
@@ -249,14 +269,14 @@ void MediaColorProcessor::Process(const MediaColor& color, const FloatImage& ima
 {
     /// OCIO PackadImageDesc only works for channels >=3 and channels greater than 4 are ignored
     /// but it actually throws if channels are anything apart from these two values
-    if (image->channels < 3 || image->channels > 4)
-        return;
-
-    OCIO::ConstProcessorRcPtr processor = Processor(color);
-
-    OCIO::PackedImageDesc desc(image->Writable(), image->width, image->height, image->channels);
-    processor->getDefaultCPUProcessor()->apply(desc);
-    // processor->getOptimizedCPUProcessor(OCIO::OptimizationFlags::OPTIMIZATION_LOSSLESS)->apply(desc);
+    if (CoreGlobals::ColorManagementEnabled() && (image->channels == 3 || image->channels == 4))
+    {
+        OCIO::ConstProcessorRcPtr processor = Processor(color);
+    
+        OCIO::PackedImageDesc desc(image->Writable(), image->width, image->height, image->channels);
+        processor->getDefaultCPUProcessor()->apply(desc);
+        // processor->getOptimizedCPUProcessor(OCIO::OptimizationFlags::OPTIMIZATION_LOSSLESS)->apply(desc);
+    }
 }
 
 std::string MediaColorProcessor::FromMediaColorspace(const MediaColor& color) const

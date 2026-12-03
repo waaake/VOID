@@ -66,6 +66,7 @@ public:
      */
     void Set(const std::string& display);
     void Set(const std::string& display, const std::string& view, bool inverse = false);
+    void Disable();
 
     void SetWorkingSpace(const std::string& colorspace);
 
@@ -84,6 +85,9 @@ public:
 protected:
     OCIO_NAMESPACE::ConstConfigRcPtr m_Config;
     OCIO_NAMESPACE::ConstGPUProcessorRcPtr m_GProcessor;
+
+private:
+    std::string DefaultShader(const std::string& function) const;
 };
 
 /// @brief Processes color for media to normalize the colorspace of the media in VOID
