@@ -18,7 +18,7 @@ extern float g_Framerate;
 extern bool g_AudioEnabled;
 
 VOID_API inline ColorEngine* ColorController() { return g_ColorEngine; }
-VOID_API void InitColorEngine();
+VOID_API void InitColorEngine(bool enable = true);
 VOID_API void SetFramerate(float rate);
 VOID_API inline float Framerate() { return g_Framerate; }
 VOID_API void ToggleAudio(bool enable);
