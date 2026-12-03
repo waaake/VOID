@@ -14,6 +14,11 @@ ColorEngine* g_ColorEngine  = nullptr;
 float g_Framerate           = 24.f;
 bool g_AudioEnabled         = false;
 
+ColorEngine* ColorController()
+{
+    return g_ColorEngine;
+}
+
 void InitColorEngine(bool enable)
 {
     g_ColorEngine = new ColorEngine;
@@ -30,9 +35,19 @@ void SetFramerate(float rate)
     g_Framerate = rate;
 }
 
+float Framerate()
+{
+    return g_Framerate;
+}
+
 void ToggleAudio(bool enable)
 {
     g_AudioEnabled = enable;
+}
+
+bool AudioEnabled()
+{
+    return g_AudioEnabled;
 }
 
 } // EngineGlobals

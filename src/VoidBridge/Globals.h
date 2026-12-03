@@ -13,16 +13,16 @@ class ColorEngine;
 
 namespace EngineGlobals {
 
-extern ColorEngine* g_ColorEngine;
-extern float g_Framerate;
-extern bool g_AudioEnabled;
+extern VOID_API ColorEngine* g_ColorEngine;
+extern VOID_API float g_Framerate;
+extern VOID_API bool g_AudioEnabled;
 
-VOID_API inline ColorEngine* ColorController() { return g_ColorEngine; }
+VOID_API ColorEngine* ColorController();
 VOID_API void InitColorEngine(bool enable = true);
 VOID_API void SetFramerate(float rate);
-VOID_API inline float Framerate() { return g_Framerate; }
+VOID_API float Framerate();
 VOID_API void ToggleAudio(bool enable);
-VOID_API inline bool AudioEnabled() { return g_AudioEnabled; }
+VOID_API bool AudioEnabled();
 
 } // namespace EngineGlobals
 
