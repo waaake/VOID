@@ -19,7 +19,9 @@ class VOID_API ColorEngine : public QObject
     Q_OBJECT
 public:
     explicit ColorEngine(QObject* parent = nullptr);
-    void Init();
+    /// @brief Inits from VOID Settings/Preferences
+    bool Init();
+    bool Init(const ColorProcessor::Config& type, const std::string& file = "");
 
     QStringList Roles() const;
     QStringList Views() const;
@@ -38,6 +40,8 @@ public:
     QString VersionDescription() const;
     QString Filepath() const;
 
+    ColorProcessor::Config ActiveConfig() const { return m_Type; }
+
 signals:
     void displayChanged();
     void viewChanged();
@@ -50,6 +54,10 @@ private:
     ColorProcessor& m_Processor;
     ColorProcessor::Config m_Type;
     bool m_InverseDirection;
+
+private:
+    void SetupDefaults();
+    void Reset();
 };
 
 VOID_NAMESPACE_CLOSE

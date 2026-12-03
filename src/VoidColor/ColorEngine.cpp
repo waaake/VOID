@@ -3,6 +3,7 @@
 
 /* STD */
 #include <sstream>
+#include <filesystem>
 
 /* Qt */
 #include <QByteArray>
@@ -11,6 +12,7 @@
 /* Internal */
 #include "ColorEngine.h"
 #include "VoidCore/Logging.h"
+#include "VoidObjects/Preferences/Preferences.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -20,52 +22,83 @@ ColorEngine::ColorEngine(QObject* parent)
     : QObject(parent)
     , m_Processor(ColorProcessor::Instance())
     , m_InverseDirection(false)
+    , m_Type(ColorProcessor::Config::None)
 {
-    Init();
+    connect(&VoidPreferences::Instance(), &VoidPreferences::updated, this, &ColorEngine::Reset);
 }
 
-void ColorEngine::Init()
+bool ColorEngine::Init()
 {
-    VOID_LOG_INFO("Initializing Color Config");
-
-    /// Config Setup
-    /// Order
-    /// 1. Environment, if available
-    /// 2. Internal VOID OCIO config
-    /// 3. If that fails, we use Builtin OCIO config
-    const char* env_ = std::getenv("OCIO");
-    if (env_)
+    const VoidPreferences& pref = VoidPreferences::Instance();
+    const auto config = static_cast<ColorProcessor::Config>(pref.GetSetting(Settings::ColorConfigType).toInt());
+    // auto config = ColorProcessor::Config::Internal;
+    if (config == ColorProcessor::Config::File)
     {
-        VOID_LOG_INFO("Using Color Config from Environment.");
-        m_Processor.SetConfig(ColorProcessor::Config::Environment);
-        m_Type = ColorProcessor::Config::Environment;
+        auto file = pref.GetSetting(Settings::ColorConfigFile).toString();
+        return Init(ColorProcessor::Config::File, file.toStdString());
     }
-    else
+
+    return Init(config);
+}
+
+bool ColorEngine::Init(const ColorProcessor::Config& type, const std::string& file)
+{
+    if (type == ColorProcessor::Config::File)
     {
-        // As byte array
-        QFile ff(":resources/config/void-default.ocio");
-        if (!ff.open(QIODevice::ReadOnly))
+        VOID_LOG_INFO("Trying to load OCIO Config from file: {}", file);
+        if (std::filesystem::is_regular_file(file))
         {
-            VOID_LOG_INFO("Using Builtin Color Config.");
-            m_Processor.SetConfig(ColorProcessor::Config::Builtin);
-            m_Type = ColorProcessor::Config::Builtin;
+            m_ConfigFile = file.c_str();
+            m_Type = ColorProcessor::Config::File;
+            m_Processor.SetConfig(file);
+
+            SetupDefaults();
+            return true;
         }
-        else
+        return false;
+    }
+
+    if (type == ColorProcessor::Config::Environment)
+    {
+        const char* env_ = std::getenv("OCIO");
+        if (env_)
+        {
+            VOID_LOG_INFO("Using Color Config from Environment.");
+            m_Processor.SetConfig(ColorProcessor::Config::Environment);
+            m_Type = ColorProcessor::Config::Environment;
+
+            SetupDefaults();
+            return true;
+        }
+
+        return false;
+    }
+
+    if (type == ColorProcessor::Config::Internal)
+    {
+        QFile ff(":resources/config/void-default.ocio");
+        if (ff.open(QIODevice::ReadOnly))
         {
             VOID_LOG_INFO("Using Void Default Color Config.");
             QByteArray data = ff.readAll();
             std::istringstream stream(data.toStdString());
             m_Processor.SetConfig(stream);
             m_Type = ColorProcessor::Config::Internal;
+
+            SetupDefaults();
+            return true;
         }
+
+        return false;
     }
 
-    /// Setup the defaults
-    const std::string& display = m_Processor.DefaultDisplay();
-    m_View = m_Processor.DefaultView(display).c_str();
-    m_Display = display.c_str();
+    /// Default
+    VOID_LOG_INFO("Using Builtin Color Config.");
+    m_Processor.SetConfig(ColorProcessor::Config::Builtin);
+    m_Type = ColorProcessor::Config::Builtin;
 
-    m_Processor.Set(display, m_View.toStdString(), m_InverseDirection);
+    SetupDefaults();
+    return true;
 }
 
 QStringList ColorEngine::Roles() const
@@ -86,7 +119,7 @@ QStringList ColorEngine::Views() const
 {
     QStringList v;
     const OCIO::ConstConfigRcPtr& config = m_Processor.OCIOConfig();
-    
+
     const std::string& display = m_Display.toStdString();
     const int num = config->getNumViews(display.c_str());
     v.reserve(num);
@@ -161,11 +194,34 @@ QString ColorEngine::Filepath() const
 {
     if (m_Type == ColorProcessor::Config::File)
         return m_ConfigFile;
-    
+
     if (m_Type == ColorProcessor::Config::Environment)
         return QString(std::getenv("OCIO"));
 
     return {};
+}
+
+void ColorEngine::SetupDefaults()
+{
+    /// Setup the defaults
+    const std::string& display = m_Processor.DefaultDisplay();
+    m_View = m_Processor.DefaultView(display).c_str();
+    m_Display = display.c_str();
+
+    m_Processor.Set(display, m_View.toStdString(), m_InverseDirection);
+
+    emit displayChanged();
+    emit viewChanged();
+    emit updated();
+}
+
+void ColorEngine::Reset()
+{
+    auto config = static_cast<ColorProcessor::Config>(VoidPreferences::Instance().GetSetting(Settings::ColorConfigType).toInt());
+    if (config == m_Type)
+        return;
+
+    Init();
 }
 
 VOID_NAMESPACE_CLOSE
