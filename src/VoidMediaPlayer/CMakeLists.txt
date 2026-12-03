@@ -13,12 +13,6 @@ set(SOURCES
     Commands/TagCommands.cpp
     Commands/EffectCommands.cpp
 
-    # Core
-    Core/AudioStreamBuffer.cpp
-    Core/Player.cpp
-    Core/PlayerBuffer.cpp
-    Core/ViewerBuffer.cpp
-
     # Media
     Media/MediaBridge.cpp
     Media/MediaLister.cpp
@@ -34,8 +28,13 @@ set(SOURCES
     Media/Delegates/ThumbnailDelegate.cpp
 
     # Player
+    Player/AudioStreamBuffer.cpp
+    Player/OverlayWidget.cpp
     Player/Player.cpp
     Player/PlayerBridge.cpp
+    Player/PlayerBuffer.cpp
+    Player/PlayerWidget.cpp
+    Player/ViewerBuffer.cpp
 
     # Playlist
     Playlist/PlayLister.cpp
@@ -61,10 +60,6 @@ set(SOURCES
     Toolkit/ImageToolbar.cpp
     Toolkit/LayerController.cpp
     Toolkit/ViewerController.cpp
-
-    # Player Widgets
-    Widgets/OverlayWidget.cpp
-    Widgets/PlayerWidget.cpp
 )
 
 # Windows needs the headers to be able to link against the meta object generated for the Q_OBJECT translations
@@ -104,6 +99,7 @@ list(APPEND SOURCES
         ../VoidTimeline/Timeline.h
         ../VoidTimeline/TimelineController.h
         ../VoidTimeline/Timeslider.h
+        ../VoidToolbox/Elements/Framerate.h
     )
 endif()
 
@@ -125,7 +121,6 @@ target_link_libraries(
     PUBLIC
     VoidAudio
     VoidBridge
-    VoidColor
     VoidCore
     VoidExporter
     VoidIconForge

@@ -45,6 +45,7 @@ if (WIN32)
         ../VoidTimeline/Timeline.h
         ../VoidTimeline/TimelineController.h
         ../VoidTimeline/Timeslider.h
+        ../VoidToolbox/Elements/Framerate.h
         ../VoidSequencer/Models/SSelectionModel.h
     )
 endif()

@@ -65,6 +65,7 @@ if (WIN32)
         ../VoidTimeline/Timeline.h
         ../VoidTimeline/TimelineController.h
         ../VoidTimeline/Timeslider.h
+        ../VoidToolbox/Elements/Framerate.h
         ../VoidViews/VersionView.h
     )
 endif()
