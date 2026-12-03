@@ -161,6 +161,7 @@ if (QT_MAJOR_VERSION EQUAL 6)
             ../icons/icon_disks.svg
             ../icons/icon_eraser.svg
             ../icons/icon_fullscreen.svg
+            ../icons/icon_grid.svg
             ../icons/icon_grid_view.svg
             ../icons/icon_hard_drive.svg
             ../icons/icon_load.svg
