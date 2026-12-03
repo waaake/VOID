@@ -15,9 +15,6 @@
 #include "VoidRenderer/Core/RenderTypes.h"
 
 #include "VoidMediaPlayer/Core/Player.h"
-// #include "VoidObjects/Media/MediaClip.h"
-// #include "VoidObjects/Sequence/Sequence.h"
-// #include "VoidMediaPlayer/Core/ViewerBuffer.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -75,12 +72,6 @@ private:
     void Connect();
     
     void ToggleAnnotations(const bool state);
-    // void AddAnnotation(const Renderer::SharedAnnotation& annotation);
-    // void RemoveAnnotation();
-
-    // void ResetMediaLayers();
-    // void SetMediaLayers(const std::vector<std::string>& layers, const std::string& current);
-    // void SetMediaLayers(const std::vector<std::string>& layers);
     // void SetFromPreferences();
     
 protected:  /* Members */

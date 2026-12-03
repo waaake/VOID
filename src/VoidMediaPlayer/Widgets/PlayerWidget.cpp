@@ -3,7 +3,6 @@
 
 /* Internal */
 #include "PlayerWidget.h"
-// #include "VoidMediaPlayer/Media/MediaBridge.h"
 #include "VoidMediaPlayer/Toolkit/AnnotationController.h"
 #include "VoidMediaPlayer/Toolkit/ControlBar.h"
 #include "VoidMediaPlayer/Toolkit/ImageToolbar.h"
@@ -59,9 +58,6 @@ void PlayerWidget::Connect()
     connect(m_AnnotationsController, &AnnotationsController::brushSizeChanged, m_Renderer, &VoidRenderer::SetAnnotationSize);
     connect(m_AnnotationsController, &AnnotationsController::controlChanged, m_Renderer, &VoidRenderer::SetAnnotationDrawType);
 
-    // // VoidPreferences
-    // connect(&VoidPreferences::Instance(), &VoidPreferences::updated, this, &PlayerWidget::SetFromPreferences);
-
     // Renderer
     connect(m_Renderer, &VoidRenderer::exitFullscreen, this, &PlayerWidget::ExitFullscreenRenderer);
     connect(m_Renderer, &VoidRenderer::playForwards, m_TimelineController, &TimelineController::PlayForwards);
@@ -78,9 +74,6 @@ void PlayerWidget::Connect()
         RemoveAnnotation(m_TimelineController->Frame());
     });
     connect(m_Renderer, &VoidRenderer::zoomChanged, m_ControlBar, &ControlBar::SetZoom);
-
-    // // Bridge
-    // connect(&_MediaBridge, &MBridge::mediaAboutToBeRemoved, this, &PlayerWidget::RemoveMedia, Qt::DirectConnection);
 }
 
 void PlayerWidget::ZoomIn()
@@ -117,31 +110,6 @@ void PlayerWidget::SetGridColumns(int columns)
 {
     m_Renderer->SetColumns(columns);
 }
-
-// void PlayerWidget::RemoveMedia(const SharedMediaClip& media)
-// {
-//     // Check if the media was playing currently
-//     if (m_ActiveViewBuffer->Playing(media))
-//     {
-//         m_ActiveViewBuffer->Clear();
-//         Clear();
-//     }
-// }
-
-// void PlayerWidget::ResetMediaLayers()
-// {
-//     m_ImageToolbar->ResetImageLayers();
-// }
-
-// void PlayerWidget::SetMediaLayers(const std::vector<std::string>& layers, const std::string& current)
-// {
-//     m_ImageToolbar->SetImageLayers(layers, current);
-// }
-
-// void PlayerWidget::SetMediaLayers(const std::vector<std::string>& layers)
-// {
-//     m_ImageToolbar->SetImageLayers(layers);
-// }
 
 // void PlayerWidget::SetFromPreferences()
 // {
@@ -236,17 +204,5 @@ void PlayerWidget::ToggleAnnotations(const bool state)
     if (Comparing())
         m_ControlBar->SetCompareMode(Renderer::ComparisonMode::NONE);
 }
-
-// void PlayerWidget::AddAnnotation(const Renderer::SharedAnnotation& annotation)
-// {
-//     m_ActiveViewBuffer->SetAnnotation(m_TimelineController->Frame(), annotation);
-//     m_TimelineController->MarkAnnotated(m_TimelineController->Frame());
-// }
-
-// void PlayerWidget::RemoveAnnotation()
-// {
-//     m_ActiveViewBuffer->RemoveAnnotation(m_TimelineController->Frame());
-//     m_TimelineController->RemoveAnnotated(m_TimelineController->Frame());
-// }
 
 VOID_NAMESPACE_CLOSE
