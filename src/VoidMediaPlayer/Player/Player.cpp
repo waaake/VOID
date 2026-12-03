@@ -9,7 +9,8 @@
 #include "Player.h"
 #include "Internal/Descriptors.h"
 #include "VoidAudio/Core/Engine.h"
-#include "VoidBridge/Engine.h"
+#include "VoidBridge/Globals.h"
+#include "VoidColor/ColorEngine.h"
 #include "VoidCore/Timekeeper.h"
 #include "VoidCore/Media/Renderer.h"
 #include "VoidQExtensions/MessageBox.h"
@@ -25,20 +26,22 @@
 
 VOID_NAMESPACE_OPEN
 
-Player::Player(TimelineController* timelineController, QWidget* parent)
-    : PlayerWidget(timelineController, parent)
+Player::Player(TimelineController* tcon, ColorEngine* ceng, QWidget* parent)
+    : PlayerWidget(tcon, ceng)
 {
+    m_ImageToolbar->SetupColor(ceng);
+
     Connect();
-    m_AudioEngine = new AudioEngine;
+    // m_AudioEngine = new AudioEngine;
     // If we have the player invoked with audio, only then start the underlying device (audio client)
-    if (_EngineBridge.AudioEnabled())
-        m_AudioEngine->Start();
+    if (EngineGlobals::AudioEnabled())
+        InitAudio();
 }
 
 Player::~Player()
 {
-    delete m_AudioEngine;
-    m_AudioEngine = nullptr;
+    // delete m_AudioEngine;
+    // m_AudioEngine = nullptr;
 }
 
 void Player::SetMedia(const SharedMediaClip& media)
@@ -232,7 +235,7 @@ void Player::MediaUpdated(const SharedMediaClip& media, bool recache)
     /// Before we actually do anything, we need to know whether the media is currently being played
     /// if yes, then based on the type of update we clear-recache or just refresh the current frame
     /// TODO: check if we can do this differently?...
-    if (m_ActiveViewBuffer->PlayingComponent() == PlayerBuffer::PlayableComponent::Clip)
+    if (m_ActiveViewBuffer->PlayingComponent() == PlayableComponent::Clip)
     {
         auto active = m_ActiveViewBuffer->GetMediaClip();
         if (media.get() == active.get())
@@ -281,7 +284,7 @@ void Player::ResetPlaylistMedia()
 void Player::ResetLayer(const std::string& layer)
 {
     // m_ActiveViewBuffer->ResetLayer(layer);
-    if (m_ActiveViewBuffer->PlayingComponent() == PlayerBuffer::PlayableComponent::Clip)
+    if (m_ActiveViewBuffer->PlayingComponent() == PlayableComponent::Clip)
     {
         auto media = m_ActiveViewBuffer->GetMediaClip();
         if (media->Valid() && media->MultiLayered())
@@ -318,58 +321,30 @@ void Player::Connect()
     {
         state == Timeline::PlayState::FORWARDS ? NextMedia() : PreviousMedia();
     });
-    connect(m_TimelineController, &TimelineController::volumeChanged, this, &Player::SetVolume);
+    connect(m_TimelineController, &TimelineController::volumeChanged, this, [this](int volume) -> void { SetVolume(volume); });
 
     // ControlBar
     connect(m_ControlBar, &ControlBar::viewerBufferSwitched, this, &Player::ResetViewBuffer);
     connect(m_ControlBar, &ControlBar::comparisonModeChanged, this, &Player::SetComparisonMode);
     connect(m_ControlBar, &ControlBar::blendModeChanged, this, &Player::SetBlendMode);
 
+    connect(m_ColorEngine, &ColorEngine::updated, m_Renderer, &VoidRenderer::ColorUpdated);
+
     // ImageToolbar
     connect(m_ImageToolbar, &ImageToolbar::imageLayerChangeRequested, this, [this](const QString& layer) -> void
     {
         ResetLayer(layer.toStdString());
     });
+    connect(m_ImageToolbar, &ImageToolbar::editColorSettingsRequested, this, &Player::editColorSettingsRequested);
 
     // ViewerBuffer
     connect(m_ViewBufferA, &ViewerBuffer::playlistUpdated, this, &Player::playlistUpdated);
     connect(m_ViewBufferB, &ViewerBuffer::playlistUpdated, this, &Player::playlistUpdated);
     connect(m_ViewBufferA, &ViewerBuffer::updated, this, &Player::Refresh);
     connect(m_ViewBufferB, &ViewerBuffer::updated, this, &Player::Refresh);
-}
 
-void Player::PauseCache()
-{
-    m_ViewBufferA->PauseCaching();
-    m_ViewBufferB->PauseCaching();
-}
-
-void Player::DisableCache()
-{
-    m_ViewBufferA->DisableCaching();
-    m_ViewBufferB->DisableCaching();
-}
-
-void Player::StopCache()
-{
-    m_ViewBufferA->StopCaching();
-    m_ViewBufferB->StopCaching();
-}
-
-void Player::Recache()
-{
-    m_ActiveViewBuffer->Recache();
-}
-
-void Player::ResumeCache()
-{
-    m_ActiveViewBuffer->ResumeCaching();
-}
-
-void Player::ClearCache()
-{
-    m_ViewBufferA->ClearCache();
-    m_ViewBufferB->ClearCache();
+    // Bridge
+    connect(&_MediaBridge, &MBridge::mediaAboutToBeRemoved, this, &Player::RemoveMedia, Qt::DirectConnection);
 }
 
 void Player::Render(int frame)
@@ -378,132 +353,6 @@ void Player::Render(int frame)
     m_Renderer->Render(buffer.image, buffer.annotation);
     m_AudioEngine->Play(buffer.audio);
 }
-
-// void Player::SetSequenceFrame(int frame)
-// {
-//     /* Ensure We have Valid sequence with media to process before setting the frame */
-//     if (m_ActiveViewBuffer->GetSequence()->IsEmpty())
-//         return;
-
-//     /* Try to get the trackItem at a given frame in the current sequence */
-//     /**
-//      * Instead of fetching the image data directly from the sequence, fetch the trackItem at any given point
-//      * This for the time being (till we have a best case O(1) for finding a track item at any given available)
-//      * is a better approach as the nearest frame logic causes a recursion which could end up looping over the same entity
-//      * Multiple times in order to find the media first, then it's nearest frame and then the image data for that frame which is very costly
-//      */
-//     SharedTrackItem item = m_ActiveViewBuffer->TrackItem(frame);
-
-//     if (item)
-//         SetTrackItemFrame(item, frame);
-// }
-
-// void Player::SetTrackFrame(int frame)
-// {
-//     /* Ensure We have Valid sequence with media to process before setting the frame */
-//     if (m_ActiveViewBuffer->GetTrack()->IsEmpty())
-//         return;
-
-//     /* Try to get the trackItem at a given frame in the current sequence */
-//     /**
-//      * Instead of fetching the image data directly from the sequence, fetch the trackItem at any given point
-//      * This for the time being (till we have a best case O(1) for finding a track item at any given available)
-//      * is a better approach as the nearest frame logic causes a recursion which could end up looping over the same entity
-//      * Multiple times in order to find the media first, then it's nearest frame and then the image data for that frame which is very costly
-//      */
-//     SharedTrackItem item = m_ActiveViewBuffer->TrackItem(frame);
-
-//     if (item)
-//         SetTrackItemFrame(item, frame);
-// }
-
-// void Player::SetTrackItemFrame(SharedTrackItem item, const int frame)
-// {
-//     /**
-//      * This GetImage itself runs a check if Media.Contains(frame) as it has to offset values internally
-//      * based on where the trackitem is present in the sequence
-//      */
-//     m_ActiveViewBuffer->EnsureCached(frame);
-//     SharedPixels data = item->Image(frame);
-
-//     /* A standard frame which is available for any trackitem/media */
-//     if (data)
-//     {
-//         m_Renderer->Render(data);
-//     }
-//     else
-//     {
-//         /**
-//          * This maybe a case where the given frame does not exist for the track item
-//          * What happens next is based on how the missing frame handler is set
-//          */
-//         switch(m_MFrameHandler)
-//         {
-//             /* Show only black frame on the viewer */
-//             case MissingFrameHandler::BLACK_FRAME:
-//                 m_Renderer->Clear();
-//                 break;
-//             case MissingFrameHandler::ERROR_FRAME:
-//                 m_Renderer->Clear();
-//                 m_Renderer->SetMessage("Frame " + std::to_string(frame) + " not available.");
-//                 break;
-//             case MissingFrameHandler::NEAREST:
-//                 /**
-//                  * Recursively call the method but with the nearest available frame
-//                  * For any given frame, this recursion should happen only once as the nearest frame is a valid frame
-//                  * to read and render on the renderer
-//                  */
-//                 SetTrackItemFrame(item, item->NearestFrame(frame));
-//                 break;
-//         }
-//     }
-// }
-
-// void Player::SetMediaFrame(int frame)
-// {
-//     const SharedMediaClip& clip = m_ActiveViewBuffer->GetMediaClip();
-//     /* Ensure we have a valid media to process before setting the frame */
-//     if (clip->Empty())
-//         return;
-
-//     /**
-//      * If the frame does not have any data, this could mean that the frame is missing
-//      * if the provided frame is in range of the Media
-//      * How such a case is handled is based on the MissingFrameHandler
-//      * This determines what to do when a frame data is not available
-//      *
-//      * ERROR: Display an error on the Viewport stating the frame is not available.
-//      * BLACKFRAME: Display a black frame instead of anything else. No error is displayed.
-//      * NEAREST: Don't do anything here, as we continue to show the last frame which was rendered.
-//      */
-//     if (clip->Contains(frame))
-//     {
-//         m_ActiveViewBuffer->EnsureCached(frame);
-//         /* Read the image for the frame from the sequence and set it on the player */
-//         m_Renderer->Render(clip->Image(frame), clip->Annotation(frame));
-//     }
-//     else
-//     {
-//         switch(m_MFrameHandler)
-//         {
-//             case MissingFrameHandler::BLACK_FRAME:
-//                 m_Renderer->Clear();
-//                 break;
-//             case MissingFrameHandler::ERROR_FRAME:
-//                 m_Renderer->Clear();
-//                 m_Renderer->SetMessage("Frame " + std::to_string(frame) + " not available.");
-//                 break;
-//             case MissingFrameHandler::NEAREST:
-//                 /**
-//                  * Recursively call the method but with the nearest available frame
-//                  * For any given frame, this recursion should happen only once as the nearest frame is a valid frame
-//                  * to read and render on the renderer
-//                  */
-//                 SetMediaFrame(clip->NearestFrame(frame));
-//                 break;
-//         }
-//     }
-// }
 
 float Player::PeelFactor() const
 {
@@ -534,7 +383,7 @@ void Player::InspectCurrentMetadata()
     if (Comparing())
         return;
 
-    if (m_ActiveViewBuffer->PlayingComponent() == ViewerBuffer::PlayableComponent::Clip)
+    if (m_ActiveViewBuffer->PlayingComponent() == PlayableComponent::Clip)
     {
         const SharedMediaClip& clip = m_ActiveViewBuffer->GetMediaClip();
         if (clip && clip->Valid())
@@ -545,6 +394,15 @@ void Player::InspectCurrentMetadata()
         const SharedTrackItem& item = m_ActiveViewBuffer->TrackItem(m_TimelineController->Frame());
         if (item)
             emit metadataInspected(item->GetMedia());
+    }
+}
+
+void Player::RemoveMedia(const SharedMediaClip& media)
+{
+    if (m_ActiveViewBuffer->Playing(media))
+    {
+        m_ActiveViewBuffer->Clear();
+        Clear();
     }
 }
 
@@ -583,11 +441,6 @@ void Player::SetComparisonMode(int mode)
     }
 
     Refresh();
-}
-
-void Player::SetVolume(int volume)
-{
-    m_AudioEngine->SetVolume(volume);
 }
 
 void Player::RenderCurrentFrame()

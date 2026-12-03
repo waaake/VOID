@@ -17,13 +17,13 @@ set(SOURCES
 # Windows needs the headers to be able to link against the meta object generated for the Q_OBJECT translations
 if (WIN32)
     list(APPEND SOURCES
+        ../VoidMediaPlayer/Core/PlayerBuffer.h
+        ../VoidMediaPlayer/Core/ViewerBuffer.h
+        ../VoidMediaPlayer/Media/MediaBridge.h
         ../VoidMediaPlayer/Player/Player.h
         ../VoidMediaPlayer/Player/PlayerBridge.h
-        ../VoidMediaPlayer/Player/PlayerBuffer.h
-        ../VoidMediaPlayer/Player/PlayerWidget.h
         ../VoidMediaPlayer/Project/Project.h
-        ../VoidMediaPlayer/Player/ViewerBuffer.h
-        ../VoidMediaPlayer/Media/MediaBridge.h
+        ../VoidMediaPlayer/Widgets/PlayerWidget.h
         ../VoidMenuSystem/MenuSystem.h
         ../VoidObjects/Core/Entity.h
         ../VoidObjects/Effects/Effects.h
@@ -45,6 +45,7 @@ if (WIN32)
         ../VoidTimeline/Timeline.h
         ../VoidTimeline/TimelineController.h
         ../VoidTimeline/Timeslider.h
+        ../VoidToolbox/Elements/Framerate.h
         ../VoidSequencer/Models/SSelectionModel.h
     )
 endif()

@@ -10,7 +10,7 @@
 
 /* Internal */
 #include "Definition.h"
-#include "VoidMediaPlayer/Player/ViewerBuffer.h"
+#include "VoidMediaPlayer/Core/ViewerBuffer.h"
 #include "VoidQExtensions/Frame.h"
 #include "VoidRenderer/Core/RenderTypes.h"
 

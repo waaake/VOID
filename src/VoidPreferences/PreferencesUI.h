@@ -19,7 +19,6 @@ VOID_NAMESPACE_OPEN
 class VOID_API VoidPreferencesWidget : public QDialog
 {
     Q_OBJECT
-
 public:
     VoidPreferencesWidget(QWidget* parent = nullptr);
     ~VoidPreferencesWidget();

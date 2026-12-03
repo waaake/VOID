@@ -15,6 +15,8 @@
 
 VOID_NAMESPACE_OPEN
 
+class ColorEngine;
+
 class VOID_API PlayerBridge : public QObject
 {
     Q_OBJECT
@@ -30,9 +32,12 @@ public:
     PlayerBridge& operator=(PlayerBridge&&) = delete;
 
     static PlayerBridge& Instance();
+    Player* NewPlayer(ColorEngine* ceng);
     inline Player* ActivePlayer() const { return m_Player; }
     inline ViewerBuffer* ActiveViewer() const { return m_Player->ActiveViewer(); }
     TimelineController* TimeController() { return m_TimelineController; }
+
+    ColorEngine* ColorController() { return m_Player->ColorController(); }
 
     void InitMenu(MenuSystem* menuSystem);
     inline void Clear() { m_Player->Clear(); }
@@ -98,7 +103,7 @@ public:
     inline void TranscodeMedia() { m_Player->TranscodeMedia(); }
 
 signals:
-    void playComponentUpdated(const PlayerBuffer::PlayableComponent&);
+    void playComponentUpdated(const PlayableComponent&);
 
 private: /* Members */
     Player* m_Player;

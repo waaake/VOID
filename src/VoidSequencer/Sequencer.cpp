@@ -12,6 +12,7 @@
 #include "Sequencer.h"
 #include "VoidCore/Logging.h"
 #include "VoidDocker/DockPanel.h"
+#include "VoidMediaPlayer/Core/ViewerBuffer.h"
 #include "VoidMediaPlayer/Player/PlayerBridge.h"
 #include "VoidObjects/Sequence/Context.h"
 #include "VoidSequencer/Graphics/STrack.h"
@@ -219,9 +220,9 @@ void SequencerTimeline::Connect()
     // connect(m_TrackHeader, &STrackHeaderWidget::deleteSelectionRequested, this, &SequencerTimeline::DeleteSelected);
 
     // PlayerBridge
-    connect(&_PlayerBridge, &PlayerBridge::playComponentUpdated, this, [this](const PlayerBuffer::PlayableComponent& component) -> void
+    connect(&_PlayerBridge, &PlayerBridge::playComponentUpdated, this, [this](const PlayableComponent& component) -> void
     {
-        if (component == PlayerBuffer::PlayableComponent::Sequence)
+        if (component == PlayableComponent::Sequence)
         {
             ViewerBuffer* viewer = _PlayerBridge.ActiveViewer();
             SetSequence(viewer->GetSequence());

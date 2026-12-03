@@ -17,7 +17,7 @@ VOID_NAMESPACE_OPEN
 namespace ImageProcessor
 {
 
-bool Process(FloatImage& image, BaseOp* op);
+bool VOID_API Process(FloatImage& image, BaseOp* op);
 
 bool Process(FloatImage& image, ImageRowOp* iop);
 bool Process(FloatImage& image, ImageOp* iop);

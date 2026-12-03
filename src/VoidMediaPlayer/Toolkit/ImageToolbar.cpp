@@ -6,6 +6,7 @@
 
 /* Internal */
 #include "ImageToolbar.h"
+#include "VoidColor/ColorEngine.h"
 #include "VoidIconForge/IconForge.h"
 #include "VoidQExtensions/Frame.h"
 #include "VoidQExtensions/Tooltip.h"
@@ -36,6 +37,10 @@ ImageToolbar::~ImageToolbar()
     m_GammaSpinner->deleteLater();
     delete m_GammaSpinner;
     m_GammaSpinner = nullptr;
+
+    m_ColorViews->deleteLater();
+    delete m_ColorViews;
+    m_ColorViews = nullptr;
 
     m_Layout->deleteLater();
     delete m_Layout;
@@ -70,7 +75,9 @@ void ImageToolbar::Build()
             "Amplifies image signal intensity. Switches between last and the default value when the label is clicked."
         )
     );
-    
+
+    m_ColorViews = new ColorController2;
+
     m_Layout->addWidget(m_ExposureSpinner);
     m_Layout->addWidget(new VLine(this));
     m_Layout->addWidget(m_GammaSpinner);
@@ -80,7 +87,8 @@ void ImageToolbar::Build()
     
     m_Layout->addStretch(1);
 
-    // m_Layout->addWidget(new VLine(this));
+    m_Layout->addWidget(new VLine(this));
+    m_Layout->addWidget(m_ColorViews);
     // m_Layout->addWidget(m_LayerController);
 }
 
@@ -117,6 +125,7 @@ void ImageToolbar::Setup()
     connect(m_GammaSpinner, &QuickSpinner::valueChanged, this, &ImageToolbar::gammaChanged);
     connect(m_GainSpinner, &QuickSpinner::valueChanged, this, &ImageToolbar::gainChanged);
     // connect(m_LayerController, &ImageLayerController::layerChanged, this, &ImageToolbar::imageLayerChangeRequested);
+    connect(m_ColorViews, &ColorController2::editColorSettingsRequested, this, &ImageToolbar::editColorSettingsRequested);
 }
 
 VOID_NAMESPACE_CLOSE

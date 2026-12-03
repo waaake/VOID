@@ -1,13 +1,19 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
+/* STD */
+#include <format>
+
 /* Internal */
 #include "ColorProcessor.h"
+#include "VoidCore/Globals.h"
 #include "VoidCore/Logging.h"
 
 namespace OCIO = OCIO_NAMESPACE;
 
 VOID_NAMESPACE_OPEN
+
+static inline std::string s_Workingspace = OCIO::ROLE_SCENE_LINEAR;
 
 ColorProcessor::ColorProcessor()
 {
@@ -78,6 +84,11 @@ std::vector<std::string> ColorProcessor::Colorspaces() const
     return colorspaces;
 }
 
+std::string ColorProcessor::WorkingSpace() const
+{
+    return s_Workingspace;
+}
+
 void ColorProcessor::Create()
 {
     const char* display = m_Config->getDefaultDisplay();
@@ -91,7 +102,7 @@ void ColorProcessor::Create(const std::string& display)
 {
     const char* view = m_Config->getDefaultView(display.c_str());
 
-    OCIO::ConstProcessorRcPtr processor = m_Config->getProcessor(OCIO::ROLE_SCENE_LINEAR, display.c_str(), view, OCIO::TRANSFORM_DIR_FORWARD);
+    OCIO::ConstProcessorRcPtr processor = m_Config->getProcessor(s_Workingspace.c_str(), display.c_str(), view, OCIO::TRANSFORM_DIR_FORWARD);
     m_GProcessor = processor->getDefaultGPUProcessor();
 }
 
@@ -112,9 +123,33 @@ void ColorProcessor::Set(const std::string& display)
     Create(OCIO_NAMESPACE::ROLE_SCENE_LINEAR, display);
 }
 
-void ColorProcessor::Set(const std::string& display, const std::string& view)
+void ColorProcessor::Set(const std::string& display, const std::string& view, bool inverse)
 {
-    Create(OCIO_NAMESPACE::ROLE_SCENE_LINEAR, display, view);
+    // Ensure that Colormanagement is enabled
+    CoreGlobals::ToggleColorManagement(true);
+
+    OCIO::ConstProcessorRcPtr processor = m_Config->getProcessor(
+        s_Workingspace.c_str(),
+        display.c_str(),
+        view.c_str(),
+        static_cast<OCIO::TransformDirection>(inverse)
+    );
+    m_GProcessor = processor->getDefaultGPUProcessor();
+}
+
+void ColorProcessor::Disable()
+{
+    VOID_LOG_INFO("Disabling Color Management");
+    m_GProcessor.reset();
+    CoreGlobals::ToggleColorManagement(false);
+}
+
+void ColorProcessor::SetWorkingSpace(const std::string& colorspace)
+{
+    s_Workingspace = colorspace;
+
+    // Reset any color processors that have been set as they now need to work with the updated working space
+    MediaColorProcessor::Instance().Reset();
 }
 
 void ColorProcessor::ResetDisplay()
@@ -124,20 +159,21 @@ void ColorProcessor::ResetDisplay()
 
 std::string ColorProcessor::Shader(const std::string& function) const
 {
-    OCIO::GpuShaderDescRcPtr shaderDesc = OCIO::GpuShaderDesc::CreateShaderDesc();
-    shaderDesc->setLanguage(OCIO::GPU_LANGUAGE_GLSL_1_3);
-    shaderDesc->setFunctionName(function.c_str());
+    if (CoreGlobals::ColorManagementEnabled())
+    {
+        OCIO::GpuShaderDescRcPtr shaderDesc = OCIO::GpuShaderDesc::CreateShaderDesc();
+        shaderDesc->setLanguage(OCIO::GPU_LANGUAGE_GLSL_1_3);
+        shaderDesc->setFunctionName(function.c_str());
+        m_GProcessor->extractGpuShaderInfo(shaderDesc);
+        return shaderDesc->getShaderText();
+    }
 
-    /* Get the gpu shader info */
-    m_GProcessor->extractGpuShaderInfo(shaderDesc);
-
-    /* The Fragment Shader Code */
-    return shaderDesc->getShaderText();
+    return DefaultShader(function);
 }
 
 void ColorProcessor::ProcessImage(float* pixels, int width, int height, int channels, const std::string& outcolorspace) const
 {
-    OCIO::ConstProcessorRcPtr processor = m_Config->getProcessor(OCIO::ROLE_SCENE_LINEAR, outcolorspace.c_str());
+    OCIO::ConstProcessorRcPtr processor = m_Config->getProcessor(s_Workingspace.c_str(), outcolorspace.c_str());
     OCIO::ConstCPUProcessorRcPtr cpuproc = processor->getDefaultCPUProcessor();
 
     OCIO::PackedImageDesc imgdesc(pixels, width, height, channels);
@@ -165,39 +201,44 @@ void ColorProcessor::ProcessImage(float* pixels, int width, int height, int chan
 //     cpuproc->apply(imgdesc);
 // }
 
+std::string ColorProcessor::DefaultShader(const std::string& function) const
+{
+    return std::format("vec4 {}(vec4 color) {{ return color; }}", function);
+}
+
 /// MediaColorProcessor
 
 MediaColorProcessor::ProcessorEntry::ProcessorEntry(const MediaColor& color, const OCIO::ConstConfigRcPtr& config)
     : color(color)
 {
     if (color.colorspace == Colorspace::Custom && !color.custom.empty())
-        processor = config->getProcessor(color.custom.c_str(), OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor(color.custom.c_str(), s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::LinearSRGB || color.colorspace == Colorspace::LinearRec709)
-        processor = config->getProcessor("Linear Rec.709 (sRGB)", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("Linear Rec.709 (sRGB)", s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::Rec709) // Need to handle transfer function with Gamma 2.2 and Gamma 2.4
-        processor = config->getProcessor("Camera Rec.709", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("Camera Rec.709", s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::Rec2020) // Linear, need to test this
-        processor = config->getProcessor("Linear Rec.2020", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("Linear Rec.2020", s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::ACES2065_1)
-        processor = config->getProcessor("ACES2065-1", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("ACES2065-1", s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::ACEScg)
-        processor = config->getProcessor("ACEScg", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("ACEScg", s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::ARRI_LogC3)
-        processor = config->getProcessor("ARRI LogC3 (EI800)", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("ARRI LogC3 (EI800)", s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::ARRI_LogC4)
-        processor = config->getProcessor("ARRI LogC4", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("ARRI LogC4", s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::Sony_SLog3)
-        processor = config->getProcessor("S-Log3 S-Gamut3.Cine", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("S-Log3 S-Gamut3.Cine", s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::Panasonic_VLog)
-        processor = config->getProcessor("V-Log V-Gamut", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("V-Log V-Gamut", s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::Canon_Log3)
-        processor = config->getProcessor("CanonLog3 CinemaGamut D55", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("CanonLog3 CinemaGamut D55", s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::ST2084_PQ)
-        processor = config->getProcessor("ST2084-P3-D65 - Display", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("ST2084-P3-D65 - Display", s_Workingspace.c_str());
     else if (color.colorspace == Colorspace::HLG)
-        processor = config->getProcessor("Rec.2100-HLG - Display", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("Rec.2100-HLG - Display", s_Workingspace.c_str());
     else /// For now, going with SRGB as default
-        processor = config->getProcessor("sRGB - Texture", OCIO::ROLE_SCENE_LINEAR);
+        processor = config->getProcessor("sRGB - Texture", s_Workingspace.c_str());
 }
 
 MediaColorProcessor::MediaColorProcessor()
@@ -228,14 +269,14 @@ void MediaColorProcessor::Process(const MediaColor& color, const FloatImage& ima
 {
     /// OCIO PackadImageDesc only works for channels >=3 and channels greater than 4 are ignored
     /// but it actually throws if channels are anything apart from these two values
-    if (image->channels < 3 || image->channels > 4)
-        return;
-
-    OCIO::ConstProcessorRcPtr processor = Processor(color);
-
-    OCIO::PackedImageDesc desc(image->Writable(), image->width, image->height, image->channels);
-    processor->getDefaultCPUProcessor()->apply(desc);
-    // processor->getOptimizedCPUProcessor(OCIO::OptimizationFlags::OPTIMIZATION_LOSSLESS)->apply(desc);
+    if (CoreGlobals::ColorManagementEnabled() && (image->channels == 3 || image->channels == 4))
+    {
+        OCIO::ConstProcessorRcPtr processor = Processor(color);
+    
+        OCIO::PackedImageDesc desc(image->Writable(), image->width, image->height, image->channels);
+        processor->getDefaultCPUProcessor()->apply(desc);
+        // processor->getOptimizedCPUProcessor(OCIO::OptimizationFlags::OPTIMIZATION_LOSSLESS)->apply(desc);
+    }
 }
 
 std::string MediaColorProcessor::FromMediaColorspace(const MediaColor& color) const
@@ -269,6 +310,12 @@ std::string MediaColorProcessor::FromMediaColorspace(const MediaColor& color) co
         return "Rec.2100-HLG - Display";
     else /// For now, going with SRGB as default
         return "sRGB - Texture";
+}
+
+void MediaColorProcessor::Reset()
+{
+    m_Processor = nullptr;
+    m_Processors.clear();
 }
 
 OCIO::ConstProcessorRcPtr MediaColorProcessor::Processor(const MediaColor& color)

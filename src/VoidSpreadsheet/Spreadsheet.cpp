@@ -7,6 +7,7 @@
 #include "VoidConformer/Conformer.h"
 #include "VoidSequencer/SContext.h"
 #include "VoidMediaPlayer/Media/MediaBridge.h"
+#include "VoidMediaPlayer/Core/ViewerBuffer.h"
 #include "VoidMediaPlayer/Player/PlayerBridge.h"
 #include "VoidSpreadsheet/Widgets/ConformOptions.h"
 #include "VoidQExtensions/MessageBox.h"
@@ -36,9 +37,9 @@ void Spreadsheet::SetSequence(const SharedPlaybackSequence& sequence)
 void Spreadsheet::Setup()
 {
     /// PlayerBridge
-    connect(&_PlayerBridge, &PlayerBridge::playComponentUpdated, this, [this](const PlayerBuffer::PlayableComponent& component) -> void
+    connect(&_PlayerBridge, &PlayerBridge::playComponentUpdated, this, [this](const PlayableComponent& component) -> void
     {
-        if (component == PlayerBuffer::PlayableComponent::Sequence)
+        if (component == PlayableComponent::Sequence)
         {
             ViewerBuffer* viewer = _PlayerBridge.ActiveViewer();
             SetSequence(viewer->GetSequence());

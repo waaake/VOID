@@ -1,11 +1,13 @@
 set(SOURCES
     Engine.cpp
+    Globals.cpp
 )
 
 # Windows needs the headers to be able to link against the meta object generated for the Q_OBJECT translations
 if (WIN32)
     list(APPEND SOURCES
         ../VoidObjects/Core/Task.h
+        ../VoidColor/ColorEngine.h
     )
 endif()
 
@@ -25,6 +27,7 @@ target_include_directories(
 target_link_libraries(
     VoidBridge
     PRIVATE
+    VoidColor
     VoidObjects
 )
 

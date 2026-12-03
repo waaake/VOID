@@ -9,21 +9,11 @@ VOID_NAMESPACE_OPEN
 PlayerBridge::PlayerBridge()
 {
     m_TimelineController = new TimelineController(this);
-    m_Player = new Player(m_TimelineController);
     m_Playlist = new Playlist();
 }
 
 PlayerBridge::~PlayerBridge()
 {
-    /**
-     * This already gets deleted when the main window is destroyed
-     * as this belongs to an internal layout from that, so that internally
-     * marks this for deletion when the layout is destroyed
-     */
-    // m_Player->deleteLater();
-    // delete m_Player;
-    // m_Player = nullptr;
-
     m_TimelineController->deleteLater();
     delete m_TimelineController;
     m_TimelineController = nullptr;
@@ -39,34 +29,40 @@ PlayerBridge& PlayerBridge::Instance()
     return instance;
 }
 
+Player* PlayerBridge::NewPlayer(ColorEngine* ceng)
+{
+    m_Player = new Player(m_TimelineController, ceng);
+    return m_Player;
+}
+
 void PlayerBridge::SetMedia(const SharedMediaClip& media)
 {
     m_Player->SetMedia(media);
-    emit playComponentUpdated(PlayerBuffer::PlayableComponent::Clip);
+    emit playComponentUpdated(PlayableComponent::Clip);
 }
 
 void PlayerBridge::SetMedia(const SharedMediaClip& media, const PlayerViewBuffer& buffer)
 {
     m_Player->SetMedia(media, buffer);
-    emit playComponentUpdated(PlayerBuffer::PlayableComponent::Clip);
+    emit playComponentUpdated(PlayableComponent::Clip);
 }
 
 void PlayerBridge::SetMedia(const std::vector<SharedMediaClip>& media)
 {
     m_Player->SetMedia(media);
-    emit playComponentUpdated(PlayerBuffer::PlayableComponent::Clip);
+    emit playComponentUpdated(PlayableComponent::Clip);
 }
 
 void PlayerBridge::SetMedia(const std::vector<SharedMediaClip>& media, const PlayerViewBuffer& buffer)
 {
     m_Player->SetMedia(media, buffer);
-    emit playComponentUpdated(PlayerBuffer::PlayableComponent::Clip);
+    emit playComponentUpdated(PlayableComponent::Clip);
 }
 
 void PlayerBridge::SetSequence(const SharedPlaybackSequence& sequence)
 {
     m_Player->SetSequence(sequence);
-    emit playComponentUpdated(PlayerBuffer::PlayableComponent::Sequence);
+    emit playComponentUpdated(PlayableComponent::Sequence);
 }
 
 void PlayerBridge::InitMenu(MenuSystem* menuSystem)

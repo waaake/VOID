@@ -18,12 +18,12 @@
 #include "VoidCore/Writers/Registration.h"
 #include "VoidConformer/Rules/Registration.h"
 
+#include "VoidBridge/Globals.h"
 #include "VoidCore/Profiler.h"
 #include "VoidObjects/Core/Threads.h"
 #include "VoidObjects/Preferences/Preferences.h"
 #include "VoidEngine/BaseWindow/StartupWindow.h"
 #include "VoidEngine/Engine/Bridge.h"
-#include "VoidEngine/Engine/Color.h"
 #include "VoidEngine/Engine/Globals.h"
 #include "VoidEngine/Engine/Controller.h"
 
@@ -36,7 +36,7 @@ VoidEngine::~VoidEngine()
 
 int VoidEngine::Exec(int argc, char** argv)
 {
-    /* Parse incoming args to get what can be used during/post startup */
+    // Parse incoming args to get what can be used during/post startup
     m_Args = ArgParser::ParseArgs(argc, argv);
 
     InitLogging();
@@ -116,12 +116,12 @@ void VoidEngine::Setup(QApplication& app)
     app.setWindowIcon(QIcon(QPixmap::fromImage(icon.scaled(128, 128, Qt::KeepAspectRatio, Qt::SmoothTransformation))));
 
     if (m_Args.framerate > 0)
-        UIGlobals::SetFramerate(m_Args.framerate);
+        EngineGlobals::SetFramerate(m_Args.framerate);
 
-    UIGlobals::ToggleAudio(m_Args.audio);
+    EngineGlobals::ToggleAudio(m_Args.audio);
 
-    // Init Color config
-    ColorConfig::Init();
+    // Init Color config -- if color is enabled
+    EngineGlobals::InitColorEngine(m_Args.color);
 }
 
 void VoidEngine::Initialize()
@@ -194,12 +194,13 @@ int VoidEngine::PrintHelp()
     std::cout << "  --help              Shows this help message" << "\n\n";
 
     // Main args
-    std::cout << "  --audio             Enable audio playback" << "\n";
-    std::cout << "  --basic             Launch VOID with basic workspace" << "\n";
-    std::cout << "  --framerate         Specify the default framerate for VOID" << "\n";
-    std::cout << "  --media             Specify media to open/load at startup" << "\n";
-    std::cout << "  --project           Specify project to load at startup (.ether .nether)" << "\n";
-    std::cout << "  --scale             Specify the scale factor for the UI, defaults to using the DPI scaling from the system" << "\n";
+    std::cout << "  --audio                         Enable audio playback" << "\n";
+    std::cout << "  --basic                         Launch VOID with basic workspace" << "\n";
+    std::cout << "  --framerate                     Specify the default framerate for VOID" << "\n";
+    std::cout << "  --media                         Specify media to open/load at startup" << "\n";
+    std::cout << "  --project                       Specify project to load at startup (.ether .nether)" << "\n";
+    std::cout << "  --scale                         Specify the scale factor for the UI, defaults to using the DPI scaling from the system" << "\n";
+    std::cout << "  --disable_color_management      Disable OCIO color management for VOID. Can be re-enabled from Settings later on." << "\n";
 
     // Examples
     std::cout << "\n" << "Examples:" << "\n";
@@ -211,6 +212,7 @@ int VoidEngine::PrintHelp()
     std::cout << "  VOID --framerate 30.0" << "\n";
     std::cout << "  VOID --audio" << "\n";
     std::cout << "  VOID --scale 2" << "\n";
+    std::cout << "  VOID --disable_color_management" << "\n";
 
     // Final block
     std::cout << "\n";

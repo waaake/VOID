@@ -3,7 +3,7 @@
 
 /* Internal */
 #include "AudioStreamBuffer.h"
-#include "VoidBridge/Engine.h"
+#include "VoidBridge/Globals.h"
 #include "VoidCore/Logging.h"
 
 VOID_NAMESPACE_OPEN
@@ -33,7 +33,7 @@ void AudioStreamBuffer::SetMedia(const SharedMediaClip& media)
 {
     StopCaching();
 
-    if (media->HasAudio() && _EngineBridge.AudioEnabled())
+    if (media->HasAudio() && EngineGlobals::AudioEnabled())
     {
         m_Media = media;
         m_StopToken = false;

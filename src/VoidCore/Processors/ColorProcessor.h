@@ -19,13 +19,17 @@ VOID_NAMESPACE_OPEN
 
 class VOID_API ColorProcessor
 {
+protected:
     ColorProcessor();
 
 public: /* Enum */
     enum class Config
     {
         Builtin,
-        Environment
+        Internal,
+        Environment,
+        File,
+        None
     };
 
 public:
@@ -47,6 +51,7 @@ public:
      */
     inline std::string DefaultDisplay() const { return m_Config->getDefaultDisplay(); }
     inline std::string DefaultView(const std::string& display) const { return m_Config->getDefaultView(display.c_str()); }
+    std::string WorkingSpace() const;
 
     /**
      * Setup Processor Config
@@ -60,7 +65,10 @@ public:
      * Set Display for the processor
      */
     void Set(const std::string& display);
-    void Set(const std::string& display, const std::string& view);
+    void Set(const std::string& display, const std::string& view, bool inverse = false);
+    void Disable();
+
+    void SetWorkingSpace(const std::string& colorspace);
 
     void ResetDisplay();
 
@@ -72,10 +80,14 @@ public:
     // CPU processing for the image from the source to destination colorspace
     void ProcessImage(float* pixels, int width, int height, int channels, const std::string& outcolorspace) const;
     // void ProcessImage(float* pixels, int width, int height, int channels, const ColorSpace& colorspace, const std::string& outcolorspace) const;
+    const OCIO_NAMESPACE::ConstConfigRcPtr& OCIOConfig() const { return m_Config; }
 
-private:
+protected:
     OCIO_NAMESPACE::ConstConfigRcPtr m_Config;
     OCIO_NAMESPACE::ConstGPUProcessorRcPtr m_GProcessor;
+
+private:
+    std::string DefaultShader(const std::string& function) const;
 };
 
 /// @brief Processes color for media to normalize the colorspace of the media in VOID
@@ -100,6 +112,7 @@ public:
     void Process(const MediaColor& color, const FloatImage& image);
 
     std::string FromMediaColorspace(const MediaColor& color) const;
+    void Reset();
 
 private:
     // std::unordered_map

@@ -44,7 +44,9 @@ void VoidBase::drawPrimitive(PrimitiveElement element, const QStyleOption* optio
         case PE_PanelButtonCommand:
             painter->save();
             if (option->state & State_Sunken)
+            {
                 painter->fillRect(option->rect, option->palette.color(QPalette::AlternateBase));
+            }
             else if (option->state & State_MouseOver)
             {
                 painter->setPen(QPen(QBrush(option->palette.color(QPalette::Highlight)), 0.4));
@@ -54,7 +56,11 @@ void VoidBase::drawPrimitive(PrimitiveElement element, const QStyleOption* optio
             }
             else
             {
-                painter->setPen(QPen(QBrush(option->palette.color(QPalette::Highlight)), 0.2));
+                const QColor c = option->state & State_Enabled
+                                    ? option->palette.color(QPalette::Highlight)
+                                    : option->palette.color(QPalette::Highlight).darker();
+
+                painter->setPen(QPen(c, 0.2));
                 painter->setBrush(option->palette.color(QPalette::Button));
                 painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
                 // painter->fillRect(option->rect, option->palette.color(QPalette::Button));
@@ -264,7 +270,10 @@ void VoidDark::polish(QPalette& palette)
     // palette.setColor(QPalette::Mid, QColor(40, 40, 40));
     palette.setColor(QPalette::Dark, QColor(25, 25, 25));
 
+    /// Disabled
     palette.setColor(QPalette::Disabled, QPalette::Text, QColor(80, 80, 80));
+    palette.setColor(QPalette::Disabled, QPalette::Button, QColor(48, 48, 48));
+    palette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(120, 120, 120));
 }
 
 /* }}} */

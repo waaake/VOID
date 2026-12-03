@@ -41,16 +41,6 @@ SequencerTimeline* GetSequencer()
     return g_VoidMainWindow ? g_VoidMainWindow->GetSequencer() : nullptr;
 }
 
-void ToggleAudio(bool enable)
-{
-    _EngineBridge.ToggleAudio(enable);
-}
-
-void SetFramerate(float rate)
-{
-    _EngineBridge.SetFramerate(rate);
-}
-
 void SetLuminance(const QColor& color)
 {
     /* Based on the Luminance, we set decide on the theme's darkness */

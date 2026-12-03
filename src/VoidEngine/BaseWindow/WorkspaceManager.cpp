@@ -6,6 +6,8 @@
 
 /* Internal */
 #include "WorkspaceManager.h"
+#include "VoidBridge/Globals.h"
+#include "VoidColor/ColorEngine.h"
 #include "VoidComponents/View.h"
 #include "VoidComponents/Widget.h"
 #include "VoidObjects/Preferences/Preferences.h"
@@ -79,13 +81,16 @@ void WorkspaceManager::Init()
     // Task View
     m_TaskQueue = new TaskView;
 
+    // Main Player
+    Player* player = _PlayerBridge.NewPlayer(EngineGlobals::ColorController());
+
     // Sequencer
     m_Sequencer = new SequencerTimeline(_PlayerBridge.TimeController());
     m_Spreadsheet = new Spreadsheet;
     m_Spreadsheet->SetContext(m_Sequencer->Context());
 
     manager.RegisterDock(m_MediaLister, "Media View");
-    manager.RegisterDock(_PlayerBridge.ActivePlayer(), "Viewer");
+    manager.RegisterDock(player, "Viewer");
     manager.RegisterDock(m_ScriptEditor, "Script Editor");
     manager.RegisterDock(m_MetadataViewer, "Metadata Viewer");
     manager.RegisterDock(m_PlayLister, "Playlist View");
@@ -107,6 +112,7 @@ void WorkspaceManager::Connect()
     connect(m_MediaLister, &VoidMediaLister::sequenceInspected, this, &WorkspaceManager::EditSequence);
     connect(_PlayerBridge.ActivePlayer(), &Player::metadataInspected, this, &WorkspaceManager::InspectMetadata);
     connect(_PlayerBridge.ActivePlayer(), &Player::playlistUpdated, this, &WorkspaceManager::UpdateMediaQueue);
+    connect(_PlayerBridge.ActivePlayer(), &Player::editColorSettingsRequested, this, &WorkspaceManager::EditColorSettings);
     connect(m_Sequencer, &SequencerTimeline::editEffectRequested, this, &WorkspaceManager::EditEffects);
     connect(m_PropertiesEditor, &PropertiesPanel::mediaReceivedUpdate, this, [this](const SharedMediaClip& media, bool needsRecache) -> void
     {
@@ -229,6 +235,12 @@ void WorkspaceManager::EditSequence(const SharedPlaybackSequence& sequence)
 void WorkspaceManager::EditEffects(Effect* effect)
 {
     m_PropertiesEditor->EditEffect(effect);
+    ShowComponent(Component::Properties);
+}
+
+void WorkspaceManager::EditColorSettings(ColorEngine* engine)
+{
+    m_PropertiesEditor->Inspect(engine);
     ShowComponent(Component::Properties);
 }
 

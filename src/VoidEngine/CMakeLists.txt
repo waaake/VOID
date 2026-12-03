@@ -12,22 +12,22 @@ set(SOURCES
     Engine/Bridge.cpp
     Engine/Globals.cpp
     Engine/Controller.cpp
-    Engine/Color.cpp
 )
 
 # Windows needs the headers to be able to link against the meta object generated for the Q_OBJECT translations
 if (WIN32)
     list(APPEND SOURCES
         ../VoidBridge/Engine.h
+        ../VoidColor/ColorEngine.h
         ../VoidDocker/Docker.h
         ../VoidDocker/DockManager.h
+        ../VoidMediaPlayer/Core/PlayerBuffer.h
+        ../VoidMediaPlayer/Core/ViewerBuffer.h
         ../VoidMediaPlayer/Media/MediaBridge.h
         ../VoidMediaPlayer/Media/MediaLister.h
         ../VoidMediaPlayer/Player/Player.h
         ../VoidMediaPlayer/Player/PlayerBridge.h
-        ../VoidMediaPlayer/Player/PlayerBuffer.h
-        ../VoidMediaPlayer/Player/PlayerWidget.h
-        ../VoidMediaPlayer/Player/ViewerBuffer.h
+        ../VoidMediaPlayer/Widgets/PlayerWidget.h
         ../VoidMediaPlayer/Playlist/PlayLister.h
         ../VoidMediaPlayer/Project/Project.h
         ../VoidMenuSystem/MenuSystem.h
@@ -61,6 +61,7 @@ if (WIN32)
         ../VoidTimeline/Timeline.h
         ../VoidTimeline/TimelineController.h
         ../VoidTimeline/Timeslider.h
+        ../VoidToolbox/Elements/Framerate.h
         ../VoidViews/VersionView.h
     )
 endif()

@@ -5,19 +5,29 @@
 #define _VOID_PLAYER_H
 
 /* Internal */
-#include "PlayerWidget.h"
+#include "VoidMediaPlayer/Widgets/PlayerWidget.h"
+
+#include "VoidObjects/Media/MediaClip.h"
+#include "VoidObjects/Sequence/Sequence.h"
+#include "VoidObjects/Playlist/Playlist.h"
+
+#include "VoidMediaPlayer/Core/Components.h"
+
+#include "VoidRenderer/Core/RenderTypes.h"
+
 
 VOID_NAMESPACE_OPEN
 
 // Forward decl
 class ExportAnnotatedFramesTask;
 class AudioEngine;
+class ColorEngine;
 
 class VOID_API Player : public PlayerWidget
 {
     Q_OBJECT
 public:
-    Player(TimelineController* controller, QWidget* parent = nullptr);
+    Player(TimelineController* tcon, ColorEngine* ceng, QWidget* parent = nullptr);
     ~Player();
     
     virtual inline QSize sizeHint() const override { return QSize(640, 480); }
@@ -30,7 +40,6 @@ public:
     void SetFrame(int frame);
     void Refresh();
     void MediaUpdated(const SharedMediaClip& media, bool recache = false);
-    inline ViewerBuffer* ActiveViewer() const { return m_ActiveViewBuffer; }
 
     void SetMedia(const SharedMediaClip& media);
     void SetMedia(const std::vector<SharedMediaClip>& media);
@@ -44,8 +53,6 @@ public:
     void ResetPlaylistMedia();
 
     void ResetLayer(const std::string& layer);
-
-    void SetVolume(int volume);
 
     void RenderCurrentFrame();
     void RenderAnnotatedFrames();
@@ -63,12 +70,7 @@ public:
     void Compare(const SharedMediaClip& first, const SharedMediaClip& second);
     void InspectCurrentMetadata();
 
-    void PauseCache();
-    void DisableCache();
-    void StopCache();
-    void Recache();
-    void ResumeCache();
-    void ClearCache();
+    void RemoveMedia(const SharedMediaClip& media);
 
 signals:
     /**
@@ -77,6 +79,7 @@ signals:
      */
     void metadataInspected(const SharedMediaClip&);
     void playlistUpdated(Playlist*);
+    void editColorSettingsRequested(ColorEngine*);
 
 protected:
     void dragEnterEvent(QDragEnterEvent* event) override;
@@ -84,15 +87,8 @@ protected:
     void dragMoveEvent(QDragMoveEvent* event) override;
     void dropEvent(QDropEvent* event) override;
 
-private: /* Members */
-    AudioEngine* m_AudioEngine;
-
 private: /* Methods */
     void Render(int frame);
-    // void SetMediaFrame(int frame);
-    // void SetTrackFrame(int frame);
-    // void SetSequenceFrame(int frame);
-    // void SetTrackItemFrame(SharedTrackItem item, const int frame);
     void CompareMediaFrame(v_frame_t frame);
     void RenderGrid(v_frame_t frame);
 

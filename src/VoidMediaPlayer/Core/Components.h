@@ -26,6 +26,22 @@ enum class VOID_API PlayerViewBuffer
     /* In Future the Buffer type may also include Compare buffers like switch/swipe and others. */
 };
 
+/**
+ * Describes the playing components on the Buffer
+ * The components are Media Clip
+ * Track from a Sequence
+ * The entire sequence which means all tracks are included and their priority
+ * are controlled by the sequence itself
+ */
+enum class VOID_API PlayableComponent
+{
+    Sequence,
+    Track,
+    Clip,
+    Playlist,
+    Grid
+};
+
 struct BufferData
 {
     FloatImage image = nullptr;

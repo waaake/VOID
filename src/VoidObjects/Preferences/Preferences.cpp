@@ -81,7 +81,7 @@ void VoidPreferences::SaveRecentProjects(const std::vector<std::string>& files)
 size_t VoidPreferences::Hash()
 {
     /**
-     * TODO: This is a bit expensive takes around ~0.003 seconds to process
+     * TODO: This is a bit expensive takes around 3 ms to process and will grow linearly as settings grow
      * Check on an alternative method or optimise this
      */
     size_t hash;

@@ -18,7 +18,7 @@ VOID_NAMESPACE_OPEN
 
 class FramerateModel;
 
-class FramerateBox : public QComboBox
+class VOID_API FramerateBox : public QComboBox
 {
 	Q_OBJECT
 public:

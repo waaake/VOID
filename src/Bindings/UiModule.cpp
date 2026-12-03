@@ -11,10 +11,12 @@
 
 /* Internal */
 #include "Definition.h"
+#include "VoidColor/ColorEngine.h"
 #include "VoidCore/Serialization.h"
+#include "VoidMediaPlayer/Core/ViewerBuffer.h"
 #include "VoidMediaPlayer/Media/MediaBridge.h"
-#include "VoidMediaPlayer/Player/PlayerBridge.h"
 #include "VoidMediaPlayer/Media/MetadataViewer.h"
+#include "VoidMediaPlayer/Player/PlayerBridge.h"
 #include "VoidMediaPlayer/Project/Project.h"
 #include "VoidSequencer/Sequencer.h"
 #include "VoidEngine/Engine/Globals.h"
@@ -87,7 +89,8 @@ void BindUi(py::module_& m)
         .def("set_grid_columns", &PlayerBridge::SetGridColumns, py::arg("columns"))
         .def("active_viewer", &PlayerBridge::ActiveViewer, py::return_value_policy::reference)
         .def("set_volume", &PlayerBridge::SetVolume, py::arg("volume"))
-        .def("reset_media_layer", &PlayerBridge::ResetMediaLayer, py::arg("layer"));
+        .def("reset_media_layer", &PlayerBridge::ResetMediaLayer, py::arg("layer"))
+        .def("color_engine", &PlayerBridge::ColorController, py::return_value_policy::reference_internal);
 
     /* Viewer Buffer */
     py::class_<ViewerBuffer>(m, "Viewer")
