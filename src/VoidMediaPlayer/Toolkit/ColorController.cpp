@@ -64,6 +64,7 @@ void ColorController2::Build()
 {
     m_Layout = new QHBoxLayout(this);
     m_ViewController = new ControlCombo(this);
+    m_ViewController->setSizeAdjustPolicy(QComboBox::AdjustToContents);
 
     m_SettingsButton = new QToolButton(this);
     m_SettingsButton->setAutoRaise(true);
