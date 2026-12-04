@@ -14,7 +14,7 @@
 
 /* Internal */
 #include "VoidRenderer.h"
-#include "VoidCore/Processors/ColorProcessor.h"
+// #include "VoidCore/Processors/ColorProcessor.h"
 #include "VoidCore/Logging.h"
 
 constexpr float MAX_ZOOM = 12.8f;
@@ -556,26 +556,13 @@ void VoidRenderer::SetPeelFactor(float factor)
     update();
 }
 
-void VoidRenderer::SetColorDisplay(const std::string& display)
-{
-    ColorProcessor::Instance().Set(display);
-
-    m_ImageRenderer.ReinitShaderProgram();
-    m_ImageComparisonRenderer.ReinitShaderProgram();
-    m_GridRenderer.ReinitShaderProgram();
-
-    update();
-}
-
-void VoidRenderer::ColorUpdated()
+void VoidRenderer::Reinit()
 {
     m_ImageRenderer.ReinitShaderProgram();
     m_ImageComparisonRenderer.ReinitShaderProgram();
     m_GridRenderer.ReinitShaderProgram();
 
     update();
-
-    VOID_LOG_INFO("Color UPdated::Renderer...");
 }
 
 void VoidRenderer::CalculateModelViewProjection()

@@ -14,21 +14,20 @@
 
 /* Internal */
 #include "PixReader.h"
-#include "Core/RenderTypes.h"
 #include "RendererStatus.h"
-#include "Layers/ImageRenderLayer.h"
-#include "Layers/ImageComparisonRenderLayer.h"
-#include "Layers/SwipeRenderLayer.h"
-#include "Layers/StrokeRenderLayer.h"
-#include "Layers/TextRenderLayer.h"
-#include "Layers/GridRenderLayer.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
+#include "VoidRenderCore/Layers/ImageRenderLayer.h"
+#include "VoidRenderCore/Layers/ImageComparisonRenderLayer.h"
+#include "VoidRenderCore/Layers/SwipeRenderLayer.h"
+#include "VoidRenderCore/Layers/StrokeRenderLayer.h"
+#include "VoidRenderCore/Layers/TextRenderLayer.h"
+#include "VoidRenderCore/Layers/GridRenderLayer.h"
 
 VOID_NAMESPACE_OPEN
 
 class VOID_API VoidRenderer : public BasicRenderer
 {
     Q_OBJECT
-
 private: /* Members */
     /* Render Types */
     using ChannelMode = Renderer::ChannelMode;
@@ -112,11 +111,7 @@ public:
     float PeelFactor() const { return m_ImageComparisonRenderer.PeelFactor(); }
     void SetPeelFactor(float factor);
 
-    /**
-     * The color display to be set for the OCIO Color Process
-     */
-    void SetColorDisplay(const std::string& display);
-    void ColorUpdated();
+    void Reinit();
 
 signals:
     /* Emitted when a new annotation is just created */

@@ -5,28 +5,6 @@ set(SOURCES
     RendererStatus.cpp
     VoidRenderer.h
     VoidRenderer.cpp
-
-    # Core
-    Core/Error.cpp
-    Core/FontAtlas.cpp
-    Core/FontEngine.cpp
-    Core/RenderTypes.cpp
-
-    # Render Layers
-    Layers/GridRenderLayer.cpp
-    Layers/ImageRenderLayer.cpp
-    Layers/ImageComparisonRenderLayer.cpp
-    Layers/StrokeRenderLayer.cpp
-    Layers/SwipeRenderLayer.cpp
-    Layers/TextRenderLayer.cpp
-
-    # Shader Programs
-    Programs/ImageShaderProgram.cpp
-    Programs/ImageComparisonShaderProgram.cpp
-    Programs/StrokeShaderProgram.cpp
-    Programs/SwiperShaderProgram.cpp
-    Programs/TextShaderProgram.cpp
-    Programs/TextboxShaderProgram.cpp
 )
 
 add_library(
@@ -38,25 +16,28 @@ add_library(
 target_include_directories(
     VoidRenderer
     PRIVATE
-    include
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${QtWidgets_INCLUDE_DIRS}
-    ${glm_INCLUDE_DIRS}
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     ${FREETYPE_INCLUDE_DIRS}
 )
 
-# Link to this library
+target_link_libraries(
+    VoidRenderer
+    PUBLIC
+    VoidCore
+    VoidRenderCore
+)
+
 target_link_libraries(
     VoidRenderer
     PRIVATE
-    VoidCore
     Qt::Widgets
     Qt::Core
     OpenGL::GL
     glm::glm
     GLEW::GLEW
-    Freetype::Freetype
-    OpenColorIO::OpenColorIO
+    # Freetype::Freetype
+    # OpenColorIO::OpenColorIO
 )
 
 # Qt6 needs OpenGLWidgets be included/linked separately
