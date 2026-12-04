@@ -12,9 +12,8 @@
 /* Internal */
 #include "QDefinition.h"
 #include "OverlayWidget.h"
-#include "VoidRenderer/Core/RenderTypes.h"
-
 #include "VoidMediaPlayer/Core/Player.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
 
 VOID_NAMESPACE_OPEN
 

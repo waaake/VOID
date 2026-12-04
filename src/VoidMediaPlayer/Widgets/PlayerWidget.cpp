@@ -6,7 +6,7 @@
 #include "VoidMediaPlayer/Toolkit/AnnotationController.h"
 #include "VoidMediaPlayer/Toolkit/ControlBar.h"
 #include "VoidMediaPlayer/Toolkit/ImageToolbar.h"
-#include "VoidRenderer/Core/RenderTypes.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
 #include "VoidRenderer/VoidRenderer.h"
 #include "VoidTimeline/TimelineController.h"
 
@@ -46,7 +46,6 @@ void PlayerWidget::Connect()
     connect(m_ControlBar, &ControlBar::zoomChanged, m_Renderer, &VoidRenderer::SetZoom);
     connect(m_ControlBar, &ControlBar::channelModeChanged, m_Renderer, &VoidRenderer::SetChannelMode);
     connect(m_ControlBar, &ControlBar::annotationsToggled, this, &PlayerWidget::ToggleAnnotations);
-    connect(m_ControlBar, &ControlBar::colorDisplayChanged, m_Renderer, &VoidRenderer::SetColorDisplay);
 
     connect(m_ImageToolbar, &ImageToolbar::exposureChanged, m_Renderer, &VoidRenderer::SetExposure);
     connect(m_ImageToolbar, &ImageToolbar::gammaChanged, m_Renderer, &VoidRenderer::SetGamma);
