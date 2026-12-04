@@ -45,7 +45,7 @@ target_link_libraries(
     VoidObjects
     PUBLIC
     VoidCore
-    VoidRenderer
+    VoidRenderCore
 )
 
 # Link to this library
