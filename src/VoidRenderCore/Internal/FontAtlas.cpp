@@ -8,7 +8,7 @@
 #include "FontAtlas.h"
 #include "FontEngine.h"
 #include "VoidCore/Logging.h"
-#include "VoidRenderer/Core/Error.h"
+#include "VoidRenderCore/Internal/Error.h"
 
 VOID_NAMESPACE_OPEN
 

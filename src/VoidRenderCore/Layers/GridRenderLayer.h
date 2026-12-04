@@ -10,8 +10,8 @@
 /* Internal */
 #include "Definition.h"
 #include "PixReader.h"
-#include "VoidRenderer/Core/RenderTypes.h"
-#include "VoidRenderer/Programs/ImageShaderProgram.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
+#include "VoidRenderCore/Programs/ImageShaderProgram.h"
 
 VOID_NAMESPACE_OPEN
 

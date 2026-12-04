@@ -1,31 +1,28 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
-#ifndef _VOID_IMAGE_COMPARISON_RENDER_LAYER_H
-#define _VOID_IMAGE_COMPARISON_RENDER_LAYER_H
+#ifndef _VOID_IMAGE_RENDER_LAYER_H
+#define _VOID_IMAGE_RENDER_LAYER_H
 
 /* Internal */
 #include "Definition.h"
 #include "PixReader.h"
-#include "VoidRenderer/Core/RenderTypes.h"
-#include "VoidRenderer/Programs/ImageComparisonShaderProgram.h"
-#include "VoidRenderer/Programs/SwiperShaderProgram.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
+#include "VoidRenderCore/Programs/ImageShaderProgram.h"
 
 VOID_NAMESPACE_OPEN
 
-class ImageComparisonRenderLayer
+class ImageRenderLayer
 {
 public:
-    ImageComparisonRenderLayer();
-    ~ImageComparisonRenderLayer();
+    ImageRenderLayer();
+    ~ImageRenderLayer();
 
     /* Sets up the Render Components (Gears) */
     void Initialize();
 
     void Reset();
-
-    void SetImageA(const FloatImage& image);
-    void SetImageB(const FloatImage& image);
+    void SetImage(const FloatImage& image);
 
     /* Set Attributes for Render */
     inline void SetExposure(const float exposure) { m_Exposure = exposure; }
@@ -35,18 +32,10 @@ public:
     inline void SetChannelMode(const int mode) { m_ChannelMode = mode; }
     inline void SetChannelMode(const Renderer::ChannelMode& mode) { m_ChannelMode = static_cast<int>(mode); }
 
-    inline void SetComparisonMode(const int mode) { m_ComparisonMode = mode; }
-    inline void SetComparisonMode(const Renderer::ComparisonMode& mode) { m_ComparisonMode = static_cast<int>(mode); }
-
-    inline void SetBlendMode(const int mode) { m_BlendMode = mode; }
-    inline void SetBlendMode(const Renderer::BlendMode& mode) { m_BlendMode = static_cast<int>(mode); }
-
-    inline float SwipeX() const { return m_SwipeX; }
-    inline void SetSwipeX(const float x) { m_SwipeX = x; }
-
-    float PeelFactor() const { return m_PeelFactor; }
-    void SetPeelFactor(float factor) { m_PeelFactor = factor; }
-
+    /**
+     * @brief Reinitializes the shaders and internals (Vertex Array Objects | Vertex Buffer Objects | Element/Index Buffer Objects)
+     * 
+     */
     void ReinitShaderProgram();
 
     /* Main Render Function */
@@ -61,14 +50,9 @@ private: /* Members */
     float m_Gamma;
     float m_Gain;
     int m_ChannelMode;
-    int m_ComparisonMode;
-    int m_BlendMode;
-
-    float m_SwipeX;
-    float m_PeelFactor;
 
     /* Render Components */
-    ImageComparisonShaderProgram m_Shader;
+    ImageShaderProgram m_Shader;
 
     /**
      * Array and Buffer objects
@@ -80,35 +64,28 @@ private: /* Members */
     unsigned int m_VAO;
     unsigned int m_VBO;
     unsigned int m_IBO;
-    unsigned int m_PBOs_A[2];
-    unsigned int m_PBOs_B[2];
-    int m_PBOIndexA;
-    int m_PBOIndexB;
+    unsigned int m_PBOs[2];
+    int m_PBOIndex;
 
     /* Uniforms */
     int m_UProjection;
-    int m_UTextureA;
-    int m_UTextureB;
+    int m_UTexture;
     int m_UExposure;
     int m_UGamma;
     int m_UGain;
     int m_UChannelMode;
-    int m_UComparisonMode;
-    int m_UBlendMode;
-    int m_USwipeX;
-    int m_UPeelFactor;
 
     /* Render Texture */
-    unsigned int m_TextureA;
-    unsigned int m_TextureB;
+    unsigned int m_Texture;
+    unsigned int m_InternalFormat;
 
-    /* Internal Formats for GL */
-    unsigned int m_InternalFormatA;
-    unsigned int m_InternalFormatB;
-
-private: /* Members */
-    void InitTextureA(const FloatImage& image);
-    void InitTextureB(const FloatImage& image);
+private: /* Methods */
+    /**
+     * @brief Reinitializes and re-allocates the buffer data based on the image size.
+     * 
+     * @param image The image data to be loaded.
+     */
+    void ReinitBuffer(const FloatImage& image);
 
     /**
      * @brief Setup Array Buffers
@@ -142,4 +119,4 @@ private: /* Members */
 
 VOID_NAMESPACE_CLOSE
 
-#endif // _VOID_IMAGE_COMPARISON_RENDER_LAYER_H
+#endif // _VOID_IMAGE_RENDER_LAYER_H

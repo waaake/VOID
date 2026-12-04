@@ -17,8 +17,8 @@
 
 /* Internal */
 #include "Definition.h"
-#include "VoidRenderer/Core/RenderTypes.h"
-#include "VoidRenderer/Programs/StrokeShaderProgram.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
+#include "VoidRenderCore/Programs/StrokeShaderProgram.h"
 
 VOID_NAMESPACE_OPEN
 

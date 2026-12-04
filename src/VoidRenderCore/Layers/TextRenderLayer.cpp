@@ -10,8 +10,8 @@
 /* Internal */
 #include "TextRenderLayer.h"
 #include "VoidCore/Logging.h"
-#include "VoidRenderer/Core/FontAtlas.h"
-#include "VoidRenderer/Core/FontEngine.h"
+#include "VoidRenderCore/Internal/FontAtlas.h"
+#include "VoidRenderCore/Internal/FontEngine.h"
 
 VOID_NAMESPACE_OPEN
 

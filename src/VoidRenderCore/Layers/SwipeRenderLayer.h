@@ -6,8 +6,8 @@
 
 /* Internal */
 #include "Definition.h"
-#include "VoidRenderer/Core/RenderTypes.h"
-#include "VoidRenderer/Programs/SwiperShaderProgram.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
+#include "VoidRenderCore/Programs/SwiperShaderProgram.h"
 
 VOID_NAMESPACE_OPEN
 

@@ -15,7 +15,6 @@
 #include "GridRenderLayer.h"
 #include "VoidCore/Logging.h"
 #include "VoidCore/Profiler.h"
-#include "VoidRenderer/Core/Error.h"
 
 VOID_NAMESPACE_OPEN
 

@@ -21,9 +21,9 @@
 
 /* Internal */
 #include "Definition.h"
-#include "VoidRenderer/Core/RenderTypes.h"
-#include "VoidRenderer/Programs/TextShaderProgram.h"
-#include "VoidRenderer/Programs/TextboxShaderProgram.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
+#include "VoidRenderCore/Programs/TextShaderProgram.h"
+#include "VoidRenderCore/Programs/TextboxShaderProgram.h"
 
 VOID_NAMESPACE_OPEN
 
