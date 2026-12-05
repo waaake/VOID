@@ -1,19 +1,15 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
-/* GLEW */
-#include <GL/glew.h>
-
 /* Internal */
 #include "TextShaderProgram.h"
 #include "VoidCore/Logging.h"
 
 VOID_NAMESPACE_OPEN
 
-/**
- * Shaders to be used for Text Rendering
- */
-static const char* s_VertexShaderSrc = R"(
+namespace {
+
+inline constexpr std::string_view s_VertexShaderSrc = R"(
 #version 410 core
 layout (location = 0) in vec2 position;
 layout (location = 1) in vec2 vTexCoord;
@@ -28,7 +24,7 @@ void main() {
 }
 )";
 
-static const char* s_FragmentShaderSrc = R"(
+inline constexpr std::string_view s_FragmentShaderSrc = R"(
 #version 410 core
 in vec2 TexCoord;
 out vec4 FragColor;
@@ -45,52 +41,11 @@ void main() {
 }
 )";
 
-TextShaderProgram::~TextShaderProgram()
+} // namespace
+
+bool TextShaderProgram::Setup()
 {
-    m_Program->deleteLater();
-    delete m_Program;
-    m_Program = nullptr;
-}
-
-void TextShaderProgram::Initialize()
-{
-    m_Program = new QOpenGLShaderProgram;
-
-    /* Setup the Shaders */
-    SetupShaders();
-}
-
-bool TextShaderProgram::SetupShaders()
-{
-    /* Add Shaders */
-    m_Program->addShaderFromSourceCode(QOpenGLShader::Vertex, s_VertexShaderSrc);
-    m_Program->addShaderFromSourceCode(QOpenGLShader::Fragment, s_FragmentShaderSrc);
-
-    /* Try and Compile - Link Shaders */
-    if (!m_Program->link())
-    {
-        /* Log the Errors from the Program */
-        VOID_LOG_ERROR("Unable to Link Text Shaders: {0}", m_Program->log().toStdString());
-        return false;
-    }
-
-    /* We're all good */
-    VOID_LOG_INFO("Text Shaders Loaded.");
-    return true;
-}
-
-void TextShaderProgram::Reinitialize()
-{
-    /* Unbind */
-    Release();
-
-    /* Delete the current Program */
-    m_Program->deleteLater();
-    delete m_Program;
-    m_Program = nullptr;
-
-    /* Reinit */
-    Initialize();
+    return Compile(s_VertexShaderSrc, s_FragmentShaderSrc);
 }
 
 VOID_NAMESPACE_CLOSE

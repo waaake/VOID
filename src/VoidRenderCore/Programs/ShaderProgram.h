@@ -4,46 +4,59 @@
 #ifndef _VOID_BASIC_SHADER_PROGRAM_H
 #define _VOID_BASIC_SHADER_PROGRAM_H
 
+/* GLEW */
+#include <GL/glew.h>
+
+/* STD */
+#include <string_view>
+
 /* Internal */
 #include "Definition.h"
 
 VOID_NAMESPACE_OPEN
 
+namespace Uniforms {
+
+inline constexpr const char* u_mvp              = "uMVP";
+inline constexpr const char* u_color            = "uColor";
+inline constexpr const char* u_text             = "uText";
+inline constexpr const char* u_texture_a        = "uTexture";
+inline constexpr const char* u_texture_b        = "uTextureB";
+
+inline constexpr const char* u_exposure         = "exposure";
+inline constexpr const char* u_gamma            = "gamma";
+inline constexpr const char* u_gain             = "gain";
+inline constexpr const char* u_channel_mode     = "channelMode";
+inline constexpr const char* u_comparison_mode  = "comparisonMode";
+inline constexpr const char* u_blend_mode       = "blendMode";
+
+inline constexpr const char* u_swipe_x          = "swipeX";
+inline constexpr const char* u_peel_factor      = "peelFactor";
+
+inline constexpr const char* u_thickness        = "uThickness";
+inline constexpr const char* u_min              = "uMin";
+inline constexpr const char* u_max              = "uMax";
+
+} // namespace Uniforms
+
 class ShaderProgram
 {
 public:
-    /**
-     * Initializes the shaders and the internals
-     * This method gets called from the renderer after the GL context has been initialized
-     */
-    virtual void Initialize() = 0;
+    virtual ~ShaderProgram();
 
-    /**
-     * Reinitialize the shaders and the internals
-     */
-    virtual void Reinitialize() = 0;
+    bool Initialize();
+    bool Reinitialize();
 
-    /**
-     * Returns the Shader Program's id
-     */
-    virtual unsigned int ProgramId() const = 0;
-
-    /**
-     * Bind the Shader to be used glUseProgram(programId)
-     */
-    virtual bool Bind() = 0;
-    /**
-     * Release the Shader glUseProgram(0)
-     */
-    virtual void Release() = 0;
+    unsigned int Id() const { return m_Program; }
+    bool Bind() { glUseProgram(m_Program); return true; }
+    void Release() { glUseProgram(0); }
 
 protected:
-    /**
-     * Setup Shaders
-     * Compilation and Linking of shaders Happens here
-     */
-    virtual bool SetupShaders() = 0;
+    virtual bool Setup() = 0;
+    bool Compile(const std::string_view vertex, const std::string_view fragment);
 
+protected:
+    unsigned int m_Program;
 };
 
 VOID_NAMESPACE_CLOSE

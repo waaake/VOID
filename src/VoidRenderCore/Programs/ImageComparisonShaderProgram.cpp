@@ -1,23 +1,16 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
-/* GLEW */
-#include <GL/glew.h>
-
 /* Internal */
 #include "ImageComparisonShaderProgram.h"
-#include "VoidCore/Logging.h"
 #include "VoidCore/VoidTools.h"
 #include "VoidCore/Processors/ColorProcessor.h"
 
 VOID_NAMESPACE_OPEN
 
-/**
- * These are our base shaders which we'll use to render out images for comparison
- * onto our renderer window
- */
+namespace {
 
-static const char* s_VertexShaderSrc = R"(
+inline constexpr std::string_view s_VertexShaderSrc = R"(
 #version 410 core
 layout (location = 0) in vec2 position;
 layout (location = 1) in vec2 v_TexCoord;
@@ -31,7 +24,7 @@ void main() {
 }
 )";
 
-std::string ComparisonFragmentShader(const std::string& ocioShader)
+std::string FragmentShader(const std::string& ocioShader)
 {
     std::string fragmentShaderSrc = R"(
 #version 410 core
@@ -315,59 +308,12 @@ void main() {
     return fragmentShaderSrc;
 }
 
-ImageComparisonShaderProgram::~ImageComparisonShaderProgram()
+} // namespace
+
+bool ImageComparisonShaderProgram::Setup()
 {
-    m_Program->deleteLater();
-    delete m_Program;
-    m_Program = nullptr;
-}
-
-void ImageComparisonShaderProgram::Initialize()
-{
-    m_Program = new QOpenGLShaderProgram;
-
-    /* Setup the Shaders */
-    SetupShaders();
-}
-
-bool ImageComparisonShaderProgram::SetupShaders()
-{
-    /**
-     * Get the Fragment shader with the OCIO Viewer Transform implementation
-     * The viewer tranform is based on the current display/view or input -> output colorspace
-     * set on the ColorProcessor
-     */
-    const std::string fragmentShader = ComparisonFragmentShader(ColorProcessor::Instance().Shader("OCIOViewerTransform"));
-
-    /* Add Shaders */
-    m_Program->addShaderFromSourceCode(QOpenGLShader::Vertex, s_VertexShaderSrc);
-    m_Program->addShaderFromSourceCode(QOpenGLShader::Fragment, fragmentShader.c_str());
-
-    /* Try and Compile - Link Shaders */
-    if (!m_Program->link())
-    {
-        /* Log the Errors from the Program */
-        VOID_LOG_ERROR("Unable to Link Comparison Image Shaders: {0}", m_Program->log().toStdString());
-        return false;
-    }
-
-    /* We're all good */
-    VOID_LOG_INFO("Comparison Image Shaders Loaded.");
-    return true;
-}
-
-void ImageComparisonShaderProgram::Reinitialize()
-{
-    /* Unbind */
-    Release();
-
-    /* Delete the current Program */
-    m_Program->deleteLater();
-    delete m_Program;
-    m_Program = nullptr;
-
-    /* Reinit */
-    Initialize();
+    const std::string fragment = FragmentShader(ColorProcessor::Instance().Shader("OCIOViewerTransform"));
+    return Compile(s_VertexShaderSrc, fragment);
 }
 
 VOID_NAMESPACE_CLOSE
