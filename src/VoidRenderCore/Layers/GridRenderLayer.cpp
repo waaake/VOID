@@ -46,12 +46,13 @@ void GridRenderLayer::Initialize()
 
     SetupBuffers();
 
-    m_UProjection = glGetUniformLocation(m_Shader.ProgramId(), "uMVP");
-    m_UTexture = glGetUniformLocation(m_Shader.ProgramId(), "uTexture");
-    m_UExposure = glGetUniformLocation(m_Shader.ProgramId(), "exposure");
-    m_UGamma = glGetUniformLocation(m_Shader.ProgramId(), "gamma");
-    m_UGain = glGetUniformLocation(m_Shader.ProgramId(), "gain");
-    m_UChannelMode = glGetUniformLocation(m_Shader.ProgramId(), "channelMode");
+    const unsigned int id = m_Shader.Id();
+    m_UProjection = glGetUniformLocation(id, "uMVP");
+    m_UTexture = glGetUniformLocation(id, "uTexture");
+    m_UExposure = glGetUniformLocation(id, "exposure");
+    m_UGamma = glGetUniformLocation(id, "gamma");
+    m_UGain = glGetUniformLocation(id, "gain");
+    m_UChannelMode = glGetUniformLocation(id, "channelMode");
 }
 
 void GridRenderLayer::Reset()
@@ -132,12 +133,13 @@ void GridRenderLayer::ReinitShaderProgram()
 {
     m_Shader.Reinitialize();
 
-    m_UProjection = glGetUniformLocation(m_Shader.ProgramId(), "uMVP");
-    m_UTexture = glGetUniformLocation(m_Shader.ProgramId(), "uTexture");
-    m_UExposure = glGetUniformLocation(m_Shader.ProgramId(), "exposure");
-    m_UGamma = glGetUniformLocation(m_Shader.ProgramId(), "gamma");
-    m_UGain = glGetUniformLocation(m_Shader.ProgramId(), "gain");
-    m_UChannelMode = glGetUniformLocation(m_Shader.ProgramId(), "channelMode");
+    const unsigned int id = m_Shader.Id();
+    m_UProjection = glGetUniformLocation(id, "uMVP");
+    m_UTexture = glGetUniformLocation(id, "uTexture");
+    m_UExposure = glGetUniformLocation(id, "exposure");
+    m_UGamma = glGetUniformLocation(id, "gamma");
+    m_UGain = glGetUniformLocation(id, "gain");
+    m_UChannelMode = glGetUniformLocation(id, "channelMode");
 }
 
 void GridRenderLayer::Render(const glm::mat4&, float width, float height)

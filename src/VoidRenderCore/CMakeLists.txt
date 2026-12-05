@@ -15,6 +15,7 @@ set(SOURCES
     Layers/TextRenderLayer.cpp
 
     # Shader Programs
+    Programs/ShaderProgram.cpp
     Programs/ImageShaderProgram.cpp
     Programs/ImageComparisonShaderProgram.cpp
     Programs/StrokeShaderProgram.cpp

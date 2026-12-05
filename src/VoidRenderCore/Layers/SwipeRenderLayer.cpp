@@ -33,15 +33,12 @@ void SwipeRenderLayer::Reset()
 
 void SwipeRenderLayer::Initialize()
 {
-    /* Initialize the Shaders */
     m_Shader.Initialize();
-
-    /* Initialize the Array Buffers */
     SetupBuffers();
 
-    /* Load all the locations for uniforms */
-    m_UProjection = glGetUniformLocation(m_Shader.ProgramId(), "uMVP");
-    m_UColor = glGetUniformLocation(m_Shader.ProgramId(), "uColor");
+    const unsigned int id = m_Shader.Id();
+    m_UProjection = glGetUniformLocation(id, "uMVP");
+    m_UColor = glGetUniformLocation(id, "uColor");
 }
 
 void SwipeRenderLayer::Render()
@@ -54,12 +51,11 @@ void SwipeRenderLayer::Render()
 
 void SwipeRenderLayer::ReinitShaderProgram()
 {
-    /* Re-Initialize the Shader */
     m_Shader.Reinitialize();
 
-    /* Re-Load all the locations for uniforms */
-    m_UProjection = glGetUniformLocation(m_Shader.ProgramId(), "uMVP");
-    m_UColor = glGetUniformLocation(m_Shader.ProgramId(), "uColor");
+    const unsigned int id = m_Shader.Id();
+    m_UProjection = glGetUniformLocation(id, "uMVP");
+    m_UColor = glGetUniformLocation(id, "uColor");
 }
 
 void SwipeRenderLayer::SetupBuffers()

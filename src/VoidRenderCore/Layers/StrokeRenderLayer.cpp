@@ -1,9 +1,6 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
-/* Qt */
-#include <QFile>
-
 /* GLM */
 #include <glm/gtc/type_ptr.hpp> // for glm::value_ptr
 
@@ -120,10 +117,10 @@ void StrokeRenderLayer::Initialize()
     /* Initialize the Array Buffers */
     SetupBuffers();
 
-    /* Load all the locations for uniforms */
-    m_UProjection = glGetUniformLocation(m_Shader.ProgramId(), "uMVP");
-    m_UColor = glGetUniformLocation(m_Shader.ProgramId(), "uColor");
-    m_USize = glGetUniformLocation(m_Shader.ProgramId(), "uThickness");
+    const unsigned int id = m_Shader.Id();
+    m_UProjection = glGetUniformLocation(id, "uMVP");
+    m_UColor = glGetUniformLocation(id, "uColor");
+    m_USize = glGetUniformLocation(id, "uThickness");
 }
 
 void StrokeRenderLayer::Render(const glm::mat4& projection, float, float)

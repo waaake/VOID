@@ -1,9 +1,6 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
-/* Qt */
-#include <QFile>
-
 /* GLM */
 #include <glm/gtc/type_ptr.hpp> // for glm::value_ptr
 
@@ -198,26 +195,23 @@ void TextAnnotationsRenderLayer::SetAspect(float aspect)
 
 void TextAnnotationsRenderLayer::Initialize()
 {
-    /* Initialize the Shaders */
     m_Shader.Initialize();
     m_BoxShader.Initialize();
 
-    /* Initialize the Array Buffers */
     SetupBuffers();
-
-    /* Reinit Textures */
     FontEngine::Instance().ClearTextures();
 
-    /* Load all the locations for uniforms */
-    m_UProjection = glGetUniformLocation(m_Shader.ProgramId(), "uMVP");
-    m_UColor = glGetUniformLocation(m_Shader.ProgramId(), "uColor");
-    m_UText = glGetUniformLocation(m_Shader.ProgramId(), "uText");
+    const unsigned int id = m_Shader.Id();   
+    m_UProjection = glGetUniformLocation(id, "uMVP");
+    m_UColor = glGetUniformLocation(id, "uColor");
+    m_UText = glGetUniformLocation(id, "uText");
 
-    m_UBoxProjection = glGetUniformLocation(m_BoxShader.ProgramId(), "uMVP");
-    m_UBoxColor = glGetUniformLocation(m_BoxShader.ProgramId(), "uColor");
-    m_UBoxThickness = glGetUniformLocation(m_BoxShader.ProgramId(), "uThickness");
-    m_UBoxMin = glGetUniformLocation(m_BoxShader.ProgramId(), "uMin");
-    m_UBoxMax = glGetUniformLocation(m_BoxShader.ProgramId(), "uMax");
+    const unsigned int boxid = m_BoxShader.Id();
+    m_UBoxProjection = glGetUniformLocation(boxid, "uMVP");
+    m_UBoxColor = glGetUniformLocation(boxid, "uColor");
+    m_UBoxThickness = glGetUniformLocation(boxid, "uThickness");
+    m_UBoxMin = glGetUniformLocation(boxid, "uMin");
+    m_UBoxMax = glGetUniformLocation(boxid, "uMax");
 }
 
 void TextAnnotationsRenderLayer::Render(const glm::mat4& projection, float width, float height)
