@@ -24,6 +24,7 @@ VOID_NAMESPACE_OPEN
 
 VoidRenderer::VoidRenderer(QWidget* parent)
     : BasicRenderer(parent)
+    , CoreRenderer()
     , m_ImageA(nullptr)
     , m_ImageB(nullptr)
     , m_CompareMode(ComparisonMode::NONE)
@@ -43,22 +44,23 @@ VoidRenderer::VoidRenderer(QWidget* parent)
     installEventFilter(this);
 }
 
-VoidRenderer::~VoidRenderer()
-{
-}
+// VoidRenderer::~VoidRenderer()
+// {
+// }
 
 void VoidRenderer::Initialize()
 {
-    /* Initialize the Image Render Layer */
-    m_ImageRenderer.Initialize();
-    /* Initialize the Comparison Image Render Layer */
-    m_ImageComparisonRenderer.Initialize();
+    // /* Initialize the Image Render Layer */
+    // m_ImageRenderer.Initialize();
+    // /* Initialize the Comparison Image Render Layer */
+    // m_ImageComparisonRenderer.Initialize();
 
-    m_SwipeRenderer.Initialize();
-    m_StrokeRenderer.Initialize();
-    m_TextRenderer.Initialize();
+    // m_SwipeRenderer.Initialize();
+    // m_StrokeRenderer.Initialize();
+    // m_TextRenderer.Initialize();
 
-    m_GridRenderer.Initialize();
+    // m_GridRenderer.Initialize();
+    CoreRenderer::Init();
 
     /* (Re)Load Any textures if available */
     ReloadTextures();
@@ -68,7 +70,8 @@ void VoidRenderer::Draw()
 {
     if (m_CompareMode == ComparisonMode::GRID)
     {
-        m_GridRenderer.Render(m_VProjection, width(), height());
+        // m_GridRenderer.Render(m_VProjection, width(), height());
+        CoreRenderer::RenderGrid({ m_VProjection, static_cast<float>(width()), static_cast<float>(height()) });
         glUseProgram(0);
         return;
     }
@@ -78,26 +81,32 @@ void VoidRenderer::Draw()
         /* Calculate the Projection Matrix */
         CalculateModelViewProjection();
 
+        const Renderer::RenderMatrix rm(m_VProjection, static_cast<float>(width()), static_cast<float>(height()), m_ImageA->width, m_ImageA->height);
+
         /* Render Layers */
         if (m_CompareMode == ComparisonMode::NONE)
         {
             /* Render the Image Texture */
-            m_ImageRenderer.Render(m_VProjection, width(), height());
+            // m_ImageRenderer.Render(m_VProjection, width(), height());
+            RenderImage(rm);
 
             /* Draw Annotations */
             if (m_Annotating && m_Annotation)
             {
                 /* Render the stokes with the projection */
-                m_StrokeRenderer.Render(m_VProjection, width(), height());
-                m_TextRenderer.Render(m_VProjection, m_ImageA->width, m_ImageA->height);
+                // m_StrokeRenderer.Render(m_VProjection, width(), height());
+                // m_TextRenderer.Render(m_VProjection, m_ImageA->width, m_ImageA->height);
+                RenderAnnotations(rm);
             }
         }
         else
         {
             /* Render Images with Comparison */
-            m_ImageComparisonRenderer.Render(m_VProjection, width(), height());
+            // m_ImageComparisonRenderer.Render(m_VProjection, width(), height());
+            RenderComparison(rm);
             if (m_CompareMode == ComparisonMode::WIPE)
-                m_SwipeRenderer.Render();
+                RenderOrnaments(rm);
+                // m_SwipeRenderer.Render();
         }
 
         /* Exit Programs */
@@ -121,7 +130,7 @@ void VoidRenderer::mousePressEvent(QMouseEvent* event)
     if (m_CompareMode == ComparisonMode::WIPE)
     {
         /* Convert the Swipe onto Qt Coordinates actual window width */
-        float swipex = (m_SwipeRenderer.SwipeX() + m_SwipeOffet) * width();
+        float swipex = (SwipeX() + m_SwipeOffet) * width();
 
         /* A Buffer of 10 pixels to allow swiping */
         if (std::abs(m_LastMouse.x() - swipex) < 10.f)
@@ -143,18 +152,19 @@ void VoidRenderer::mousePressEvent(QMouseEvent* event)
         if (m_DrawType == DrawType::BRUSH)
         {
             EnsureHasAnnotation();
-            m_StrokeRenderer.DrawPoint(p);
+            DrawPoint(p);
         }
         else if (m_DrawType == DrawType::ERASER)
         {
             /* Remove a Stroke which contains the point */
-            m_StrokeRenderer.EraseStroke(p);
+            EraseStroke(p);
         }
         else if (m_DrawType == DrawType::TEXT)
         {
             EnsureHasAnnotation();
-            if (!m_TextRenderer.Typing())
-                m_TextRenderer.Begin(p);
+            if (!Typing())
+                BeginTyping(p);
+
             setFocus();
         }
     }
@@ -167,7 +177,7 @@ void VoidRenderer::mouseReleaseEvent(QMouseEvent* event)
 
     if (m_Annotating)
     {
-        m_StrokeRenderer.CommitStroke();
+        CommitStroke();
         update();
     }
 }
@@ -195,12 +205,12 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
         /* Draw Textures on Screen */
         if (m_DrawType == DrawType::BRUSH)
         {
-            m_StrokeRenderer.DrawPoint(InverseWorldPoint({glX, glY}));
+            DrawPoint(InverseWorldPoint({glX, glY}));
             update();
         }
         else if (m_DrawType == DrawType::ERASER)
         {
-            m_StrokeRenderer.EraseStroke(InverseWorldPoint({glX, glY}));
+            EraseStroke(InverseWorldPoint({glX, glY}));
             update();
         }
 
@@ -211,7 +221,7 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
     if (m_CompareMode == ComparisonMode::WIPE)
     {
         /* Convert the Swipe onto Qt Coordinates actual window width */
-        float swipex = (m_SwipeRenderer.SwipeX() + m_SwipeOffet) * width();
+        float swipex = (SwipeX() + m_SwipeOffet) * width();
 
         /* A Buffer of 10 pixels to allow swiping */
         if (std::abs(x - swipex) < 10.f)
@@ -229,8 +239,8 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
         if (m_Swiping)
         {
             /* Update the Swipe in it's normalized system (0.f - +1.f)*/
-            m_SwipeRenderer.SetSwipeX(std::clamp(x / float(width()), 0.f, 1.f));
-            m_ImageComparisonRenderer.SetSwipeX(std::clamp(x / float(width()), 0.f, 1.f));
+            SetSwipeX(std::clamp(x / float(width()), 0.f, 1.f));
+            // m_ImageComparisonRenderer.SetSwipeX(std::clamp(x / float(width()), 0.f, 1.f));
 
             /* Redraw the Texture */
             update();
@@ -334,7 +344,7 @@ void VoidRenderer::wheelEvent(QWheelEvent* event)
 void VoidRenderer::keyPressEvent(QKeyEvent* event)
 {
     /* If we're annotating and typing */
-    if (m_Annotating && m_TextRenderer.Typing())
+    if (m_Annotating && Typing())
     {
         HandleAnnotationTyping(event);
         /* No other operation while the typing is ongoing */
@@ -357,7 +367,7 @@ bool VoidRenderer::eventFilter(QObject* object, QEvent* event)
          * in a funny manner, hence accept the event which was going to be passed on
          * to the Shortcut, to now be a keyPressEvent in the focussed widget i.e. this
          */
-        if (m_TextRenderer.Typing())
+        if (Typing())
             event->accept();
     }
 
@@ -375,7 +385,8 @@ void VoidRenderer::Render(const FloatImage& image)
         m_RenderStatus->SetRenderResolution(m_ImageA->width, m_ImageA->height);
     
     RemoveAnnotation();
-    m_ImageRenderer.SetImage(m_ImageA);
+    // m_ImageRenderer.SetImage(m_ImageA);
+    Push(image);
     update();
 }
 
@@ -386,13 +397,14 @@ void VoidRenderer::Render(const FloatImage& image, const SharedAnnotation& annot
     // SetMessage("");
 
     m_CompareMode = ComparisonMode::NONE;
-    m_ImageComparisonRenderer.SetComparisonMode(m_CompareMode);
+    // m_ImageComparisonRenderer.SetComparisonMode(m_CompareMode);
 
     if (m_ImageA)
         m_RenderStatus->SetRenderResolution(m_ImageA->width, m_ImageA->height);
 
     SetAnnotation(annotation);
-    m_ImageRenderer.SetImage(m_ImageA);
+    // m_ImageRenderer.SetImage(m_ImageA);
+    Push(image);
 
     update();
 }
@@ -405,27 +417,29 @@ void VoidRenderer::Compare(const FloatImage& a, const FloatImage& b, const Compa
     m_CompareMode = comparison;
     m_BlendMode = blend;
 
-    m_ImageComparisonRenderer.SetComparisonMode(m_CompareMode);
-    m_ImageComparisonRenderer.SetBlendMode(blend);
+    // m_ImageComparisonRenderer.SetComparisonMode(m_CompareMode);
+    // m_ImageComparisonRenderer.SetBlendMode(blend);
 
     // SetMessage("");
     if (m_ImageA)
         m_RenderStatus->SetRenderResolution(m_ImageA->width, m_ImageA->height);
 
-    m_ImageComparisonRenderer.SetImageA(m_ImageA);
-    m_ImageComparisonRenderer.SetImageB(m_ImageB);
+    // m_ImageComparisonRenderer.SetImageA(m_ImageA);
+    // m_ImageComparisonRenderer.SetImageB(m_ImageB);
+    Push(a, b, comparison, blend);
 
     update();
 }
 
 void VoidRenderer::RenderGrid(const std::vector<FloatImage>& grid)
 {
-    m_GridRenderer.SetImages(grid);
+    // m_GridRenderer.SetImages(grid);
+    Push(grid);
     // Hide the Error Label
     // SetMessage("");
 
     m_CompareMode = ComparisonMode::GRID;
-    m_ImageComparisonRenderer.SetComparisonMode(ComparisonMode::NONE);
+    // m_ImageComparisonRenderer.SetComparisonMode(ComparisonMode::NONE);
 
     m_RenderStatus->SetRenderResolution(width(), height());
     update();
@@ -439,8 +453,9 @@ void VoidRenderer::Clear()
     ClearFrame();
     // SetMessage("");
 
-    m_ImageRenderer.Reset();
-    m_ImageComparisonRenderer.Reset();
+    CoreRenderer::Reset();
+    // m_ImageRenderer.Reset();
+    // m_ImageComparisonRenderer.Reset();
 
     update();
 }
@@ -465,8 +480,11 @@ Renderer::RenderData<unsigned char> VoidRenderer::FrameBuffer()
 
 void VoidRenderer::SetZoom(float zoom)
 {
-    m_ZoomFactor = float(m_ImageA ? m_ImageA->width : 100) * zoom / (width() * 100);
-    update();
+    if (m_ImageA)
+    {
+        m_ZoomFactor = float(m_ImageA->width) * zoom / (width() * 100);
+        update();
+    }
 }
 
 void VoidRenderer::ZoomToFit()
@@ -499,52 +517,54 @@ float VoidRenderer::MaxZoom() const
 
 void VoidRenderer::SetRows(int rows)
 {
-    m_GridRenderer.SetRows(rows);
+    ResetGridRows(rows);
     update();
 }
 
 void VoidRenderer::SetColumns(int columns)
 {
-    m_GridRenderer.SetColumns(columns);
+    ResetGridColumns(columns);
     update();
 }
 
 void VoidRenderer::SetExposure(const float exposure)
 {
-    m_ImageRenderer.SetExposure(exposure);
-    m_ImageComparisonRenderer.SetExposure(exposure);
-    m_GridRenderer.SetExposure(exposure);
-
-    /* Redraw the texture */
+    // m_ImageRenderer.SetExposure(exposure);
+    // m_ImageComparisonRenderer.SetExposure(exposure);
+    // m_GridRenderer.SetExposure(exposure);
+    ResetExposure(exposure);
     update();
 }
 
 void VoidRenderer::SetGamma(const float gamma)
 {
-    m_ImageRenderer.SetGamma(gamma);
-    m_ImageComparisonRenderer.SetGamma(gamma);
-    m_GridRenderer.SetGamma(gamma);
+    // m_ImageRenderer.SetGamma(gamma);
+    // m_ImageComparisonRenderer.SetGamma(gamma);
+    // m_GridRenderer.SetGamma(gamma);
 
-    /* Redraw the texture */
+    // /* Redraw the texture */
+    ResetGamma(gamma);
     update();
 }
 
 void VoidRenderer::SetGain(const float gain)
 {
-    m_ImageRenderer.SetGain(gain);
-    m_ImageComparisonRenderer.SetGain(gain);
-    m_GridRenderer.SetGain(gain);
+    // m_ImageRenderer.SetGain(gain);
+    // m_ImageComparisonRenderer.SetGain(gain);
+    // m_GridRenderer.SetGain(gain);
 
-    /* Redraw the texture */
+    // /* Redraw the texture */
+    ResetGain(gain);
     update();
 }
 
 void VoidRenderer::SetChannelMode(int mode)
 {
     /* Update the channel mode for the Renderer */
-    m_ImageRenderer.SetChannelMode(mode);
-    m_ImageComparisonRenderer.SetChannelMode(mode);
-    m_GridRenderer.SetChannelMode(mode);
+    // m_ImageRenderer.SetChannelMode(mode);
+    // m_ImageComparisonRenderer.SetChannelMode(mode);
+    // m_GridRenderer.SetChannelMode(mode);
+    ResetChannels(mode);
 
     /* Redraw the texture */
     update();
@@ -552,16 +572,16 @@ void VoidRenderer::SetChannelMode(int mode)
 
 void VoidRenderer::SetPeelFactor(float factor)
 {
-    m_ImageComparisonRenderer.SetPeelFactor(factor);
+    ResetPeelFactor(factor);
     update();
 }
 
 void VoidRenderer::Reinit()
 {
-    m_ImageRenderer.ReinitShaderProgram();
-    m_ImageComparisonRenderer.ReinitShaderProgram();
-    m_GridRenderer.ReinitShaderProgram();
-
+    // m_ImageRenderer.ReinitShaderProgram();
+    // m_ImageComparisonRenderer.ReinitShaderProgram();
+    // m_GridRenderer.ReinitShaderProgram();
+    ReinitShaders();
     update();
 }
 
@@ -575,16 +595,17 @@ void VoidRenderer::CalculateModelViewProjection()
      * Calculate the aspect of the current view (Renderer Width / Renderer Height)
      * And the aspect of the image being rendered
      */
-    const float viewAspect = (width() * WidthDivisor()) / (height() * HeightDivisor());
-    const float imageAspect = m_ImageA->Aspect();
+    // const float viewAspect = (width() * WidthDivisor()) / (height() * HeightDivisor());
+    // const float imageAspect = m_ImageA->Aspect();
 
-    const glm::vec2 scale = (imageAspect > viewAspect) ? glm::vec2(1.f, viewAspect / imageAspect) : glm::vec2(imageAspect / viewAspect, 1.f);
-    glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(m_Pan, 0.f));
+    // const glm::vec2 scale = (imageAspect > viewAspect) ? glm::vec2(1.f, viewAspect / imageAspect) : glm::vec2(imageAspect / viewAspect, 1.f);
+    // glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(m_Pan, 0.f));
 
-    model = glm::scale(model, glm::vec3(scale.x * m_ZoomFactor, scale.y * m_ZoomFactor, 1.f));
-    const glm::mat4 projection = glm::ortho(-1.f, 1.f, -1.f, 1.f);
+    // model = glm::scale(model, glm::vec3(scale.x * m_ZoomFactor, scale.y * m_ZoomFactor, 1.f));
+    // const glm::mat4 projection = glm::ortho(-1.f, 1.f, -1.f, 1.f);
 
-    m_VProjection = model * projection; // * unity view i.e. glm::mat4(1.f)
+    // m_VProjection = model * projection; // * unity view i.e. glm::mat4(1.f)
+    m_VProjection = ModelViewProjectionMat(m_ImageA, width() * WidthDivisor(), height() * HeightDivisor(), m_ZoomFactor, m_Pan);
     m_InverseProjection = glm::inverse(m_VProjection);
 }
 
@@ -593,14 +614,17 @@ void VoidRenderer::ReloadTextures()
     if (m_CompareMode != ComparisonMode::NONE)
     {
         // Set The Image Buffer with the Images
-        m_ImageComparisonRenderer.SetImageA(m_ImageA);
-        m_ImageComparisonRenderer.SetImageB(m_ImageB);
-        m_GridRenderer.Reset();
+        // m_ImageComparisonRenderer.SetImageA(m_ImageA);
+        // m_ImageComparisonRenderer.SetImageB(m_ImageB);
+        // m_GridRenderer.Reset();
+        Push(m_ImageA, m_ImageB);
+        ResetGrid();
     }
     else
     {
         // Update Image Render Buffer
-        m_ImageRenderer.SetImage(m_ImageA);
+        Push(m_ImageA);
+        // m_ImageRenderer.SetImage(m_ImageA);
     }
 }
 
@@ -614,8 +638,9 @@ void VoidRenderer::ToggleAnnotation(bool t)
 
 void VoidRenderer::SetAnnotationColor(const glm::vec3& color)
 {
-    m_StrokeRenderer.SetColor(color);
-    m_TextRenderer.SetColor(color);
+    // m_StrokeRenderer.SetColor(color);
+    // m_TextRenderer.SetColor(color);
+    ResetAnnotationColor(color);
 
     ResetAnnotationPointer();
 }
@@ -624,19 +649,21 @@ void VoidRenderer::SetAnnotationColor(const QColor& color)
     /* This Renderer takes colors normalized to 0.f - 1.f */
     const glm::vec3 c = { color.red() / 255.f, color.green() / 255.f, color.blue() / 255.f };
 
-    m_StrokeRenderer.SetColor(c);
-    m_TextRenderer.SetColor(c);
+    // m_StrokeRenderer.SetColor(c);
+    // m_TextRenderer.SetColor(c);
+    ResetAnnotationColor(c);
 
     ResetAnnotationPointer();
 }
 
 void VoidRenderer::SetAnnotationSize(const float size)
 {
-    m_StrokeRenderer.SetBrushSize(size);
+    // m_StrokeRenderer.SetBrushSize(size);
 
-    /* Ensure we set a valid size fot the text */
-    if (size > 0)
-        m_TextRenderer.SetFontSize(static_cast<size_t>(size));
+    // /* Ensure we set a valid size fot the text */
+    // if (size > 0)
+    //     m_TextRenderer.SetFontSize(static_cast<size_t>(size));
+    ResetAnnotationSize(size);
 
     /* Reset the Mouse Pointer to reflect the brush size */
     ResetAnnotationPointer();
@@ -654,8 +681,9 @@ void VoidRenderer::ClearAnnotations()
 {
     /* Clear the Annotation */
     m_Annotation = nullptr;
-    m_StrokeRenderer.DeleteAnnotation();
-    m_TextRenderer.DeleteAnnotation();
+    // m_StrokeRenderer.DeleteAnnotation();
+    // m_TextRenderer.DeleteAnnotation();
+    DeleteAnnotation();
     /* Redraw */
     update();
 
@@ -674,7 +702,7 @@ void VoidRenderer::ResetAnnotationPointer()
     }
 
     /* Size to be Used for Brush and Eraser */
-    const int diameter = (m_StrokeRenderer.BrushSize() * 500) + 4; // 4 units for boundaries
+    const int diameter = (BrushSize() * 500) + 4; // 4 units for boundaries
 
     /* For each of the Annotation Tool -> Set the Mouse Pointer */
     if (m_DrawType == Renderer::DrawType::BRUSH)
@@ -687,7 +715,7 @@ void VoidRenderer::ResetAnnotationPointer()
         painter.setRenderHint(QPainter::Antialiasing);
 
         /* Fetch the current color from the Renderer */
-        const glm::vec3 color = m_StrokeRenderer.Color();
+        const glm::vec3& color = BrushColor();
         /* Normalize to QColor RGB space (0 - 255) */
         painter.setBrush(QColor(color[0] * 255, color[1] * 255, color[2] * 255));
         painter.drawEllipse(0, 0, diameter, diameter);
@@ -729,34 +757,34 @@ void VoidRenderer::HandleAnnotationTyping(QKeyEvent* event)
     switch (event->key())
     {
         case Qt::Key_Delete:
-            m_TextRenderer.Delete();
+            DeleteChar();
             break;
         case Qt::Key_Backspace:
-            m_TextRenderer.Backspace();
+            BackspaceChar();
             break;
         case Qt::Key_Home:
-            m_TextRenderer.MoveCaretHome();
+            MoveCaretHome();
             break;
         case Qt::Key_Left:
-            m_TextRenderer.MoveCaretLeft();
+            MoveCaretLeft();
             break;
         case Qt::Key_Right:
-            m_TextRenderer.MoveCaretRight();
+            MoveCaretRight();
             break;
         case Qt::Key_End:
-            m_TextRenderer.MoveCaretEnd();
+            MoveCaretEnd();
             break;
         case Qt::Key_Return:
         case Qt::Key_Enter:
-            m_TextRenderer.Commit();
+            CommitText();
             clearFocus();
             break;
         case Qt::Key_Escape:
-            m_TextRenderer.Discard();
+            DiscardText();
             clearFocus();
             break;
         default:
-            m_TextRenderer.Type(event->text().toStdString());
+            Type(event->text().toStdString());
     }
 
     /* Redraw */
@@ -776,15 +804,17 @@ void VoidRenderer::SetAnnotation(const Renderer::SharedAnnotation& annotation)
 {
     m_Annotation = annotation;
     /* Render layers get the same update */
-    m_StrokeRenderer.SetAnnotation(m_Annotation);
-    m_TextRenderer.SetAnnotation(m_Annotation);
+    // m_StrokeRenderer.SetAnnotation(m_Annotation);
+    // m_TextRenderer.SetAnnotation(m_Annotation);
+    Push(annotation);
 }
 
 void VoidRenderer::RemoveAnnotation()
 {
     m_Annotation = nullptr;
-    m_StrokeRenderer.DeleteAnnotation();
-    m_TextRenderer.DeleteAnnotation();
+    // m_StrokeRenderer.DeleteAnnotation();
+    // m_TextRenderer.DeleteAnnotation();
+    CoreRenderer::DeleteAnnotation();
 }
 
 VOID_NAMESPACE_CLOSE

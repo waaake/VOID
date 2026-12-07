@@ -16,16 +16,17 @@
 #include "PixReader.h"
 #include "RendererStatus.h"
 #include "VoidRenderCore/Internal/RenderTypes.h"
-#include "VoidRenderCore/Layers/ImageRenderLayer.h"
-#include "VoidRenderCore/Layers/ImageComparisonRenderLayer.h"
-#include "VoidRenderCore/Layers/SwipeRenderLayer.h"
-#include "VoidRenderCore/Layers/StrokeRenderLayer.h"
-#include "VoidRenderCore/Layers/TextRenderLayer.h"
-#include "VoidRenderCore/Layers/GridRenderLayer.h"
+// #include "VoidRenderCore/Layers/ImageRenderLayer.h"
+// #include "VoidRenderCore/Layers/ImageComparisonRenderLayer.h"
+// #include "VoidRenderCore/Layers/SwipeRenderLayer.h"
+// #include "VoidRenderCore/Layers/StrokeRenderLayer.h"
+// #include "VoidRenderCore/Layers/TextRenderLayer.h"
+// #include "VoidRenderCore/Layers/GridRenderLayer.h"
+#include "VoidRenderCore/Renderer/Core.h"
 
 VOID_NAMESPACE_OPEN
 
-class VOID_API VoidRenderer : public BasicRenderer
+class VOID_API VoidRenderer : public BasicRenderer, protected CoreRenderer
 {
     Q_OBJECT
 private: /* Members */
@@ -38,7 +39,7 @@ private: /* Members */
 
 public:
     VoidRenderer(QWidget* parent = nullptr);
-    virtual ~VoidRenderer();
+    // virtual ~VoidRenderer();
 
     /* Render the Image */
     void Render(const FloatImage& image);
@@ -65,8 +66,8 @@ public:
     // Grid //
     void SetRows(int rows);
     void SetColumns(int columns);
-    int Rows() const { return m_GridRenderer.Rows(); }
-    int Columns() const { return m_GridRenderer.Columns(); }
+    int Rows() const { return GridRows(); }
+    int Columns() const { return GridColumns(); }
 
     /**
      * Annotation Features
@@ -108,7 +109,7 @@ public:
      */
     void SetChannelMode(int mode);
 
-    float PeelFactor() const { return m_ImageComparisonRenderer.PeelFactor(); }
+    float PeelFactor() const { return CoreRenderer::PeelFactor(); }
     void SetPeelFactor(float factor);
 
     void Reinit();
@@ -136,20 +137,20 @@ private: /* Members */
     FloatImage m_ImageA;
     FloatImage m_ImageB;
 
-    /**
-     * Render Layers
-     * Renders Textures and other elements on the Viewer
-     */
-    /* Renders the Main Texture */
-    ImageRenderLayer m_ImageRenderer;
-    /* Renders the Textures when the compare mode is set */
-    ImageComparisonRenderLayer m_ImageComparisonRenderer;
-    /* Renders all forms of annotations (text | strokes) */
-    /* Renders Swipe bar when comparing in Stack */
-    SwipeRenderLayer m_SwipeRenderer;
-    StrokeRenderLayer m_StrokeRenderer;
-    TextAnnotationsRenderLayer m_TextRenderer;
-    GridRenderLayer m_GridRenderer;
+    // /**
+    //  * Render Layers
+    //  * Renders Textures and other elements on the Viewer
+    //  */
+    // /* Renders the Main Texture */
+    // ImageRenderLayer m_ImageRenderer;
+    // /* Renders the Textures when the compare mode is set */
+    // ImageComparisonRenderLayer m_ImageComparisonRenderer;
+    // /* Renders all forms of annotations (text | strokes) */
+    // /* Renders Swipe bar when comparing in Stack */
+    // SwipeRenderLayer m_SwipeRenderer;
+    // StrokeRenderLayer m_StrokeRenderer;
+    // TextAnnotationsRenderLayer m_TextRenderer;
+    // GridRenderLayer m_GridRenderer;
 
     SharedAnnotation m_Annotation;
 
