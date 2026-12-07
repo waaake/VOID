@@ -1,0 +1,157 @@
+// Copyright (c) 2025 waaake
+// Licensed under the MIT License
+
+/* GLM */
+#include <glm/gtc/matrix_transform.hpp>     // for ortho/scale
+
+/* Internal */
+#include "Core.h"
+
+VOID_NAMESPACE_OPEN
+
+void CoreRenderer::Init()
+{
+    m_ImRenderer.Initialize();
+    m_CmpRenderer.Initialize();
+    m_SwipeRenderer.Initialize();
+    m_StrokeRenderer.Initialize();
+    m_TextRenderer.Initialize();
+    m_GridRenderer.Initialize();
+}
+
+void CoreRenderer::ReinitShaders()
+{
+    m_ImRenderer.ReinitShaderProgram();
+    m_CmpRenderer.ReinitShaderProgram();
+    m_GridRenderer.ReinitShaderProgram();
+}
+
+void CoreRenderer::RenderImage(const Renderer::RenderMatrix& rm)
+{
+    m_ImRenderer.Render(rm.projectionA, rm.width, rm.height);
+}
+
+void CoreRenderer::RenderComparison(const Renderer::RenderMatrix& rm)
+{
+    m_CmpRenderer.Render(rm.projectionA, rm.width, rm.height);
+}
+
+void CoreRenderer::RenderGrid(const Renderer::RenderMatrix& rm)
+{
+    m_GridRenderer.Render(rm.projectionA, rm.width, rm.height);
+}
+
+void CoreRenderer::RenderAnnotations(const Renderer::RenderMatrix& rm)
+{
+    m_StrokeRenderer.Render(rm.projectionA, rm.width, rm.height);
+    m_TextRenderer.Render(rm.projectionA, rm.imageWidth, rm.imageHeight);
+}
+
+void CoreRenderer::RenderOrnaments(const Renderer::RenderMatrix&)
+{
+    m_SwipeRenderer.Render();
+}
+
+glm::mat4 CoreRenderer::ModelViewProjectionMat(FloatImage& image, float w, float h, float zoom, const glm::vec2& pan) const
+{
+    const float aspect = w / h;
+    const float imgaspect = image->Aspect();
+
+    const glm::vec2 scale = (imgaspect > aspect) ? glm::vec2(1.f, aspect / imgaspect) : glm::vec2(imgaspect / aspect, 1.f);
+    glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(pan, 0.f));
+
+    model = glm::scale(model, glm::vec3(scale.x * zoom, scale.y * zoom, 1.f));
+    const glm::mat4 projection = glm::ortho(-1.f, 1.f, -1.f, 1.f);
+
+    return model * projection; // * unity view i.e. glm::mat4(1.f)
+}
+
+void CoreRenderer::Push(const Renderer::SharedAnnotation& annotation)
+{
+    m_StrokeRenderer.SetAnnotation(annotation);
+    m_TextRenderer.SetAnnotation(annotation);
+}
+
+// void CoreRenderer::Push(const FloatImage& a)
+// {
+//     m_ImRenderer.SetImage(a);
+// }
+
+void CoreRenderer::Push(const FloatImage& a, const FloatImage& b)
+{
+    m_CmpRenderer.SetImageA(a);
+    m_CmpRenderer.SetImageB(b);
+}
+
+void CoreRenderer::Push(const FloatImage& a, const FloatImage& b, const Renderer::ComparisonMode& cmp, const Renderer::BlendMode& blend)
+{
+    m_CmpRenderer.SetComparisonMode(cmp);
+    m_CmpRenderer.SetBlendMode(blend);
+    m_CmpRenderer.SetImageA(a);
+    m_CmpRenderer.SetImageB(b);
+}
+
+void CoreRenderer::DeleteAnnotation()
+{
+    m_StrokeRenderer.DeleteAnnotation();
+    m_TextRenderer.DeleteAnnotation();
+}
+
+void CoreRenderer::Reset()
+{
+    m_ImRenderer.Reset();
+    m_CmpRenderer.Reset();
+}
+
+void CoreRenderer::SetSwipeX(float x)
+{
+    m_SwipeRenderer.SetSwipeX(x);
+    m_CmpRenderer.SetSwipeX(x);
+}
+
+void CoreRenderer::ResetAnnotationColor(const glm::vec3& color)
+{
+    m_StrokeRenderer.SetColor(color);
+    m_TextRenderer.SetColor(color);
+}
+
+void CoreRenderer::ResetAnnotationSize(float size)
+{
+    m_StrokeRenderer.SetBrushSize(size);
+    m_TextRenderer.SetFontSize(static_cast<size_t>(size));
+}
+
+void CoreRenderer::ResetExposure(float exposure)
+{
+    m_ImRenderer.SetExposure(exposure);
+    m_CmpRenderer.SetExposure(exposure);
+    m_GridRenderer.SetExposure(exposure);
+}
+
+void CoreRenderer::ResetGamma(float gamma)
+{
+    m_ImRenderer.SetGamma(gamma);
+    m_CmpRenderer.SetGamma(gamma);
+    m_GridRenderer.SetGamma(gamma);
+}
+
+void CoreRenderer::ResetGain(float gain)
+{
+    m_ImRenderer.SetGain(gain);
+    m_CmpRenderer.SetGain(gain);
+    m_GridRenderer.SetGain(gain);
+}
+
+void CoreRenderer::ResetChannels(int mode)
+{
+    m_ImRenderer.SetChannelMode(mode);
+    m_CmpRenderer.SetChannelMode(mode);
+    m_GridRenderer.SetChannelMode(mode);
+}
+
+// void CoreRenderer::ResetPeelFactor(float f)
+// {
+//     m_CmpRenderer.SetPeelFactor(f);
+// }
+
+VOID_NAMESPACE_CLOSE

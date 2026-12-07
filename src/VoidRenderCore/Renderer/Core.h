@@ -1,0 +1,103 @@
+// Copyright (c) 2025 waaake
+// Licensed under the MIT License
+
+#ifndef _CORE_RENDERER_H
+#define _CORE_RENDERER_H
+
+/* STD */
+#include <vector>
+
+/* GLM */
+#include <glm/mat4x4.hpp>
+#include <glm/vec2.hpp>
+
+/* Internal */
+#include "Definition.h"
+#include "Image.h"
+#include "Types.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
+#include "VoidRenderCore/Layers/ImageRenderLayer.h"
+#include "VoidRenderCore/Layers/ImageComparisonRenderLayer.h"
+#include "VoidRenderCore/Layers/SwipeRenderLayer.h"
+#include "VoidRenderCore/Layers/StrokeRenderLayer.h"
+#include "VoidRenderCore/Layers/TextRenderLayer.h"
+#include "VoidRenderCore/Layers/GridRenderLayer.h"
+
+VOID_NAMESPACE_OPEN
+
+class VOID_API CoreRenderer
+{
+public:
+    CoreRenderer() = default;
+
+    void Init();
+    void ReinitShaders();
+
+    // void RenderImage();
+    void RenderImage(const Renderer::RenderMatrix&);
+    void RenderComparison(const Renderer::RenderMatrix&);
+    void RenderGrid(const Renderer::RenderMatrix&);
+    void RenderAnnotations(const Renderer::RenderMatrix&);
+    void RenderOrnaments(const Renderer::RenderMatrix&);
+
+protected:
+    glm::mat4 ModelViewProjectionMat(FloatImage& image, float w, float h, float zoom, const glm::vec2& pan) const;
+    void Push(const std::vector<FloatImage>& images) { m_GridRenderer.SetImages(images); }
+    void Push(const Renderer::SharedAnnotation& annotation);
+    void Push(const FloatImage& a) { m_ImRenderer.SetImage(a); }
+    void Push(const FloatImage& a, const FloatImage& b);
+    void Push(const FloatImage& a, const FloatImage& b, const Renderer::ComparisonMode& cmp, const Renderer::BlendMode& blend);
+    void DeleteAnnotation();
+    void Reset();
+    void ResetGrid() { m_GridRenderer.Reset(); }
+
+    bool Typing() const { return m_TextRenderer.Typing(); }
+    float SwipeX() const { return m_SwipeRenderer.SwipeX(); }
+    void SetSwipeX(float x);
+
+    float BrushSize() const { return m_StrokeRenderer.BrushSize(); }
+    glm::vec3 BrushColor() const { return m_StrokeRenderer.Color(); }
+
+    /// Text Renderer
+
+    void BeginTyping(const glm::vec2& point) { m_TextRenderer.Begin(point); }
+    void Type(const std::string& text) { m_TextRenderer.Type(text); }
+    void CommitText() { m_TextRenderer.Commit(); }
+    void DiscardText() { m_TextRenderer.Discard(); }
+    void DeleteChar() { m_TextRenderer.Delete(); }
+    void BackspaceChar() { m_TextRenderer.Backspace(); }
+    void MoveCaretHome() { m_TextRenderer.MoveCaretHome(); }
+    void MoveCaretEnd() { m_TextRenderer.MoveCaretEnd(); }
+    void MoveCaretLeft() { m_TextRenderer.MoveCaretLeft(); }
+    void MoveCaretRight() { m_TextRenderer.MoveCaretRight(); }
+
+    void DrawPoint(const glm::vec2& point) { m_StrokeRenderer.DrawPoint(point); }
+    void EraseStroke(const glm::vec2& point) { m_StrokeRenderer.EraseStroke(point); }
+    void CommitStroke() { m_StrokeRenderer.CommitStroke(); }
+
+    void ResetAnnotationColor(const glm::vec3& color);
+    void ResetAnnotationSize(float size);
+
+    void ResetExposure(float exposure);
+    void ResetGamma(float gamma);
+    void ResetGain(float gain);
+    void ResetChannels(int mode);
+    void ResetPeelFactor(float f) { m_CmpRenderer.SetPeelFactor(f); }
+    float PeelFactor() const { return m_CmpRenderer.PeelFactor(); }
+    int GridRows() const { return m_GridRenderer.Rows(); }
+    int GridColumns() const { return m_GridRenderer.Columns(); }
+    void ResetGridRows(int rows) { m_GridRenderer.SetRows(rows); }
+    void ResetGridColumns(int cols) { m_GridRenderer.SetColumns(cols); }
+
+private:
+    ImageRenderLayer m_ImRenderer;
+    ImageComparisonRenderLayer m_CmpRenderer;
+    SwipeRenderLayer m_SwipeRenderer;
+    StrokeRenderLayer m_StrokeRenderer;
+    TextAnnotationsRenderLayer m_TextRenderer;
+    GridRenderLayer m_GridRenderer;
+};
+
+VOID_NAMESPACE_CLOSE
+
+#endif // _CORE_RENDERER_H

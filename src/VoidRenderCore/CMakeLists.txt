@@ -6,6 +6,9 @@ set(SOURCES
     Internal/FontEngine.cpp
     Internal/RenderTypes.cpp
 
+    # Core Renderer
+    Renderer/Core.cpp
+
     # Render Layers
     Layers/GridRenderLayer.cpp
     Layers/ImageRenderLayer.cpp
@@ -22,6 +25,7 @@ set(SOURCES
     Programs/SwiperShaderProgram.cpp
     Programs/TextShaderProgram.cpp
     Programs/TextboxShaderProgram.cpp
+
 )
 
 add_library(
@@ -48,16 +52,10 @@ target_link_libraries(
     VoidRenderCore
     PRIVATE
     Qt::Core
-    Qt::Widgets
     OpenGL::GL
     glm::glm
     GLEW::GLEW
     Freetype::Freetype
 )
-
-# Qt6 needs OpenGLWidgets be included/linked separately
-if (QT_MAJOR_VERSION EQUAL 6)
-    target_link_libraries(VoidRenderCore PRIVATE Qt::OpenGLWidgets)
-endif()
 
 target_compile_definitions(VoidRenderCore PRIVATE VOID_LIB)
