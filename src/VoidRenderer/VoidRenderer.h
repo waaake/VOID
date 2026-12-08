@@ -16,21 +16,14 @@
 #include "PixReader.h"
 #include "RendererStatus.h"
 #include "VoidRenderCore/Internal/RenderTypes.h"
-// #include "VoidRenderCore/Layers/ImageRenderLayer.h"
-// #include "VoidRenderCore/Layers/ImageComparisonRenderLayer.h"
-// #include "VoidRenderCore/Layers/SwipeRenderLayer.h"
-// #include "VoidRenderCore/Layers/StrokeRenderLayer.h"
-// #include "VoidRenderCore/Layers/TextRenderLayer.h"
-// #include "VoidRenderCore/Layers/GridRenderLayer.h"
 #include "VoidRenderCore/Renderer/Core.h"
 
 VOID_NAMESPACE_OPEN
 
-class VOID_API VoidRenderer : public BasicRenderer, protected CoreRenderer
+class VOID_API VoidRenderer : public BasicRenderWidget, public CoreRenderer
 {
     Q_OBJECT
-private: /* Members */
-    /* Render Types */
+
     using ChannelMode = Renderer::ChannelMode;
     using ComparisonMode = Renderer::ComparisonMode;
     using BlendMode = Renderer::BlendMode;
@@ -38,10 +31,8 @@ private: /* Members */
     using SharedAnnotation = Renderer::SharedAnnotation;
 
 public:
-    VoidRenderer(QWidget* parent = nullptr);
-    // virtual ~VoidRenderer();
+    explicit VoidRenderer(QWidget* parent = nullptr);
 
-    /* Render the Image */
     void Render(const FloatImage& image);
     void Render(const FloatImage& image, const SharedAnnotation& annotation);
     void Compare(const FloatImage& a, const FloatImage& b, const ComparisonMode& comparison, const BlendMode& blend);
@@ -51,65 +42,32 @@ public:
 
     Renderer::RenderData<unsigned char> FrameBuffer();
 
-    /* Set zoom values */
-    /**
-     * @brief Sets the Zoom of the image based on the zoom percentage
-     * 
-     * @param zoom Percentage of the zoom.
-     */
     void SetZoom(float zoom);
     void ZoomToFit();
     float MinZoom() const;
     float MaxZoom() const;
-    inline float Zoom() const { return m_ImageA ? (float)width() / m_ImageA->width * m_ZoomFactor * 100 : 0.f; }
+    float Zoom() const { return m_ImageA ? (float)width() / m_ImageA->width * m_ZoomFactor * 100 : 0.f; }
 
-    // Grid //
     void SetRows(int rows);
     void SetColumns(int columns);
-    int Rows() const { return GridRows(); }
-    int Columns() const { return GridColumns(); }
 
-    /**
-     * Annotation Features
-     */
-    /* Toggles Annotation state */
     void ToggleAnnotation(bool t);
-    [[nodiscard]] inline bool Annotating() const { return m_Annotating; }
+    inline bool Annotating() const { return m_Annotating; }
 
-    /**
-     * Clears any Annotation strokes on the current frame
-     */
     void ClearAnnotations();
 
-    /**
-     * Sets the color on the annotation -> next stroke gets this color to annotate with
-     */
     void SetAnnotationColor(const glm::vec3& color);
     void SetAnnotationColor(const QColor& color);
-
-    /**
-     * Sets the size/thickness of the annotation -> next stroke gets the thickness
-     */
     void SetAnnotationSize(const float size);
-
-    /**
-     * Set the draw type on the annotation Renderer
-     */
     void SetAnnotationDrawType(const int type);
 
-    /**
-     * Adjusts the Exposure of the Viewer
-     */
     void SetExposure(const float exposure);
     void SetGamma(const float gamma);
     void SetGain(const float gain);
 
-    /**
-     * Set the channels to be displayed on the Viewer
-     */
     void SetChannelMode(int mode);
 
-    float PeelFactor() const { return CoreRenderer::PeelFactor(); }
+    // float PeelFactor() const { return CoreRenderer::PeelFactor(); }
     void SetPeelFactor(float factor);
 
     void Reinit();
@@ -129,7 +87,6 @@ protected: /* Methods */
     virtual void wheelEvent(QWheelEvent* event) override;
     virtual bool eventFilter(QObject* object, QEvent* event) override;
 
-    /* Draw Functions */
     virtual void Initialize() override;
     virtual void Draw() override;
 
@@ -137,26 +94,8 @@ private: /* Members */
     FloatImage m_ImageA;
     FloatImage m_ImageB;
 
-    // /**
-    //  * Render Layers
-    //  * Renders Textures and other elements on the Viewer
-    //  */
-    // /* Renders the Main Texture */
-    // ImageRenderLayer m_ImageRenderer;
-    // /* Renders the Textures when the compare mode is set */
-    // ImageComparisonRenderLayer m_ImageComparisonRenderer;
-    // /* Renders all forms of annotations (text | strokes) */
-    // /* Renders Swipe bar when comparing in Stack */
-    // SwipeRenderLayer m_SwipeRenderer;
-    // StrokeRenderLayer m_StrokeRenderer;
-    // TextAnnotationsRenderLayer m_TextRenderer;
-    // GridRenderLayer m_GridRenderer;
-
     SharedAnnotation m_Annotation;
 
-    /**
-     * ModelViewProjection matrix for the Texture
-     */
     glm::mat4 m_VProjection;
     glm::mat4 m_InverseProjection;
 
@@ -164,12 +103,7 @@ private: /* Members */
     BlendMode m_BlendMode;
     DrawType m_DrawType;
 
-    /* The Swipe Controller */
     float m_SwipeX;
-    /**
-     * When the texture is panned, this controls how much the swipeX needs to be visually
-     * panned to maintain evenness with the panned texture
-     */
     float m_SwipeOffet;
 
     bool m_Swiping;
@@ -181,7 +115,6 @@ private: /* Members */
     bool m_Annotating;
     bool m_Fullscreen;
 
-    /* Panning */
     glm::vec2 m_Pan;
     _QPoint m_LastMouse;
 
@@ -199,15 +132,6 @@ private: /* Methods */
     inline float HeightDivisor() const
     {
         return (m_CompareMode == ComparisonMode::VERTICAL) ? 0.5f : 1.f;
-    }
-
-    /**
-     * Redraw after calculating the Projection Matrix
-     */
-    inline void Redraw()
-    {
-        CalculateModelViewProjection();
-        update(); // Redraw
     }
 
     /**
@@ -234,46 +158,12 @@ private: /* Methods */
         return glm::vec2(worldCoord.x, worldCoord.y);
     }
 
-    /**
-     * @brief Loads the Textures With Image Data
-     * 
-     */
     void ReloadTextures();
-
-    /**
-     * @brief (Re)Sets the Mouse pointer based on the current Annotation tool
-     * 
-     */
-    void ResetAnnotationPointer();
-
-    /**
-     * @brief Handles the KeyPresses for Annotation and converts the required keys into text which is rendered
-     * on the viewport, handles other key presses like Escape to exit out from the mode etc.
-     * 
-     */
+    void ResetAnnotationCursor();
     void HandleAnnotationTyping(QKeyEvent* event);
-
-    /**
-     * @brief Checks with the AnnotationRenderLayer to see if an annotation is currently active
-     * if an annotation is active, all good -- that'll be used for drawing onto
-     * if an annotation isn't present or has been deleted, then a new annotation will be created
-     * and the annotationCreated signal will be invoked for any other component to handle annotation
-     * that has been added
-     * 
-     */
     void EnsureHasAnnotation();
-
-    /**
-     * @brief Set the Annotation data for the Renderer.
-     * 
-     * @param annotation Annotation data to be set/rendered for the frame.
-     */
+    void EnsureCanType(const glm::vec2& p);
     void SetAnnotation(const Renderer::SharedAnnotation& annotation);
-
-    /**
-     * @brief Clears the underlying annotation data from the Renderer.
-     * 
-     */
     void RemoveAnnotation();
 };
 
