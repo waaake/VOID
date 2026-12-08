@@ -39,21 +39,6 @@ BasicRenderWidget::~BasicRenderWidget()
 
 void BasicRenderWidget::initializeGL()
 {
-    // Setup GLEW
-    Setup();
-    glEnable(GL_BLEND);
-
-    /**
-     * Maths for blending
-     *  r x source alpha + rdest x (1 - source alpha) = R
-     *  g x source alpha + gdest x (1 - source alpha) = G
-     *  b x source alpha + bdest x (1 - source alpha) = B
-     *  a x source alpha + adest x (1 - source alpha) = A
-     *
-     * RGBA is the final value which will be rendered
-     */
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
     // Init child classes
     Initialize();
 }
@@ -124,17 +109,10 @@ void BasicRenderWidget::PrepareFullscreen()
     m_Fullscreen = true;
 }
 
-bool BasicRenderWidget::Setup()
+void BasicRenderWidget::SetMessage(const std::string& message)
 {
-    unsigned int status = glewInit();
-    if (status != GLEW_OK)
-    {
-        VOID_LOG_ERROR("GLEW init Failed: {0}", reinterpret_cast<const char*>(glewGetErrorString(status)));
-        return false;
-    }
-
-    VOID_LOG_INFO("GLEW Initialized.");
-    return true;
+    m_DisplayLabel->setText(message.c_str());
+    m_DisplayLabel->setVisible(!message.empty());
 }
 
 void BasicRenderWidget::SetProfile()
