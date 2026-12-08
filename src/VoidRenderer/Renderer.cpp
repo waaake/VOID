@@ -15,21 +15,18 @@ static const float MIN_ZOOM = 0.1;
 
 VOID_NAMESPACE_OPEN
 
-BasicRenderer::BasicRenderer(QWidget* parent)
+BasicRenderWidget::BasicRenderWidget(QWidget* parent)
     : QOpenGLWidget(parent)
     , m_Fullscreen(false)
 {
-    /* Add Render StatusBar */
     m_RenderStatus = new RendererStatusBar(this);
-    /* Message display */
     m_DisplayLabel = new RendererDisplayLabel(this);
     m_DisplayLabel->setVisible(false);
 
-    /* Enable to track mouse movements */
     setMouseTracking(true);
 }
 
-BasicRenderer::~BasicRenderer()
+BasicRenderWidget::~BasicRenderWidget()
 {
     m_RenderStatus->deleteLater();
     delete m_RenderStatus;
@@ -40,12 +37,10 @@ BasicRenderer::~BasicRenderer()
     m_DisplayLabel = nullptr;
 }
 
-void BasicRenderer::initializeGL()
+void BasicRenderWidget::initializeGL()
 {
-    /* Setup GLEW */
+    // Setup GLEW
     Setup();
-
-    /* Enable Blending */
     glEnable(GL_BLEND);
 
     /**
@@ -59,28 +54,24 @@ void BasicRenderer::initializeGL()
      */
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    /* Invoke Initialize for child classes to Initialize themselves */
+    // Init child classes
     Initialize();
 }
 
-void BasicRenderer::paintGL()
+void BasicRenderWidget::paintGL()
 {
-    /* Clear Color and Depth */
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    /**
-     * Invoke Draw
-     * This is where the drawing happens from the child classes
-     */
+    /// Invoke Draw - This is where the drawing happens from the child classes
     Draw();
 }
 
-void BasicRenderer::resizeGL(int w, int h)
+void BasicRenderWidget::resizeGL(int w, int h)
 {
     glViewport(0, 0, w, h);
 }
 
-void BasicRenderer::resizeEvent(QResizeEvent* event)
+void BasicRenderWidget::resizeEvent(QResizeEvent* event)
 {
     QOpenGLWidget::resizeEvent(event);
     m_DisplayLabel->move(10, 10);
@@ -89,9 +80,9 @@ void BasicRenderer::resizeEvent(QResizeEvent* event)
     m_RenderStatus->setFixedWidth(width());
 }
 
-void BasicRenderer::keyPressEvent(QKeyEvent* event)
+void BasicRenderWidget::keyPressEvent(QKeyEvent* event)
 {
-    /* The below keypresses only work when we're fullscreen */
+    // The below keypresses only work when we're fullscreen
     if (m_Fullscreen)
     {
         switch (event->key())
@@ -117,66 +108,44 @@ void BasicRenderer::keyPressEvent(QKeyEvent* event)
         }
     }
 
-    /* Base Key presses */
     QOpenGLWidget::keyPressEvent(event);
 }
 
-void BasicRenderer::ClearFrame()
+void BasicRenderWidget::ClearFrame()
 {
     glClearColor(0.f, 0.f, 0.f, 1.f);
 }
 
-void BasicRenderer::PrepareFullscreen()
+void BasicRenderWidget::PrepareFullscreen()
 {
-    /* Unparent from any current parents */
     setParent(nullptr);
-
-    /* Update the window flags */
     setWindowFlags(Qt::Window);
-
-    /* And update the state to allow the keyboard presses to work as shortcuts */
+    // For the keyshortcuts to work
     m_Fullscreen = true;
 }
 
-bool BasicRenderer::Setup()
+bool BasicRenderWidget::Setup()
 {
-    /* Try and Initialize Glew */
     unsigned int status = glewInit();
-
     if (status != GLEW_OK)
     {
         VOID_LOG_ERROR("GLEW init Failed: {0}", reinterpret_cast<const char*>(glewGetErrorString(status)));
         return false;
     }
 
-    /* All good for GL and GLEW */
     VOID_LOG_INFO("GLEW Initialized.");
     return true;
 }
 
-void BasicRenderer::SetProfile()
+void BasicRenderWidget::SetProfile()
 {
-    /**
-     * As we're going to use Modern OpenGL
-     * We'd like to use the Core Profile
-     * Setup OpenGL Core Profile
-     */
     QSurfaceFormat format;
-    /**
-     * The reason we're going for 3,3 is that whatever we need is available in 3,3 there isn't too much of a benefit
-     * going up? maybe we do it later?
-     * Plus Apple is kind enough to support only till GL 4.1 so not much to update afterall
-     */
     format.setVersion(4, 1);
     format.setProfile(QSurfaceFormat::CoreProfile);
 
-    /**
-     * Enable Multi Sample support
-     * How many positions within each pixels to be checked (samples) to evaluate the color of the pixel
-     */
+    /// Enable Multi Sample support
+    /// How many positions within each pixels to be checked (samples) to evaluate the color of the pixel
     format.setSamples(4);
-
-    /* Set the adjusted profile */
     QSurfaceFormat::setDefaultFormat(format);
 }
 

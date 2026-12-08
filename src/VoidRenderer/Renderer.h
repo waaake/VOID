@@ -16,13 +16,12 @@
 
 VOID_NAMESPACE_OPEN
 
-class VOID_API BasicRenderer : public QOpenGLWidget
+class VOID_API BasicRenderWidget : public QOpenGLWidget
 {
     Q_OBJECT
-
 public:
-    BasicRenderer(QWidget* parent = nullptr);
-    virtual ~BasicRenderer();
+    BasicRenderWidget(QWidget* parent = nullptr);
+    virtual ~BasicRenderWidget();
 
     /**
      * Updates necessary attributes to be ready for fullscreen
@@ -96,7 +95,6 @@ private: /* Methods */
      * Sets up Glew
      */
     bool Setup();
-
 };
 
 /**
@@ -111,7 +109,6 @@ public:
 private: /* Members */
     QHBoxLayout* m_Layout;
     QLabel* m_Label;
-
 };
 
 VOID_NAMESPACE_CLOSE
