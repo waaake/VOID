@@ -92,12 +92,12 @@ void PlayerWidget::ZoomToFit()
 
 int PlayerWidget::GridRows() const
 {
-    return m_ComparisonMode == Renderer::ComparisonMode::GRID ? m_Renderer->Rows() : 1;
+    return m_ComparisonMode == Renderer::ComparisonMode::GRID ? m_Renderer->GridRows() : 1;
 }
 
 int PlayerWidget::GridColumns() const
 {
-    return m_ComparisonMode == Renderer::ComparisonMode::GRID ? m_Renderer->Columns() : 1;
+    return m_ComparisonMode == Renderer::ComparisonMode::GRID ? m_Renderer->GridColumns() : 1;
 }
 
 void PlayerWidget::SetGridRows(int rows)
