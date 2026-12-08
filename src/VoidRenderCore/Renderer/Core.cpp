@@ -31,9 +31,11 @@ void CoreRenderer::RenderImage(const Renderer::RenderMatrix& rm)
     m_ImRenderer.Render(rm.projectionA, rm.width, rm.height);
 }
 
-void CoreRenderer::RenderComparison(const Renderer::RenderMatrix& rm)
+void CoreRenderer::RenderComparison(const Renderer::RenderMatrix& rm, const Renderer::ComparisonMode& cmp)
 {
     m_CmpRenderer.Render(rm.projectionA, rm.width, rm.height);
+    if (cmp == Renderer::ComparisonMode::WIPE)
+        m_SwipeRenderer.Render();
 }
 
 void CoreRenderer::RenderGrid(const Renderer::RenderMatrix& rm)
@@ -148,10 +150,5 @@ void CoreRenderer::ResetChannels(int mode)
     m_CmpRenderer.SetChannelMode(mode);
     m_GridRenderer.SetChannelMode(mode);
 }
-
-// void CoreRenderer::ResetPeelFactor(float f)
-// {
-//     m_CmpRenderer.SetPeelFactor(f);
-// }
 
 VOID_NAMESPACE_CLOSE

@@ -33,9 +33,13 @@ public:
     void Init();
     void ReinitShaders();
 
+    float PeelFactor() const { return m_CmpRenderer.PeelFactor(); }
+    int GridRows() const { return m_GridRenderer.Rows(); }
+    int GridColumns() const { return m_GridRenderer.Columns(); }
+
     // void RenderImage();
     void RenderImage(const Renderer::RenderMatrix&);
-    void RenderComparison(const Renderer::RenderMatrix&);
+    void RenderComparison(const Renderer::RenderMatrix&, const Renderer::ComparisonMode& cmp);
     void RenderGrid(const Renderer::RenderMatrix&);
     void RenderAnnotations(const Renderer::RenderMatrix&);
     void RenderOrnaments(const Renderer::RenderMatrix&);
@@ -83,9 +87,6 @@ protected:
     void ResetGain(float gain);
     void ResetChannels(int mode);
     void ResetPeelFactor(float f) { m_CmpRenderer.SetPeelFactor(f); }
-    float PeelFactor() const { return m_CmpRenderer.PeelFactor(); }
-    int GridRows() const { return m_GridRenderer.Rows(); }
-    int GridColumns() const { return m_GridRenderer.Columns(); }
     void ResetGridRows(int rows) { m_GridRenderer.SetRows(rows); }
     void ResetGridColumns(int cols) { m_GridRenderer.SetColumns(cols); }
 
