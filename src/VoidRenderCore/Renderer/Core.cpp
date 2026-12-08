@@ -1,16 +1,21 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
+/* GLEW */
+#include <GL/glew.h>
+
 /* GLM */
 #include <glm/gtc/matrix_transform.hpp>     // for ortho/scale
 
 /* Internal */
 #include "Core.h"
+#include "VoidCore/Logging.h"
 
 VOID_NAMESPACE_OPEN
 
 void CoreRenderer::Init()
 {
+    InitEngine();
     m_ImRenderer.Initialize();
     m_CmpRenderer.Initialize();
     m_SwipeRenderer.Initialize();
@@ -149,6 +154,33 @@ void CoreRenderer::ResetChannels(int mode)
     m_ImRenderer.SetChannelMode(mode);
     m_CmpRenderer.SetChannelMode(mode);
     m_GridRenderer.SetChannelMode(mode);
+}
+
+bool CoreRenderer::InitEngine()
+{
+    unsigned int status = glewInit();
+    if (status != GLEW_OK)
+    {
+        VOID_LOG_ERROR("GLEW init Failed: {0}", reinterpret_cast<const char*>(glewGetErrorString(status)));
+        return false;
+    }
+
+    VOID_LOG_INFO("GLEW Initialized.");
+
+    glEnable(GL_BLEND);
+
+    /**
+     * Maths for blending
+     *  r x source alpha + rdest x (1 - source alpha) = R
+     *  g x source alpha + gdest x (1 - source alpha) = G
+     *  b x source alpha + bdest x (1 - source alpha) = B
+     *  a x source alpha + adest x (1 - source alpha) = A
+     *
+     * RGBA is the final value which will be rendered
+     */
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    return true;
 }
 
 VOID_NAMESPACE_CLOSE

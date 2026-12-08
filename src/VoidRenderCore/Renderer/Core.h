@@ -97,6 +97,9 @@ private:
     StrokeRenderLayer m_StrokeRenderer;
     TextAnnotationsRenderLayer m_TextRenderer;
     GridRenderLayer m_GridRenderer;
+
+private:
+    bool InitEngine();
 };
 
 VOID_NAMESPACE_CLOSE
