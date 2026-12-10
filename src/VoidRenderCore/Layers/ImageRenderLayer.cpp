@@ -21,44 +21,34 @@ ImageRenderLayer::ImageRenderLayer()
     , m_VBO(0)
     , m_IBO(0)
     , m_PBOIndex(0)
-    , m_UProjection(-1)
-    , m_UTexture(-1)
-    , m_UExposure(-1)
-    , m_UGamma(-1)
-    , m_UGain(-1)
-    , m_UChannelMode(-1)
     , m_Texture(0)
 {
 }
 
 ImageRenderLayer::~ImageRenderLayer()
 {
-    /* Destroy the bound texture */
     glDeleteTextures(1, &m_Texture);
 }
 
 void ImageRenderLayer::Reset()
 {
-    m_InternalFormat = 0;
+    m_BufferDesc.Reset();
 }
 
 void ImageRenderLayer::Initialize()
 {
     Reset();
 
-    /* Initialize the Shaders */
     m_Shader.Initialize();
-
-    /* Initialize the Array Buffers */
     SetupBuffers();
 
-    const unsigned int id = m_Shader.Id();
-    m_UProjection = glGetUniformLocation(id, "uMVP");
-    m_UTexture = glGetUniformLocation(id, "uTexture");
-    m_UExposure = glGetUniformLocation(id, "exposure");
-    m_UGamma = glGetUniformLocation(id, "gamma");
-    m_UGain = glGetUniformLocation(id, "gain");
-    m_UChannelMode = glGetUniformLocation(id, "channelMode");
+    const unsigned int id   = m_Shader.Id();
+    m_Uniforms.projectionA  = glGetUniformLocation(id, "uMVP");
+    m_Uniforms.textureA     = glGetUniformLocation(id, "uTexture");
+    m_Uniforms.exposure     = glGetUniformLocation(id, "exposure");
+    m_Uniforms.gamma        = glGetUniformLocation(id, "gamma");
+    m_Uniforms.gain         = glGetUniformLocation(id, "gain");
+    m_Uniforms.channels     = glGetUniformLocation(id, "channelMode");
 
     /* Gen Texture for Render */
     glGenTextures(1, &m_Texture);
@@ -66,25 +56,29 @@ void ImageRenderLayer::Initialize()
 
 void ImageRenderLayer::ReinitBuffer(const FloatImage& image)
 {
-    /* Init the bound tex with null image for Tex*/
+    // Init with no image
     glTexImage2D(GL_TEXTURE_2D, 0, image->format, image->width, image->height, 0, image->pixfmt, image->type, nullptr);
-    m_InternalFormat = image->InternalFormat();
 
-    /* Re-alloc the pixel buffer as the texture size has changed */
-    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs[0]);
-    glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
+    if (m_BufferDesc.size != image->Size())
+    {
+        glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs[0]);
+        glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
+    
+        glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs[1]);
+        glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
+    }
 
-    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs[1]);
-    glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
+    m_BufferDesc.format     = image->format;
+    m_BufferDesc.pixformat  = image->pixfmt;
+    m_BufferDesc.size       = image->Size();
 }
 
 void ImageRenderLayer::SetImage(const FloatImage& image)
 {
-    if (!image)
-        return;
+    if (!image) return;
 
     glBindTexture(GL_TEXTURE_2D, m_Texture);
-    if (m_InternalFormat != image->InternalFormat())
+    if (!m_BufferDesc.IsSameAs(image))
         ReinitBuffer(image);
 
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs[m_PBOIndex]);
@@ -109,37 +103,29 @@ void ImageRenderLayer::SetImage(const FloatImage& image)
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
 }
 
-void ImageRenderLayer::Render(const glm::mat4& projection, float, float)
+void ImageRenderLayer::Render(const Renderer::RenderMatrix& rm)
 {
-    /* Update the Data for Render */
-    m_Projection = projection;
-
+    m_Projection = rm.projectionA;
     if (PreDraw())
         Draw();
-
     PostDraw();
 }
 
 void ImageRenderLayer::ReinitShaderProgram()
 {
-    /* Re-Initialize the Shader */
     m_Shader.Reinitialize();
 
-    const unsigned int id = m_Shader.Id();
-    m_UProjection = glGetUniformLocation(id, "uMVP");
-    m_UTexture = glGetUniformLocation(id, "uTexture");
-    m_UExposure = glGetUniformLocation(id, "exposure");
-    m_UGamma = glGetUniformLocation(id, "gamma");
-    m_UGain = glGetUniformLocation(id, "gain");
-    m_UChannelMode = glGetUniformLocation(id, "channelMode");
+    const unsigned int id   = m_Shader.Id();
+    m_Uniforms.projectionA  = glGetUniformLocation(id, "uMVP");
+    m_Uniforms.textureA     = glGetUniformLocation(id, "uTexture");
+    m_Uniforms.exposure     = glGetUniformLocation(id, "exposure");
+    m_Uniforms.gamma        = glGetUniformLocation(id, "gamma");
+    m_Uniforms.gain         = glGetUniformLocation(id, "gain");
+    m_Uniforms.channels     = glGetUniformLocation(id, "channelMode");
 }
 
 void ImageRenderLayer::SetupBuffers()
 {
-    /**
-     * Quad vertices with texture coords
-     * Create Vertex Attrib Object and Vertex Buffer Objects
-     */
     float vertices[16] = {
         // Positions  // Texture Coords
         -1.f, -1.f,  0.f,  1.f,
@@ -148,19 +134,11 @@ void ImageRenderLayer::SetupBuffers()
         -1.f,  1.f,  0.f,  0.f,
     };
 
-    /**
-     * Index/Element Buffer indices
-     * Tells GL how to draw the triangles
-     */
     unsigned int indices[] = {
         0, 1, 2,
         2, 3, 0
     };
 
-    /**
-     * Generate the vertex array object names
-     * Generate 1 array
-     */
     glGenVertexArrays(1, &m_VAO);
     glGenBuffers(1, &m_VBO);
     glGenBuffers(1, &m_IBO);
@@ -191,10 +169,8 @@ void ImageRenderLayer::SetupBuffers()
 
 bool ImageRenderLayer::PreDraw()
 {
-    /* Use the Shader Program */
     m_Shader.Bind();
 
-    /* Bind the Vertex Array */
     glBindVertexArray(m_VAO);
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
@@ -205,27 +181,16 @@ bool ImageRenderLayer::PreDraw()
 void ImageRenderLayer::Draw()
 {
     glActiveTexture(GL_TEXTURE0);
-    /* Bind the Generated texture for Render */
     glBindTexture(GL_TEXTURE_2D, m_Texture);
+    glUniform1i(m_Uniforms.textureA, 0);
 
-    /* Tell the shader what texture to use */
-    glUniform1i(m_UTexture, 0);
+    glUniformMatrix4fv(m_Uniforms.projectionA, 1, GL_FALSE, glm::value_ptr(m_Projection));
 
-    glUniformMatrix4fv(m_UProjection, 1, GL_FALSE, glm::value_ptr(m_Projection));
-
-    /* Update the viewer properties to the shader */
-    glUniform1f(m_UExposure, m_Exposure);
-    glUniform1f(m_UGamma, m_Gamma);
-    /**
-     * Gain is the linear multiplier to amplify brigtness
-     * Can be used befor or after exposure or gamma correction
-     */
-    glUniform1f(m_UGain, m_Gain);
-
-    /**
-     * Update the channels to be displayed on the renderer
-     */
-    glUniform1i(m_UChannelMode, m_ChannelMode);
+    // Viewer properties
+    glUniform1f(m_Uniforms.exposure, m_Exposure);
+    glUniform1f(m_Uniforms.gamma, m_Gamma);
+    glUniform1f(m_Uniforms.gain, m_Gain);
+    glUniform1i(m_Uniforms.channels, m_ChannelMode);
 
     /**
      * Draw triangles as bound in the Index buffer as defined earlier
