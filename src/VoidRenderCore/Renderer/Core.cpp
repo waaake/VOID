@@ -33,7 +33,7 @@ void CoreRenderer::ReinitShaders()
 
 void CoreRenderer::RenderImage(const Renderer::RenderMatrix& rm)
 {
-    m_ImRenderer.Render(rm.projectionA, rm.width, rm.height);
+    m_ImRenderer.Render(rm);
 }
 
 void CoreRenderer::RenderComparison(const Renderer::RenderMatrix& rm, const Renderer::ComparisonMode& cmp)
