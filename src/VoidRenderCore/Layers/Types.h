@@ -85,6 +85,12 @@ struct BufferDesc
     {
         return image->format == format && image->pixfmt == pixformat && image->Size() == size;
     }
+    void Reset()
+    {
+        format      = 0;
+        pixformat   = 0;
+        size        = 0;
+    }
 
     template <typename _Ty> requires (std::integral<_Ty> || std::floating_point<_Ty>)
     static BufferDesc FromImage(const std::shared_ptr<Image<_Ty>>& image)
