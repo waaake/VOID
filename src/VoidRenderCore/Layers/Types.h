@@ -15,6 +15,61 @@ VOID_NAMESPACE_OPEN
 
 namespace Shader {
 
+inline constexpr const char* u_mvp              = "uMVP";
+inline constexpr const char* u_color            = "uColor";
+inline constexpr const char* u_text             = "uText";
+inline constexpr const char* u_texture_a        = "uTexture";
+inline constexpr const char* u_texture_b        = "uTextureB";
+
+inline constexpr const char* u_exposure         = "exposure";
+inline constexpr const char* u_gamma            = "gamma";
+inline constexpr const char* u_gain             = "gain";
+inline constexpr const char* u_channel_mode     = "channelMode";
+inline constexpr const char* u_comparison_mode  = "comparisonMode";
+inline constexpr const char* u_blend_mode       = "blendMode";
+
+inline constexpr const char* u_swipe_x          = "swipeX";
+inline constexpr const char* u_peel_factor      = "peelFactor";
+
+inline constexpr const char* u_thickness        = "uThickness";
+inline constexpr const char* u_min              = "uMin";
+inline constexpr const char* u_max              = "uMax";
+
+struct ImageUniforms
+{
+    // Texture
+    int projectionA;
+    int projectionB;
+    int textureA;
+    int textureB;
+
+    // Image props
+    int exposure;
+    int gamma;
+    int gain;
+    int channels;
+
+    // Blending
+    int comparison;
+    int blend;
+    int peel;
+    int swiper;
+};
+
+struct AnnotationUniforms
+{
+    int projection;
+    int texture;
+
+    // Bounding box
+    int boxmin;
+    int boxmax;
+
+    // Attribs
+    int thickness;
+    int color;
+};
+
 struct BufferDesc
 {
     unsigned int format;

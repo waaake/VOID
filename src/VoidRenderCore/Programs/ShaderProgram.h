@@ -15,30 +15,6 @@
 
 VOID_NAMESPACE_OPEN
 
-namespace Uniforms {
-
-inline constexpr const char* u_mvp              = "uMVP";
-inline constexpr const char* u_color            = "uColor";
-inline constexpr const char* u_text             = "uText";
-inline constexpr const char* u_texture_a        = "uTexture";
-inline constexpr const char* u_texture_b        = "uTextureB";
-
-inline constexpr const char* u_exposure         = "exposure";
-inline constexpr const char* u_gamma            = "gamma";
-inline constexpr const char* u_gain             = "gain";
-inline constexpr const char* u_channel_mode     = "channelMode";
-inline constexpr const char* u_comparison_mode  = "comparisonMode";
-inline constexpr const char* u_blend_mode       = "blendMode";
-
-inline constexpr const char* u_swipe_x          = "swipeX";
-inline constexpr const char* u_peel_factor      = "peelFactor";
-
-inline constexpr const char* u_thickness        = "uThickness";
-inline constexpr const char* u_min              = "uMin";
-inline constexpr const char* u_max              = "uMax";
-
-} // namespace Uniforms
-
 class ShaderProgram
 {
 public:
