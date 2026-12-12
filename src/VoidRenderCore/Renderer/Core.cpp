@@ -45,7 +45,7 @@ void CoreRenderer::RenderComparison(const Renderer::RenderMatrix& rm, const Rend
 
 void CoreRenderer::RenderGrid(const Renderer::RenderMatrix& rm)
 {
-    m_GridRenderer.Render(rm.projectionA, rm.width, rm.height);
+    m_GridRenderer.Render(rm);
 }
 
 void CoreRenderer::RenderAnnotations(const Renderer::RenderMatrix& rm)
