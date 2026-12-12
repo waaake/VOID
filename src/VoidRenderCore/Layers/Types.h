@@ -51,7 +51,7 @@ struct ImageUniforms
 
     // Blending
     int comparison;
-    int blend;
+    int blending;
     int peel;
     int swiper;
 };
