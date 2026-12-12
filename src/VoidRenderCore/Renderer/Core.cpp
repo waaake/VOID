@@ -38,7 +38,7 @@ void CoreRenderer::RenderImage(const Renderer::RenderMatrix& rm)
 
 void CoreRenderer::RenderComparison(const Renderer::RenderMatrix& rm, const Renderer::ComparisonMode& cmp)
 {
-    m_CmpRenderer.Render(rm.projectionA, rm.width, rm.height);
+    m_CmpRenderer.Render(rm);
     if (cmp == Renderer::ComparisonMode::WIPE)
         m_SwipeRenderer.Render();
 }
