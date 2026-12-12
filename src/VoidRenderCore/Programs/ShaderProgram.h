@@ -7,6 +7,9 @@
 /* GLEW */
 #include <GL/glew.h>
 
+/* GLM */
+#include <glm/gtc/type_ptr.hpp>
+
 /* STD */
 #include <string_view>
 
@@ -26,6 +29,12 @@ public:
     unsigned int Id() const { return m_Program; }
     bool Bind() { glUseProgram(m_Program); return true; }
     void Release() { glUseProgram(0); }
+
+    int UniformLocation(const std::string_view name) { return glGetUniformLocation(m_Program, name.data()); }
+
+    void SetUniform(int location, int value) { glUniform1i(location, value); }
+    void SetUniform(int location, float value) { glUniform1f(location, value); }
+    void SetUniform(int location, int size, bool transpose, glm::mat4& value) { glUniformMatrix4fv(location, size, transpose, glm::value_ptr(value)); }
 
 protected:
     virtual bool Setup() = 0;
