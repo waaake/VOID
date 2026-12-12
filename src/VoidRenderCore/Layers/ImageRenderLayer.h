@@ -9,8 +9,8 @@
 #include "PixReader.h"
 #include "Types.h"
 #include "VoidRenderCore/Internal/RenderTypes.h"
-#include "VoidRenderCore/Renderer/Types.h"
 #include "VoidRenderCore/Programs/ImageShaderProgram.h"
+#include "VoidRenderCore/Renderer/Types.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -40,6 +40,7 @@ public:
 private: /* Members */
     /* Projection for the Texture for the viewport */
     glm::mat4 m_Projection;
+    Shader::BufferDesc m_BufferDesc;
 
     /* Render Attributes affecting how the image is displayed */
     float m_Exposure;
@@ -67,7 +68,6 @@ private: /* Members */
 
     /* Render Texture */
     unsigned int m_Texture;
-    Shader::BufferDesc m_BufferDesc;
 
 private: /* Methods */
     void ReinitBuffer(const FloatImage& image);

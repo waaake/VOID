@@ -42,15 +42,13 @@ void ImageRenderLayer::Initialize()
     m_Shader.Initialize();
     SetupBuffers();
 
-    const unsigned int id   = m_Shader.Id();
-    m_Uniforms.projectionA  = glGetUniformLocation(id, "uMVP");
-    m_Uniforms.textureA     = glGetUniformLocation(id, "uTexture");
-    m_Uniforms.exposure     = glGetUniformLocation(id, "exposure");
-    m_Uniforms.gamma        = glGetUniformLocation(id, "gamma");
-    m_Uniforms.gain         = glGetUniformLocation(id, "gain");
-    m_Uniforms.channels     = glGetUniformLocation(id, "channelMode");
+    m_Uniforms.projectionA  = m_Shader.UniformLocation(Shader::u_mvp);
+    m_Uniforms.textureA     = m_Shader.UniformLocation(Shader::u_texture_a);
+    m_Uniforms.exposure     = m_Shader.UniformLocation(Shader::u_exposure);
+    m_Uniforms.gamma        = m_Shader.UniformLocation(Shader::u_gamma);
+    m_Uniforms.gain         = m_Shader.UniformLocation(Shader::u_gain);
+    m_Uniforms.channels     = m_Shader.UniformLocation(Shader::u_channel_mode);
 
-    /* Gen Texture for Render */
     glGenTextures(1, &m_Texture);
 }
 
@@ -115,13 +113,12 @@ void ImageRenderLayer::ReinitShaderProgram()
 {
     m_Shader.Reinitialize();
 
-    const unsigned int id   = m_Shader.Id();
-    m_Uniforms.projectionA  = glGetUniformLocation(id, "uMVP");
-    m_Uniforms.textureA     = glGetUniformLocation(id, "uTexture");
-    m_Uniforms.exposure     = glGetUniformLocation(id, "exposure");
-    m_Uniforms.gamma        = glGetUniformLocation(id, "gamma");
-    m_Uniforms.gain         = glGetUniformLocation(id, "gain");
-    m_Uniforms.channels     = glGetUniformLocation(id, "channelMode");
+    m_Uniforms.projectionA  = m_Shader.UniformLocation(Shader::u_mvp);
+    m_Uniforms.textureA     = m_Shader.UniformLocation(Shader::u_texture_a);
+    m_Uniforms.exposure     = m_Shader.UniformLocation(Shader::u_exposure);
+    m_Uniforms.gamma        = m_Shader.UniformLocation(Shader::u_gamma);
+    m_Uniforms.gain         = m_Shader.UniformLocation(Shader::u_gain);
+    m_Uniforms.channels     = m_Shader.UniformLocation(Shader::u_channel_mode);
 }
 
 void ImageRenderLayer::SetupBuffers()
@@ -184,13 +181,13 @@ void ImageRenderLayer::Draw()
     glBindTexture(GL_TEXTURE_2D, m_Texture);
     glUniform1i(m_Uniforms.textureA, 0);
 
-    glUniformMatrix4fv(m_Uniforms.projectionA, 1, GL_FALSE, glm::value_ptr(m_Projection));
+    m_Shader.SetUniform(m_Uniforms.projectionA, 1, false, m_Projection);
 
     // Viewer properties
-    glUniform1f(m_Uniforms.exposure, m_Exposure);
-    glUniform1f(m_Uniforms.gamma, m_Gamma);
-    glUniform1f(m_Uniforms.gain, m_Gain);
-    glUniform1i(m_Uniforms.channels, m_ChannelMode);
+    m_Shader.SetUniform(m_Uniforms.exposure, m_Exposure);
+    m_Shader.SetUniform(m_Uniforms.gamma, m_Gamma);
+    m_Shader.SetUniform(m_Uniforms.gain, m_Gain);
+    m_Shader.SetUniform(m_Uniforms.channels, m_ChannelMode);
 
     /**
      * Draw triangles as bound in the Index buffer as defined earlier
