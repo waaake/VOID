@@ -10,6 +10,8 @@
 #include "VoidRenderCore/Internal/RenderTypes.h"
 #include "VoidRenderCore/Programs/ImageComparisonShaderProgram.h"
 #include "VoidRenderCore/Programs/SwiperShaderProgram.h"
+#include "VoidRenderCore/Renderer/Types.h"
+#include "VoidRenderCore/Layers/Types.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -19,7 +21,6 @@ public:
     ImageComparisonRenderLayer();
     ~ImageComparisonRenderLayer();
 
-    /* Sets up the Render Components (Gears) */
     void Initialize();
 
     void Reset();
@@ -48,14 +49,13 @@ public:
     void SetPeelFactor(float factor) { m_PeelFactor = factor; }
 
     void ReinitShaderProgram();
-
-    /* Main Render Function */
-    void Render(const glm::mat4& projection, float width, float height);
+    void Render(const Renderer::RenderMatrix& rm);
 
 private: /* Members */
-    /* Projection for the Texture for the viewport */
     glm::mat4 m_Projection;
+    Shader::BufferDesc m_BufferDesc[2];
 
+    Shader::ImageUniforms m_Uniforms;
     /* Render Attributes affecting how the image is displayed */
     float m_Exposure;
     float m_Gamma;
@@ -85,58 +85,16 @@ private: /* Members */
     int m_PBOIndexA;
     int m_PBOIndexB;
 
-    /* Uniforms */
-    int m_UProjection;
-    int m_UTextureA;
-    int m_UTextureB;
-    int m_UExposure;
-    int m_UGamma;
-    int m_UGain;
-    int m_UChannelMode;
-    int m_UComparisonMode;
-    int m_UBlendMode;
-    int m_USwipeX;
-    int m_UPeelFactor;
-
     /* Render Texture */
     unsigned int m_TextureA;
     unsigned int m_TextureB;
 
-    /* Internal Formats for GL */
-    unsigned int m_InternalFormatA;
-    unsigned int m_InternalFormatB;
-
 private: /* Members */
     void InitTextureA(const FloatImage& image);
     void InitTextureB(const FloatImage& image);
-
-    /**
-     * @brief Setup Array Buffers
-     * Initialize the Array Buffers to be used in the program
-     * 
-     */
     void SetupBuffers();
-
-    /**
-     * @brief Pre-Draw Call
-     * Setup anything which is required before drawing anything on the screen
-     * 
-     */
     bool PreDraw();
-
-    /**
-     * @brief The Main Draw Call
-     * This is invoked if the PreDraw is successful
-     *
-     */
     void Draw();
-
-    /**
-     * @brief The Post Draw Call
-     * Anything to be cleaned up after the draw is completed can be done here
-     * This method always gets called even if the draw isn't called this will be
-     * 
-     */
     void PostDraw();
 };
 

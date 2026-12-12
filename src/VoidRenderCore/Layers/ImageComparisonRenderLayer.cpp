@@ -26,17 +26,6 @@ ImageComparisonRenderLayer::ImageComparisonRenderLayer()
     , m_IBO(0)
     , m_PBOIndexA(0)
     , m_PBOIndexB(0)
-    , m_UProjection(-1)
-    , m_UTextureA(-1)
-    , m_UTextureB(-1)
-    , m_UExposure(-1)
-    , m_UGamma(-1)
-    , m_UGain(-1)
-    , m_UChannelMode(-1)
-    , m_UComparisonMode(-1)
-    , m_UBlendMode(-1)
-    , m_USwipeX(-1)
-    , m_UPeelFactor(-1)
     , m_TextureA(0)
     , m_TextureB(0)
 {
@@ -44,41 +33,35 @@ ImageComparisonRenderLayer::ImageComparisonRenderLayer()
 
 ImageComparisonRenderLayer::~ImageComparisonRenderLayer()
 {
-    /* Destroy the bound texture */
     glDeleteTextures(1, &m_TextureA);
     glDeleteTextures(1, &m_TextureB);
 }
 
 void ImageComparisonRenderLayer::Reset()
 {
-    m_InternalFormatA = 0;
-    m_InternalFormatB = 0;
+    m_BufferDesc[0].Reset();
+    m_BufferDesc[1].Reset();
 }
 
 void ImageComparisonRenderLayer::Initialize()
 {
     Reset();
 
-    /* Initialize the Shaders */
     m_Shader.Initialize();
-
-    /* Initialize the Array Buffers */
     SetupBuffers();
 
-    const unsigned int id = m_Shader.Id();
-    m_UProjection = glGetUniformLocation(id, "uMVP");
-    m_UTextureA = glGetUniformLocation(id, "uTexture");
-    m_UTextureB = glGetUniformLocation(id, "uTextureB");
-    m_UExposure = glGetUniformLocation(id, "exposure");
-    m_UGamma = glGetUniformLocation(id, "gamma");
-    m_UGain = glGetUniformLocation(id, "gain");
-    m_UChannelMode = glGetUniformLocation(id, "channelMode");
-    m_UComparisonMode = glGetUniformLocation(id, "comparisonMode");
-    m_UBlendMode = glGetUniformLocation(id, "blendMode");
-    m_USwipeX = glGetUniformLocation(id, "swipeX");
-    m_UPeelFactor = glGetUniformLocation(id, "peelFactor");
+    m_Uniforms.projectionA  = m_Shader.UniformLocation(Shader::u_mvp);
+    m_Uniforms.textureA     = m_Shader.UniformLocation(Shader::u_texture_a);
+    m_Uniforms.textureB     = m_Shader.UniformLocation(Shader::u_texture_b);
+    m_Uniforms.exposure     = m_Shader.UniformLocation(Shader::u_exposure);
+    m_Uniforms.gamma        = m_Shader.UniformLocation(Shader::u_gamma);
+    m_Uniforms.gain         = m_Shader.UniformLocation(Shader::u_gain);
+    m_Uniforms.channels     = m_Shader.UniformLocation(Shader::u_channel_mode);
+    m_Uniforms.comparison   = m_Shader.UniformLocation(Shader::u_comparison_mode);
+    m_Uniforms.blending     = m_Shader.UniformLocation(Shader::u_blend_mode);
+    m_Uniforms.swiper       = m_Shader.UniformLocation(Shader::u_swipe_x);
+    m_Uniforms.peel         = m_Shader.UniformLocation(Shader::u_peel_factor);
 
-    /* Gen Texture for Render */
     glGenTextures(1, &m_TextureA);
     glGenTextures(1, &m_TextureB);
 }
@@ -86,25 +69,35 @@ void ImageComparisonRenderLayer::Initialize()
 void ImageComparisonRenderLayer::InitTextureA(const FloatImage& image)
 {
     glTexImage2D(GL_TEXTURE_2D, 0, image->format, image->width, image->height, 0, image->pixfmt, image->type, nullptr);
-    m_InternalFormatA = image->InternalFormat();
+    if (m_BufferDesc[0].size != image->Size())
+    {
+        glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_A[0]);
+        glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
+    
+        glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_A[1]);
+        glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
+    }
 
-    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_A[0]);
-    glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
-
-    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_A[1]);
-    glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
+    m_BufferDesc[0].format     = image->format;
+    m_BufferDesc[0].pixformat  = image->pixfmt;
+    m_BufferDesc[0].size       = image->Size();
 }
 
 void ImageComparisonRenderLayer::InitTextureB(const FloatImage& image)
 {
     glTexImage2D(GL_TEXTURE_2D, 0, image->format, image->width, image->height, 0, image->pixfmt, image->type, nullptr);
-    m_InternalFormatB = image->InternalFormat();
+    if (m_BufferDesc[1].size != image->Size())
+    {
+        glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_B[0]);
+        glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
+    
+        glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_B[1]);
+        glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
+    }
 
-    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_B[0]);
-    glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
-
-    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_B[1]);
-    glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
+    m_BufferDesc[1].format     = image->format;
+    m_BufferDesc[1].pixformat  = image->pixfmt;
+    m_BufferDesc[1].size       = image->Size();
 }
 
 void ImageComparisonRenderLayer::SetImageA(const FloatImage& image)
@@ -114,7 +107,7 @@ void ImageComparisonRenderLayer::SetImageA(const FloatImage& image)
 
     // Bind the Generated texture for Render
     glBindTexture(GL_TEXTURE_2D, m_TextureA);
-    if (m_InternalFormatA != image->InternalFormat())
+    if (!m_BufferDesc[0].IsSameAs(image))
         InitTextureA(image);
 
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_A[m_PBOIndexA]);
@@ -140,7 +133,7 @@ void ImageComparisonRenderLayer::SetImageB(const FloatImage& image)
 
     // Bind the Generated texture for Render
     glBindTexture(GL_TEXTURE_2D, m_TextureB);
-    if (m_InternalFormatB != image->InternalFormat())
+    if (!m_BufferDesc[1].IsSameAs(image))
         InitTextureB(image);
 
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_B[m_PBOIndexB]);
@@ -159,10 +152,9 @@ void ImageComparisonRenderLayer::SetImageB(const FloatImage& image)
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
 }
 
-void ImageComparisonRenderLayer::Render(const glm::mat4& projection, float, float)
+void ImageComparisonRenderLayer::Render(const Renderer::RenderMatrix& rm)
 {
-    m_Projection = projection;
-
+    m_Projection = rm.projectionA;
     if (PreDraw())
         Draw();
 
@@ -171,20 +163,19 @@ void ImageComparisonRenderLayer::Render(const glm::mat4& projection, float, floa
 
 void ImageComparisonRenderLayer::ReinitShaderProgram()
 {
-    /* Re-Initialize the Shader */
     m_Shader.Reinitialize();
 
-    const unsigned int id = m_Shader.Id();
-    m_UProjection = glGetUniformLocation(id, "uMVP");
-    m_UTextureA = glGetUniformLocation(id, "uTexture");
-    m_UTextureB = glGetUniformLocation(id, "uTextureB");
-    m_UExposure = glGetUniformLocation(id, "exposure");
-    m_UGamma = glGetUniformLocation(id, "gamma");
-    m_UGain = glGetUniformLocation(id, "gain");
-    m_UChannelMode = glGetUniformLocation(id, "channelMode");
-    m_UComparisonMode = glGetUniformLocation(id, "comparisonMode");
-    m_UBlendMode = glGetUniformLocation(id, "blendMode");
-    m_USwipeX = glGetUniformLocation(id, "swipeX");
+    m_Uniforms.projectionA  = m_Shader.UniformLocation(Shader::u_mvp);
+    m_Uniforms.textureA     = m_Shader.UniformLocation(Shader::u_texture_a);
+    m_Uniforms.textureB     = m_Shader.UniformLocation(Shader::u_texture_b);
+    m_Uniforms.exposure     = m_Shader.UniformLocation(Shader::u_exposure);
+    m_Uniforms.gamma        = m_Shader.UniformLocation(Shader::u_gamma);
+    m_Uniforms.gain         = m_Shader.UniformLocation(Shader::u_gain);
+    m_Uniforms.channels     = m_Shader.UniformLocation(Shader::u_channel_mode);
+    m_Uniforms.comparison   = m_Shader.UniformLocation(Shader::u_comparison_mode);
+    m_Uniforms.blending     = m_Shader.UniformLocation(Shader::u_blend_mode);
+    m_Uniforms.swiper       = m_Shader.UniformLocation(Shader::u_swipe_x);
+    m_Uniforms.peel         = m_Shader.UniformLocation(Shader::u_peel_factor);
 }
 
 void ImageComparisonRenderLayer::SetupBuffers()
@@ -245,10 +236,9 @@ void ImageComparisonRenderLayer::SetupBuffers()
 
 bool ImageComparisonRenderLayer::PreDraw()
 {
-    /* Use the Shader Program */
     m_Shader.Bind();
 
-    /* Bind the Vertex Array */
+    // Bind the Vertex Array
     glBindVertexArray(m_VAO);
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
@@ -259,50 +249,29 @@ bool ImageComparisonRenderLayer::PreDraw()
 void ImageComparisonRenderLayer::Draw()
 {
     glActiveTexture(GL_TEXTURE0);
-    /* Bind the Generated texture for Render */
     glBindTexture(GL_TEXTURE_2D, m_TextureA);
 
-    /* Tell the shader what texture to use */
-    glUniform1i(m_UTextureA, 0);
-
-    /* Bind the texture for render */
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, m_TextureB);
 
-    /* Tell this to the shader to use this texture as the second sampler2D */
-    glUniform1i(m_UTextureB, 1);
+    m_Shader.SetUniform(m_Uniforms.textureA, 0);
+    m_Shader.SetUniform(m_Uniforms.textureB, 1);
 
-    glUniformMatrix4fv(m_UProjection, 1, GL_FALSE, glm::value_ptr(m_Projection));
+    m_Shader.SetUniform(m_Uniforms.projectionA, 1, false, m_Projection);
 
-    /* Update the viewer properties to the shader */
-    glUniform1f(m_UExposure, m_Exposure);
-    glUniform1f(m_UGamma, m_Gamma);
-    /**
-     * Gain is the linear multiplier to amplify brigtness
-     * Can be used befor or after exposure or gamma correction
-     */
-    glUniform1f(m_UGain, m_Gain);
+    // Update the viewer properties to the shader
+    m_Shader.SetUniform(m_Uniforms.exposure, m_Exposure);
+    m_Shader.SetUniform(m_Uniforms.gamma, m_Gamma);
+    m_Shader.SetUniform(m_Uniforms.gain, m_Gain);
 
-    /**
-     * Update the channels to be displayed on the renderer
-     */
-    glUniform1i(m_UChannelMode, m_ChannelMode);
+    m_Shader.SetUniform(m_Uniforms.channels, m_ChannelMode);
 
-    /**
-     * Update the compare mode on the shader
-     */
-    glUniform1i(m_UComparisonMode, m_ComparisonMode);
+    // Comparison
+    m_Shader.SetUniform(m_Uniforms.comparison, m_ComparisonMode);
+    m_Shader.SetUniform(m_Uniforms.blending, m_BlendMode);
 
-    /**
-     * Update the blend mode on the shader
-     */
-    glUniform1i(m_UBlendMode, m_BlendMode);
-
-    /**
-     * Update the swipe factor
-     */
-    glUniform1f(m_USwipeX, m_SwipeX);
-    glUniform1f(m_UPeelFactor, m_PeelFactor);
+    m_Shader.SetUniform(m_Uniforms.swiper, m_SwipeX);
+    m_Shader.SetUniform(m_Uniforms.peel, m_PeelFactor);
 
     /**
      * Draw triangles as bound in the Index buffer as defined earlier
@@ -320,8 +289,7 @@ void ImageComparisonRenderLayer::Draw()
 
 void ImageComparisonRenderLayer::PostDraw()
 {
-    /* Cleanup */
-    /* Unbind texture */
+    // Cleanup
     glBindTexture(GL_TEXTURE_2D, 0);
     glBindVertexArray(0);
     m_Shader.Release();
