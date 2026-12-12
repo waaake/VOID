@@ -35,13 +35,11 @@ inline constexpr const char* u_thickness        = "uThickness";
 inline constexpr const char* u_min              = "uMin";
 inline constexpr const char* u_max              = "uMax";
 
+template <int _TexCount = 1>
 struct ImageUniforms
 {
-    // Texture
-    int projectionA;
-    int projectionB;
-    int textureA;
-    int textureB;
+    int projection[_TexCount];
+    int texture[_TexCount];
 
     // Image props
     int exposure;
