@@ -40,6 +40,7 @@ public:
 private: /* Members */
     /* Projection for the Texture for the viewport */
     glm::mat4 m_Projection;
+    Shader::ImageUniforms<1> m_Uniforms;
     Shader::BufferDesc m_BufferDesc;
 
     /* Render Attributes affecting how the image is displayed */
@@ -63,8 +64,6 @@ private: /* Members */
     unsigned int m_IBO;
     unsigned int m_PBOs[2];
     int m_PBOIndex;
-
-    Shader::ImageUniforms m_Uniforms;
 
     /* Render Texture */
     unsigned int m_Texture;

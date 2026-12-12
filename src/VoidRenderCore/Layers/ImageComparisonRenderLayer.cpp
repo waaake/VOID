@@ -50,17 +50,17 @@ void ImageComparisonRenderLayer::Initialize()
     m_Shader.Initialize();
     SetupBuffers();
 
-    m_Uniforms.projectionA  = m_Shader.UniformLocation(Shader::u_mvp);
-    m_Uniforms.textureA     = m_Shader.UniformLocation(Shader::u_texture_a);
-    m_Uniforms.textureB     = m_Shader.UniformLocation(Shader::u_texture_b);
-    m_Uniforms.exposure     = m_Shader.UniformLocation(Shader::u_exposure);
-    m_Uniforms.gamma        = m_Shader.UniformLocation(Shader::u_gamma);
-    m_Uniforms.gain         = m_Shader.UniformLocation(Shader::u_gain);
-    m_Uniforms.channels     = m_Shader.UniformLocation(Shader::u_channel_mode);
-    m_Uniforms.comparison   = m_Shader.UniformLocation(Shader::u_comparison_mode);
-    m_Uniforms.blending     = m_Shader.UniformLocation(Shader::u_blend_mode);
-    m_Uniforms.swiper       = m_Shader.UniformLocation(Shader::u_swipe_x);
-    m_Uniforms.peel         = m_Shader.UniformLocation(Shader::u_peel_factor);
+    m_Uniforms.projection[0]    = m_Shader.UniformLocation(Shader::u_mvp);
+    m_Uniforms.texture[0]       = m_Shader.UniformLocation(Shader::u_texture_a);
+    m_Uniforms.texture[1]       = m_Shader.UniformLocation(Shader::u_texture_b);
+    m_Uniforms.exposure         = m_Shader.UniformLocation(Shader::u_exposure);
+    m_Uniforms.gamma            = m_Shader.UniformLocation(Shader::u_gamma);
+    m_Uniforms.gain             = m_Shader.UniformLocation(Shader::u_gain);
+    m_Uniforms.channels         = m_Shader.UniformLocation(Shader::u_channel_mode);
+    m_Uniforms.comparison       = m_Shader.UniformLocation(Shader::u_comparison_mode);
+    m_Uniforms.blending         = m_Shader.UniformLocation(Shader::u_blend_mode);
+    m_Uniforms.swiper           = m_Shader.UniformLocation(Shader::u_swipe_x);
+    m_Uniforms.peel             = m_Shader.UniformLocation(Shader::u_peel_factor);
 
     glGenTextures(1, &m_TextureA);
     glGenTextures(1, &m_TextureB);
@@ -165,17 +165,17 @@ void ImageComparisonRenderLayer::ReinitShaderProgram()
 {
     m_Shader.Reinitialize();
 
-    m_Uniforms.projectionA  = m_Shader.UniformLocation(Shader::u_mvp);
-    m_Uniforms.textureA     = m_Shader.UniformLocation(Shader::u_texture_a);
-    m_Uniforms.textureB     = m_Shader.UniformLocation(Shader::u_texture_b);
-    m_Uniforms.exposure     = m_Shader.UniformLocation(Shader::u_exposure);
-    m_Uniforms.gamma        = m_Shader.UniformLocation(Shader::u_gamma);
-    m_Uniforms.gain         = m_Shader.UniformLocation(Shader::u_gain);
-    m_Uniforms.channels     = m_Shader.UniformLocation(Shader::u_channel_mode);
-    m_Uniforms.comparison   = m_Shader.UniformLocation(Shader::u_comparison_mode);
-    m_Uniforms.blending     = m_Shader.UniformLocation(Shader::u_blend_mode);
-    m_Uniforms.swiper       = m_Shader.UniformLocation(Shader::u_swipe_x);
-    m_Uniforms.peel         = m_Shader.UniformLocation(Shader::u_peel_factor);
+    m_Uniforms.projection[0]    = m_Shader.UniformLocation(Shader::u_mvp);
+    m_Uniforms.texture[0]       = m_Shader.UniformLocation(Shader::u_texture_a);
+    m_Uniforms.texture[1]       = m_Shader.UniformLocation(Shader::u_texture_b);
+    m_Uniforms.exposure         = m_Shader.UniformLocation(Shader::u_exposure);
+    m_Uniforms.gamma            = m_Shader.UniformLocation(Shader::u_gamma);
+    m_Uniforms.gain             = m_Shader.UniformLocation(Shader::u_gain);
+    m_Uniforms.channels         = m_Shader.UniformLocation(Shader::u_channel_mode);
+    m_Uniforms.comparison       = m_Shader.UniformLocation(Shader::u_comparison_mode);
+    m_Uniforms.blending         = m_Shader.UniformLocation(Shader::u_blend_mode);
+    m_Uniforms.swiper           = m_Shader.UniformLocation(Shader::u_swipe_x);
+    m_Uniforms.peel             = m_Shader.UniformLocation(Shader::u_peel_factor);
 }
 
 void ImageComparisonRenderLayer::SetupBuffers()
@@ -254,10 +254,10 @@ void ImageComparisonRenderLayer::Draw()
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, m_TextureB);
 
-    m_Shader.SetUniform(m_Uniforms.textureA, 0);
-    m_Shader.SetUniform(m_Uniforms.textureB, 1);
+    m_Shader.SetUniform(m_Uniforms.texture[0], 0);
+    m_Shader.SetUniform(m_Uniforms.texture[1], 1);
 
-    m_Shader.SetUniform(m_Uniforms.projectionA, 1, false, m_Projection);
+    m_Shader.SetUniform(m_Uniforms.projection[0], 1, false, m_Projection);
 
     // Update the viewer properties to the shader
     m_Shader.SetUniform(m_Uniforms.exposure, m_Exposure);

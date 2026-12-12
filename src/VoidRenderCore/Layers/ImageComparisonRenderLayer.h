@@ -53,9 +53,12 @@ public:
 
 private: /* Members */
     glm::mat4 m_Projection;
+    Shader::ImageUniforms<2> m_Uniforms;
     Shader::BufferDesc m_BufferDesc[2];
 
-    Shader::ImageUniforms m_Uniforms;
+    /* Render Components */
+    ImageComparisonShaderProgram m_Shader;
+
     /* Render Attributes affecting how the image is displayed */
     float m_Exposure;
     float m_Gamma;
@@ -66,9 +69,6 @@ private: /* Members */
 
     float m_SwipeX;
     float m_PeelFactor;
-
-    /* Render Components */
-    ImageComparisonShaderProgram m_Shader;
 
     /**
      * Array and Buffer objects
