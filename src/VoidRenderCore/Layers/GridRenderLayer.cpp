@@ -23,8 +23,6 @@ GridRenderLayer::GridRenderLayer()
     , m_Gamma(1.f)
     , m_Gain(1.f)
     , m_ChannelMode(5) /* RGBA */
-    , m_UProjection(-1)
-    , m_UTexture(-1)
     , m_CellWidth(1.f)
     , m_CellHeight(1.f)
     , m_Rows(1)
@@ -43,16 +41,14 @@ GridRenderLayer::~GridRenderLayer()
 void GridRenderLayer::Initialize()
 {
     m_Shader.Initialize();
-
     SetupBuffers();
 
-    const unsigned int id = m_Shader.Id();
-    m_UProjection = glGetUniformLocation(id, "uMVP");
-    m_UTexture = glGetUniformLocation(id, "uTexture");
-    m_UExposure = glGetUniformLocation(id, "exposure");
-    m_UGamma = glGetUniformLocation(id, "gamma");
-    m_UGain = glGetUniformLocation(id, "gain");
-    m_UChannelMode = glGetUniformLocation(id, "channelMode");
+    m_Uniforms.projection[0]    = m_Shader.UniformLocation("uMVP");
+    m_Uniforms.texture[0]       = m_Shader.UniformLocation("uTexture");
+    m_Uniforms.exposure         = m_Shader.UniformLocation("exposure");
+    m_Uniforms.gamma            = m_Shader.UniformLocation("gamma");
+    m_Uniforms.gain             = m_Shader.UniformLocation("gain");
+    m_Uniforms.channels         = m_Shader.UniformLocation("channelMode");
 }
 
 void GridRenderLayer::Reset()
@@ -133,28 +129,27 @@ void GridRenderLayer::ReinitShaderProgram()
 {
     m_Shader.Reinitialize();
 
-    const unsigned int id = m_Shader.Id();
-    m_UProjection = glGetUniformLocation(id, "uMVP");
-    m_UTexture = glGetUniformLocation(id, "uTexture");
-    m_UExposure = glGetUniformLocation(id, "exposure");
-    m_UGamma = glGetUniformLocation(id, "gamma");
-    m_UGain = glGetUniformLocation(id, "gain");
-    m_UChannelMode = glGetUniformLocation(id, "channelMode");
+    m_Uniforms.projection[0]    = m_Shader.UniformLocation("uMVP");
+    m_Uniforms.texture[0]       = m_Shader.UniformLocation("uTexture");
+    m_Uniforms.exposure         = m_Shader.UniformLocation("exposure");
+    m_Uniforms.gamma            = m_Shader.UniformLocation("gamma");
+    m_Uniforms.gain             = m_Shader.UniformLocation("gain");
+    m_Uniforms.channels         = m_Shader.UniformLocation("channelMode");
 }
 
-void GridRenderLayer::Render(const glm::mat4&, float width, float height)
+void GridRenderLayer::Render(const Renderer::RenderMatrix& rm)
 {
     m_Shader.Bind();
 
-    float viewAspect = width / height;
-    float cellWidth = m_CellWidth * viewAspect;
+    const float viewAspect = rm.width / rm.height;
+    const float cellWidth = m_CellWidth * viewAspect;
 
     glBindVertexArray(m_VAO);
 
-    glUniform1f(m_UExposure, m_Exposure);
-    glUniform1f(m_UGamma, m_Gamma);
-    glUniform1f(m_UGain, m_Gain);
-    glUniform1i(m_UChannelMode, m_ChannelMode);
+    m_Shader.SetUniform(m_Uniforms.exposure, m_Exposure);
+    m_Shader.SetUniform(m_Uniforms.gamma, m_Gamma);
+    m_Shader.SetUniform(m_Uniforms.gain, m_Gain);
+    m_Shader.SetUniform(m_Uniforms.channels, m_ChannelMode);
 
     for (int i = 0; i < static_cast<int>(m_Textures.size()); ++i)
     {
@@ -187,11 +182,11 @@ void GridRenderLayer::Render(const glm::mat4&, float width, float height)
 
         glm::mat4 mvp = projection * view * model;
 
-        glUniformMatrix4fv(m_UProjection, 1, GL_FALSE, glm::value_ptr(mvp));
+        m_Shader.SetUniform(m_Uniforms.projection[0], 1, GL_FALSE, mvp);
 
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, m_Textures[i]);
-        glUniform1i(m_UTexture, 0);
+        m_Shader.SetUniform(m_Uniforms.texture[0], 0);
 
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
     }

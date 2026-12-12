@@ -10,8 +10,10 @@
 /* Internal */
 #include "Definition.h"
 #include "PixReader.h"
+#include "Types.h"
 #include "VoidRenderCore/Internal/RenderTypes.h"
 #include "VoidRenderCore/Programs/ImageShaderProgram.h"
+#include "VoidRenderCore/Renderer/Types.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -20,8 +22,8 @@ struct ImageData
     int width;
     int height;
 
-    ImageData() : width(1), height(1) {}
-    ImageData(int width, int height) : width(width), height(height) {}
+    constexpr ImageData() : width(1), height(1) {}
+    constexpr ImageData(int width, int height) : width(width), height(height) {}
 };
 
 class GridRenderLayer
@@ -49,30 +51,23 @@ public:
     inline int Columns() const { return m_Columns; }
 
     void ReinitShaderProgram();
-    void Render(const glm::mat4& projection, float width, float height);
+    void Render(const Renderer::RenderMatrix& rm);
 
 private: /* Members */
+    Shader::ImageUniforms<1> m_Uniforms;
+    std::vector<unsigned int> m_Textures;
+    std::vector<ImageData> m_TexData;
+    ImageShaderProgram m_Shader;
+
     /* Render Attributes affecting how the image is displayed */
     float m_Exposure;
     float m_Gamma;
     float m_Gain;
     int m_ChannelMode;
 
-    ImageShaderProgram m_Shader;
-
-    int m_UProjection;
-    int m_UTexture;
-    int m_UExposure;
-    int m_UGamma;
-    int m_UGain;
-    int m_UChannelMode;
-
     float m_CellWidth, m_CellHeight;
     int m_Rows, m_Columns;
     unsigned int m_VAO, m_VBO, m_EBO;
-
-    std::vector<unsigned int> m_Textures;
-    std::vector<ImageData> m_TexData;
 
 private: /* Methods */
     void SetupBuffers();
