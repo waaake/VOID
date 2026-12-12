@@ -1,9 +1,6 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
-/* GLM */
-#include <glm/gtc/type_ptr.hpp> // for glm::value_ptr
-
 /* Internal */
 #include "StrokeRenderLayer.h"
 #include "VoidCore/Logging.h"
@@ -14,38 +11,27 @@ StrokeRenderLayer::StrokeRenderLayer()
     : m_Annotation(nullptr)
     , m_VAO(0)
     , m_VBO(0)
-    , m_UProjection(-1)
-    , m_UColor(-1)
-    , m_USize(-1)
     , m_Color(1.f, 1.f, 1.f)
     , m_Drawing(false)
     , m_Size(0.004f)
 {
 }
 
-StrokeRenderLayer::~StrokeRenderLayer()
-{
-}
-
 void StrokeRenderLayer::DrawPoint(const glm::vec2& point)
 {
-    if (!m_Annotation)
-        return;
+    if (!m_Annotation) return;
 
-    /* The first point to be inserted for the annotation */
     if (!m_Drawing)
     {
         m_LastPoint = point;
         m_Drawing = true;
 
-        /* Initialize the Stroke with the Color and Size */
         m_Annotation->current.color = m_Color;
         m_Annotation->current.thickness = m_Size;
 
         return;
     }
 
-    /* Next Set of Points */
     glm::vec2 direction = glm::normalize(point - m_LastPoint);
     glm::vec2 normal = glm::vec2(-direction.y, direction.x);
 
@@ -57,23 +43,18 @@ void StrokeRenderLayer::DrawPoint(const glm::vec2& point)
     Renderer::AnnotatedVertex v3 = { point + normal * halfThickness, normal};
     Renderer::AnnotatedVertex v4 = { point - normal * halfThickness, -normal};
 
-    /* Add to the Set of Vertices */
     m_Annotation->current.vertices.push_back(v1);
     m_Annotation->current.vertices.push_back(v2);
     m_Annotation->current.vertices.push_back(v3);
     m_Annotation->current.vertices.push_back(v4);
 
-    /* Update the Last point */
     m_LastPoint = point;
-
     return;
 }
 
 void StrokeRenderLayer::EraseStroke(const glm::vec2& point)
 {
-    /* No Active Annotation */
-    if (!m_Annotation)
-        return;
+    if (!m_Annotation) return;
 
     auto colliding = [&](const Renderer::Stroke& stroke) -> bool 
     {
@@ -93,40 +74,26 @@ void StrokeRenderLayer::EraseStroke(const glm::vec2& point)
 
 void StrokeRenderLayer::CommitStroke()
 {
-    /* If the Annotation hasn't been set */
-    if (!m_Annotation)
-        return;
+    if (!m_Annotation || m_Annotation->current.Empty()) return;
 
-    /* If the current Annotation is empty -> Don't add anything */
-    if (m_Annotation->current.Empty())
-        return;
-
-    /* Move the Current annotation to the collection of strokes */
     m_Annotation->strokes.push_back(std::move(m_Annotation->current));
-
-    /* Clear the Current Annotation */
     m_Annotation->current.Clear();
     m_Drawing = false;
 }
 
 void StrokeRenderLayer::Initialize()
 {
-    /* Initialize the Shaders */
     m_Shader.Initialize();
-
-    /* Initialize the Array Buffers */
     SetupBuffers();
 
-    const unsigned int id = m_Shader.Id();
-    m_UProjection = glGetUniformLocation(id, "uMVP");
-    m_UColor = glGetUniformLocation(id, "uColor");
-    m_USize = glGetUniformLocation(id, "uThickness");
+    m_Uniforms.projection   = m_Shader.UniformLocation(Shader::u_mvp);
+    m_Uniforms.color        = m_Shader.UniformLocation(Shader::u_color);
+    m_Uniforms.thickness    = m_Shader.UniformLocation(Shader::u_thickness);
 }
 
 void StrokeRenderLayer::Render(const glm::mat4& projection, float, float)
 {
     m_Projection = projection;
-    
     if (PreDraw())
         Draw();
 
@@ -158,15 +125,13 @@ void StrokeRenderLayer::SetupBuffers()
 
 bool StrokeRenderLayer::PreDraw()
 {
-    /* Use the Shader Program */
     m_Shader.Bind();
 
-    /* Bind the Vertex Array */
     glBindVertexArray(m_VAO);
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
 
-    /* Enable MultiSample to allow smoothness of annotated lines */
+    // Smoother strokes
     glEnable(GL_MULTISAMPLE);
 
     return true;
@@ -174,38 +139,29 @@ bool StrokeRenderLayer::PreDraw()
 
 void StrokeRenderLayer::Draw()
 {
-    /* Update the Projection matrix */
-    glUniformMatrix4fv(m_UProjection, 1, GL_FALSE, glm::value_ptr(m_Projection));
-
-    /* Draw out the existing stokes */
-    for (const Renderer::Stroke& stroke: m_Annotation->strokes)
+    m_Shader.SetUniform(m_Uniforms.projection, 1, GL_FALSE, m_Projection);
+    for (Renderer::Stroke& stroke: m_Annotation->strokes)
         DrawStroke(stroke);
 
-    /* Draw out the current stroke */
     if (!m_Annotation->current.Empty())
         DrawStroke(m_Annotation->current);
 }
 
-void StrokeRenderLayer::DrawStroke(const Renderer::Stroke& stroke)
+void StrokeRenderLayer::DrawStroke(Renderer::Stroke& stroke)
 {
-    /* Update uniforms */
-    glUniform3fv(m_UColor, 1, glm::value_ptr(stroke.color));
-    glUniform1f(m_USize, stroke.thickness);
+    m_Shader.SetUniform(m_Uniforms.color, 1, stroke.color);
+    m_Shader.SetUniform(m_Uniforms.thickness, stroke.thickness);
 
-    /* Update the data on the buffer */
     glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(Renderer::AnnotatedVertex) * stroke.Size(), stroke.Data(), GL_DYNAMIC_DRAW);
 
-    /* Draw the strokes as Triangle strip with stroke thickness */
     glDrawArrays(GL_TRIANGLE_STRIP, 0, stroke.Size());
 }
 
 void StrokeRenderLayer::PostDraw()
 {
-    /* Done smoothening */
     glDisable(GL_MULTISAMPLE);
 
-    /* Cleanup */
     glBindVertexArray(0);
     m_Shader.Release();
 }
