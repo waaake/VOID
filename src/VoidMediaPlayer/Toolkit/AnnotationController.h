@@ -36,6 +36,7 @@ signals:
 
     void colorChanged(const QColor&);
     void brushSizeChanged(const int);
+    void opacityChanged(float opacity);
 
 private: /* Members */
     QVBoxLayout* m_Layout;
@@ -45,6 +46,7 @@ private: /* Members */
    
     /* Sliders */
     FramelessSlider* m_SizeSlider;
+    FramelessSlider* m_OpacitySlider;
     
     /* Buttons */
     HighlightToggleButton* m_PointerButton;
@@ -54,28 +56,14 @@ private: /* Members */
     QPushButton* m_ClearButton;
     ColorSelectionButton* m_ColorButton;
     QPushButton* m_SizeAdjuster;
+    QPushButton* m_OpacityAdjuster;
 
 private: /* Methods */
-    /**
-     * Builds the Overall Layout of the Controller
-     */
     void Build();
-
-    /**
-     * Connects Signals
-     */
     void Connect();
-
-    /**
-     * Setup the UI defaults
-     */
     void Setup();
-
-    /**
-     * Shows the Size Slider
-     */
-    void OpenSizeSelector();
-
+    void ShowSizeSlider();
+    void ShowOpacitySlider();
 };
 
 VOID_NAMESPACE_CLOSE
