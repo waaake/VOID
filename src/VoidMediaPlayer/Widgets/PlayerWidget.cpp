@@ -55,6 +55,7 @@ void PlayerWidget::Connect()
     connect(m_AnnotationsController, &AnnotationsController::cleared, m_Renderer, &VoidRenderer::ClearAnnotations);
     connect(m_AnnotationsController, &AnnotationsController::colorChanged, m_Renderer, static_cast<void (VoidRenderer::*)(const QColor&)>(&VoidRenderer::SetAnnotationColor));
     connect(m_AnnotationsController, &AnnotationsController::brushSizeChanged, m_Renderer, &VoidRenderer::SetAnnotationSize);
+    connect(m_AnnotationsController, &AnnotationsController::opacityChanged, m_Renderer, &VoidRenderer::SetStrokeOpacity);
     connect(m_AnnotationsController, &AnnotationsController::controlChanged, m_Renderer, &VoidRenderer::SetAnnotationDrawType);
 
     // Renderer
