@@ -62,6 +62,9 @@ protected:
     float BrushSize() const { return m_StrokeRenderer.BrushSize(); }
     glm::vec3 BrushColor() const { return m_StrokeRenderer.Color(); }
 
+    float BrushOpacity() const { return m_StrokeRenderer.Opacity(); }
+    void SetBrushOpacity(float opacity) { m_StrokeRenderer.SetOpacity(opacity); }
+
     /// Text Renderer
 
     void BeginTyping(const glm::vec2& point) { m_TextRenderer.Begin(point); }

@@ -17,6 +17,7 @@ namespace Shader {
 
 inline constexpr const char* u_mvp              = "uMVP";
 inline constexpr const char* u_color            = "uColor";
+inline constexpr const char* u_opacity          = "uOpacity";
 inline constexpr const char* u_text             = "uText";
 inline constexpr const char* u_texture_a        = "uTexture";
 inline constexpr const char* u_texture_b        = "uTextureB";
@@ -66,6 +67,7 @@ struct AnnotationUniforms
     // Attribs
     int thickness;
     int color;
+    int opacity;
 };
 
 struct BufferDesc

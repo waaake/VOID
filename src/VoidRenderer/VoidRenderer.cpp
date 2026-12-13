@@ -494,6 +494,12 @@ void VoidRenderer::ToggleAnnotation(bool t)
     ResetAnnotationCursor();
 }
 
+void VoidRenderer::SetStrokeOpacity(float opacity)
+{
+    SetBrushOpacity(opacity);
+    ResetAnnotationCursor();
+}
+
 void VoidRenderer::SetAnnotationColor(const glm::vec3& color)
 {
     ResetAnnotationColor(color);
@@ -547,7 +553,7 @@ void VoidRenderer::ResetAnnotationCursor()
         painter.setRenderHint(QPainter::Antialiasing);
 
         const glm::vec3& color = BrushColor();
-        painter.setBrush(QColor(color[0] * 255, color[1] * 255, color[2] * 255));
+        painter.setBrush(QColor(color[0] * 255, color[1] * 255, color[2] * 255, BrushOpacity() * 255));
         painter.drawEllipse(0, 0, diameter, diameter);
 
         const int hotspot = diameter * 0.5;

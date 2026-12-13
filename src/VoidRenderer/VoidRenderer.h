@@ -56,6 +56,7 @@ public:
 
     void ClearAnnotations();
 
+    void SetStrokeOpacity(float opacity);
     void SetAnnotationColor(const glm::vec3& color);
     void SetAnnotationColor(const QColor& color);
     void SetAnnotationSize(const float size);
