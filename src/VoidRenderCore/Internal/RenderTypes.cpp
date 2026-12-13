@@ -68,13 +68,14 @@ void Stroke::Serialize(rapidjson::Value& out, rapidjson::Document::AllocatorType
     }
     out.AddMember("vertices", vertices, allocator);
 
-    /* Color */
+    // Color
     out.AddMember("r", color.r, allocator);
     out.AddMember("g", color.g, allocator);
     out.AddMember("b", color.b, allocator);
 
-    /* Thickness */
+    // Attribs
     out.AddMember("thickness", thickness, allocator);
+    out.AddMember("opacity", opacity, allocator);
 }
 
 void Stroke::Serialize(std::ostream& out) const
@@ -90,6 +91,7 @@ void Stroke::Serialize(std::ostream& out) const
     out.write(reinterpret_cast<const char*>(&color.b), sizeof(color.b));
 
     out.write(reinterpret_cast<const char*>(&thickness), sizeof(thickness));
+    out.write(reinterpret_cast<const char*>(&opacity), sizeof(opacity));
 }
 
 void Stroke::Deserialize(const rapidjson::Value& in)
@@ -107,6 +109,7 @@ void Stroke::Deserialize(const rapidjson::Value& in)
 
     color = { in["r"].GetFloat(), in["g"].GetFloat(), in["b"].GetFloat() };
     thickness = in["thickness"].GetFloat();
+    opacity = in["opacity"].GetFloat();
 }
 
 void Stroke::Deserialize(std::istream& in)
@@ -131,6 +134,7 @@ void Stroke::Deserialize(std::istream& in)
     color = { r, g, b };
 
     in.read(reinterpret_cast<char*>(&thickness), sizeof(thickness));
+    in.read(reinterpret_cast<char*>(&opacity), sizeof(opacity));
 }
 
 /* }}} */

@@ -104,6 +104,7 @@ struct VOID_API Stroke : public SerializableEntity
     std::vector<AnnotatedVertex> vertices;
     glm::vec3 color;
     float thickness;
+    float opacity;
 
     inline bool Empty() const noexcept { return vertices.empty(); }
     inline int Size() const noexcept { return static_cast<int>(vertices.size()); }
