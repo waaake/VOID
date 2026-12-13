@@ -12,8 +12,9 @@ StrokeRenderLayer::StrokeRenderLayer()
     , m_VAO(0)
     , m_VBO(0)
     , m_Color(1.f, 1.f, 1.f)
-    , m_Drawing(false)
     , m_Size(0.004f)
+    , m_Opacity(1.f)
+    , m_Drawing(false)
 {
 }
 
@@ -26,8 +27,9 @@ void StrokeRenderLayer::DrawPoint(const glm::vec2& point)
         m_LastPoint = point;
         m_Drawing = true;
 
-        m_Annotation->current.color = m_Color;
+        m_Annotation->current.color     = m_Color;
         m_Annotation->current.thickness = m_Size;
+        m_Annotation->current.opacity   = m_Opacity;
 
         return;
     }
@@ -89,6 +91,7 @@ void StrokeRenderLayer::Initialize()
     m_Uniforms.projection   = m_Shader.UniformLocation(Shader::u_mvp);
     m_Uniforms.color        = m_Shader.UniformLocation(Shader::u_color);
     m_Uniforms.thickness    = m_Shader.UniformLocation(Shader::u_thickness);
+    m_Uniforms.opacity      = m_Shader.UniformLocation(Shader::u_opacity);
 }
 
 void StrokeRenderLayer::Render(const glm::mat4& projection, float, float)
@@ -151,6 +154,7 @@ void StrokeRenderLayer::DrawStroke(Renderer::Stroke& stroke)
 {
     m_Shader.SetUniform(m_Uniforms.color, 1, stroke.color);
     m_Shader.SetUniform(m_Uniforms.thickness, stroke.thickness);
+    m_Shader.SetUniform(m_Uniforms.opacity, stroke.opacity);
 
     glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(Renderer::AnnotatedVertex) * stroke.Size(), stroke.Data(), GL_DYNAMIC_DRAW);

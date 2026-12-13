@@ -46,6 +46,9 @@ public:
     inline void SetBrushSize(const float size) { m_Size = size * 0.002; }
     inline float BrushSize() const { return m_Size; }
 
+    void SetOpacity(const float opacity) { m_Opacity = opacity; }
+    float Opacity() const { return m_Opacity; }
+
 private: /* Members */
     glm::mat4 m_Projection;
     Renderer::SharedAnnotation m_Annotation;
@@ -58,8 +61,9 @@ private: /* Members */
     glm::vec2 m_LastPoint;
     glm::vec3 m_Color;
 
-    bool m_Drawing;
     float m_Size;
+    float m_Opacity;
+    bool m_Drawing;
 
 private: /* Methods */
     void SetupBuffers();
