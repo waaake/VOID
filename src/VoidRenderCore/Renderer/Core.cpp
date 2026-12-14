@@ -50,8 +50,8 @@ void CoreRenderer::RenderGrid(const Renderer::RenderMatrix& rm)
 
 void CoreRenderer::RenderAnnotations(const Renderer::RenderMatrix& rm)
 {
-    m_StrokeRenderer.Render(rm.projectionA, rm.width, rm.height);
-    m_TextRenderer.Render(rm.projectionA, rm.imageWidth, rm.imageHeight);
+    m_StrokeRenderer.Render(rm);
+    m_TextRenderer.Render(rm);
 }
 
 void CoreRenderer::RenderOrnaments(const Renderer::RenderMatrix&)
