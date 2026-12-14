@@ -1,9 +1,6 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
-/* GLM */
-#include <glm/gtc/type_ptr.hpp> // for glm::value_ptr
-
 /* Internal */
 #include "TextRenderLayer.h"
 #include "VoidCore/Logging.h"
@@ -22,8 +19,6 @@ TextAnnotationsRenderLayer::TextAnnotationsRenderLayer()
     , m_UColor(-1)
     , m_UText(-1)
     , m_UBoxProjection(-1)
-    , m_UBoxColor(-1)
-    , m_UBoxThickness(-1)
     , m_UBoxMin(-1)
     , m_UBoxMax(-1)
     , m_Typing(false)
@@ -39,15 +34,9 @@ TextAnnotationsRenderLayer::TextAnnotationsRenderLayer()
     m_Ft_Face = FontEngine::Instance().GetStandardFace();
 }
 
-TextAnnotationsRenderLayer::~TextAnnotationsRenderLayer()
-{
-}
-
 void TextAnnotationsRenderLayer::Begin(const glm::vec2& position)
 {
-    /* If the Annotation hasn't been set */
-    if (!m_Annotation)
-        return;
+    if (!m_Annotation) return;
 
     /**
      * Check if there is any text annotation that already exists in the same position
@@ -75,10 +64,9 @@ void TextAnnotationsRenderLayer::Begin(const glm::vec2& position)
         }
     }
 
-    /* Set Typing as true for typing into the Annotations */
     m_Typing = true;
 
-    /* Setup the draft */
+    /// Draft text
     m_Annotation->draft.color = m_Color;
     m_Annotation->draft.size = m_Size;
     m_Annotation->draft.position = position;
@@ -87,10 +75,10 @@ void TextAnnotationsRenderLayer::Begin(const glm::vec2& position)
 
 void TextAnnotationsRenderLayer::Type(const std::string& text)
 {
-    /* Annotation hasn't been set yet */
-    if (!m_Annotation)
-        return;
+    if (!m_Annotation) return;
 
+    /// The caret | is currently not at the end of the current text
+    /// and maybe somewhere in between
     if (m_CaretIndex < m_Annotation->draft.text.size())
         m_Annotation->draft.text.insert(m_CaretIndex, text);
     else
@@ -101,10 +89,11 @@ void TextAnnotationsRenderLayer::Type(const std::string& text)
 
 void TextAnnotationsRenderLayer::Backspace()
 {
-    /* Annotation hasn't been set yet */
     if (!m_Annotation || m_Annotation->draft.text.empty())
         return;
 
+    /// The caret | is currently not at the end of the current text
+    /// and maybe somewhere in between
     if (m_CaretIndex < m_Annotation->draft.text.size())
         m_Annotation->draft.text.erase(m_CaretIndex - 1, 1);
     else
@@ -115,7 +104,6 @@ void TextAnnotationsRenderLayer::Backspace()
 
 void TextAnnotationsRenderLayer::Delete()
 {
-    /* Annotation hasn't been set yet */
     if (!m_Annotation || m_Annotation->draft.text.empty())
         return;
 
@@ -125,33 +113,22 @@ void TextAnnotationsRenderLayer::Delete()
 
 void TextAnnotationsRenderLayer::Commit()
 {
-    /* Annotation hasn't been set yet */
-    if (!m_Annotation)
+    if (!m_Annotation || m_Annotation->draft.Empty())
         return;
 
-    /* Nothing to save */
-    if (m_Annotation->draft.Empty())
-        return;
-
-    /* Add to texts */
     m_Annotation->draft.active = false;
     m_Annotation->texts.push_back(std::move(m_Annotation->draft));
 
-    /* Clear draft */
     m_Annotation->draft.Clear();
-
-    /* Not typing anymore */
+    /// Done typing on the current
     m_Typing = false;
     m_CaretIndex = 0;
 }
 
 void TextAnnotationsRenderLayer::Discard()
 {
-    /* Annotation hasn't been set yet */
-    if (!m_Annotation)
-        return;
+    if (!m_Annotation) return;
 
-    /* Revert to the last text when editing */
     if (m_Annotation->draft.editing)
     {
         m_Annotation->draft.editing = false;
@@ -159,11 +136,9 @@ void TextAnnotationsRenderLayer::Discard()
         return Commit();
     }
 
-    /* Clear draft */
     m_Annotation->draft.active = false;
     m_Annotation->draft.Clear();
 
-    /* Not typing anymore */
     m_Typing = false;
 }
 
@@ -201,60 +176,53 @@ void TextAnnotationsRenderLayer::Initialize()
     SetupBuffers();
     FontEngine::Instance().ClearTextures();
 
-    const unsigned int id = m_Shader.Id();   
-    m_UProjection = glGetUniformLocation(id, "uMVP");
-    m_UColor = glGetUniformLocation(id, "uColor");
-    m_UText = glGetUniformLocation(id, "uText");
+    m_UProjection       = m_Shader.UniformLocation(Shader::u_mvp);
+    m_UColor            = m_Shader.UniformLocation(Shader::u_color);
+    m_UText             = m_Shader.UniformLocation(Shader::u_text);
 
-    const unsigned int boxid = m_BoxShader.Id();
-    m_UBoxProjection = glGetUniformLocation(boxid, "uMVP");
-    m_UBoxColor = glGetUniformLocation(boxid, "uColor");
-    m_UBoxThickness = glGetUniformLocation(boxid, "uThickness");
-    m_UBoxMin = glGetUniformLocation(boxid, "uMin");
-    m_UBoxMax = glGetUniformLocation(boxid, "uMax");
+    m_UBoxProjection    = m_BoxShader.UniformLocation(Shader::u_mvp);
+    m_UBoxMin           = m_BoxShader.UniformLocation(Shader::u_min);
+    m_UBoxMax           = m_BoxShader.UniformLocation(Shader::u_max);
 }
 
-void TextAnnotationsRenderLayer::Render(const glm::mat4& projection, float width, float height)
+void TextAnnotationsRenderLayer::Render(const Renderer::RenderMatrix& rm)
 {
-    m_Projection = projection;
-    SetAspect(width / height);
+    m_Projection = rm.projectionA;
+    SetAspect(rm.width / rm.height);
 
     if (PreDraw())
         Draw();
-    
+
     PostDraw();
 }
 
 void TextAnnotationsRenderLayer::SetupBuffers()
 {
-    /* Gen Arrays */
     glGenVertexArrays(1, &m_VAO);
     glGenBuffers(1, &m_VBO);
 
-    /* Bind */
     glBindVertexArray(m_VAO);
     glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
 
     /* Buffer Data -- To be actually filled in when we're rendering dynamically */
     /**
-     * 6 Vertices per quad 
+     * 6 Vertices per quad
      * 4 floats per vertex (position and texture coordinates)
      */
     glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, nullptr, GL_DYNAMIC_DRAW);
 
-    /* (location 0) position */
+    // (location 0) position
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
 
-    /* (Location 1) texCoord */
+    // (Location 1) texCoord
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
     glEnableVertexAttribArray(1);
 
-    /* Unbind */
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
 
-    /* Textbox */
+    /// Textbox
     glGenVertexArrays(1, &m_BoxVAO);
     glGenBuffers(1, &m_BoxVBO);
 
@@ -272,10 +240,8 @@ void TextAnnotationsRenderLayer::SetupBuffers()
 
 bool TextAnnotationsRenderLayer::PreDraw()
 {
-    /* Use the Shader Program */
     m_Shader.Bind();
 
-    /* Bind the Vertex Array */
     glBindVertexArray(m_VAO);
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
@@ -285,19 +251,16 @@ bool TextAnnotationsRenderLayer::PreDraw()
 
 void TextAnnotationsRenderLayer::Draw()
 {
-    glUniformMatrix4fv(m_UProjection, 1, GL_FALSE, glm::value_ptr(m_Projection));
-
+    m_Shader.SetUniform(m_UProjection, 1, false, m_Projection);
     for (const Renderer::RenderText& text: m_Annotation->texts)
         DrawText(text);
 
-    /* Draw the Currently being typed text */
     if (m_Annotation->draft.Active())
         DrawCurrent(m_Annotation->draft);
 }
 
 void TextAnnotationsRenderLayer::DrawText(const Renderer::RenderText& text)
 {
-    /* Beginning Position */
     float x = text.position.x;
     float y = text.position.y;
 
@@ -319,6 +282,7 @@ void TextAnnotationsRenderLayer::DrawText(const Renderer::RenderText& text)
             { xpos,     ypos + h,   fc.uMin, fc.vMin },
             { xpos,     ypos,       fc.uMin, fc.vMax },
             { xpos + w, ypos,       fc.uMax, fc.vMax },
+
             { xpos,     ypos + h,   fc.uMin, fc.vMin },
             { xpos + w, ypos,       fc.uMax, fc.vMax },
             { xpos + w, ypos + h,   fc.uMax, fc.vMin }
@@ -331,9 +295,8 @@ void TextAnnotationsRenderLayer::DrawText(const Renderer::RenderText& text)
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, atlas.TextureId());
 
-    /* Set the Color and the text to be used */
-    glUniform3fv(m_UColor, 1, glm::value_ptr(text.color));
-    glUniform1i(m_UText, 0);
+    m_Shader.SetUniform(m_UColor, 1, text.color);
+    m_Shader.SetUniform(m_UText, 0);
 
     glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
     glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_DYNAMIC_DRAW);
@@ -343,15 +306,13 @@ void TextAnnotationsRenderLayer::DrawText(const Renderer::RenderText& text)
 
 void TextAnnotationsRenderLayer::DrawCurrent(Renderer::RenderText& text)
 {
-    /* Beginning Position */
     float x = text.position.x;
     float y = text.position.y;
 
     m_Caretxpos = x - (m_CaretOffset * m_Scalex);
 
-    /* Set the Color and the text to be used */
-    glUniform3fv(m_UColor, 1, glm::value_ptr(text.color));
-    glUniform1i(m_UText, 0);
+    m_Shader.SetUniform(m_UColor, 1, text.color);
+    m_Shader.SetUniform(m_UText, 0);
 
     FT_Set_Pixel_Sizes(m_Ft_Face, 0, static_cast<int>(text.size));
 
@@ -376,7 +337,6 @@ void TextAnnotationsRenderLayer::DrawCurrent(Renderer::RenderText& text)
 
 void TextAnnotationsRenderLayer::PostDraw()
 {
-    /* Cleanup */
     glBindVertexArray(0);
     m_Shader.Release();
 }
@@ -391,24 +351,21 @@ void TextAnnotationsRenderLayer::DrawChar(char& c, float& x, float y)
     float w = ch.size.x * m_Scalex;
     float h = ch.size.y * m_Scale;
 
-    /* Buffer Data */
     float vertices[6][4] = {
-        /* First */
         { xpos,     ypos + h,   0.f, 0.f },
         { xpos,     ypos,       0.f, 1.f },
         { xpos + w, ypos,       1.f, 1.f },
 
-        /* Second */
         { xpos,     ypos + h,   0.f, 0.f },
         { xpos + w, ypos,       1.f, 1.f },
         { xpos + w, ypos + h,   1.f, 0.f }
     };
 
     glActiveTexture(GL_TEXTURE0);
-    /* Bind the Texture of the glyph to be rendered */
+    // Bind the Texture of the glyph to be rendered
     glBindTexture(GL_TEXTURE_2D, ch.textureId);
 
-    /* Bind the Vertex Buffer & Setup data */
+    // Bind the Vertex Buffer & Setup data
     glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
     glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), &vertices[0][0]);
     glDrawArrays(GL_TRIANGLES, 0, 6);
@@ -423,33 +380,30 @@ void TextAnnotationsRenderLayer::DrawChar(char& c, float& x, float y)
 
 void TextAnnotationsRenderLayer::DrawCaret(float x, float y)
 {
+    /// Caret
     const Character& ch = FontEngine::Instance().GetChar(m_Ft_Face, static_cast<FT_ULong>('|'));
 
-    /* Setup the Necessary data to generate the Buffer data for the draw call */
     float xpos = x + ch.bearing.x * m_Scalex;
     float ypos = y - (ch.size.y - ch.bearing.y) * m_Scale;
 
     float w = ch.size.x * m_Scalex;
     float h = ch.size.y * m_Scale;
 
-    /* Buffer Data */
     float vertices[6][4] = {
-        /* First */
         { xpos,     ypos + h,   0.f, 0.f },
         { xpos,     ypos,       0.f, 1.f },
         { xpos + w, ypos,       1.f, 1.f },
 
-        /* Second */
         { xpos,     ypos + h,   0.f, 0.f },
         { xpos + w, ypos,       1.f, 1.f },
         { xpos + w, ypos + h,   1.f, 0.f }
     };
 
     glActiveTexture(GL_TEXTURE0);
-    /* Bind the Texture of the glyph to be rendered */
+    // Bind the Texture of the glyph to be rendered
     glBindTexture(GL_TEXTURE_2D, ch.textureId);
 
-    /* Bind the Vertex Buffer & Setup data */
+    // Bind the Vertex Buffer & Setup data
     glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
     glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), &vertices[0][0]);
     glDrawArrays(GL_TRIANGLES, 0, 6);
@@ -478,11 +432,9 @@ void TextAnnotationsRenderLayer::DrawTextbox()
         a.x, b.y
     };
 
-    glUniformMatrix4fv(m_UBoxProjection, 1, GL_FALSE, glm::value_ptr(m_Projection));
-    glUniform2f(m_UBoxMin, a.x, a.y);
-    glUniform2f(m_UBoxMax, b.x, b.y);
-    glUniform1f(m_UBoxThickness, 0.003f);
-    glUniform3f(m_UBoxColor, 1.f, 1.f, 1.f);
+    m_BoxShader.SetUniform(m_UBoxProjection, 1, false, m_Projection);
+    m_BoxShader.SetUniform(m_UBoxMin, a.x, a.y);
+    m_BoxShader.SetUniform(m_UBoxMax, b.x, b.y);
 
     glBindVertexArray(m_BoxVAO);
 

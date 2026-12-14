@@ -21,6 +21,8 @@
 
 /* Internal */
 #include "Definition.h"
+#include "Types.h"
+#include "VoidRenderCore/Renderer/Types.h"
 #include "VoidRenderCore/Internal/RenderTypes.h"
 #include "VoidRenderCore/Programs/TextShaderProgram.h"
 #include "VoidRenderCore/Programs/TextboxShaderProgram.h"
@@ -29,25 +31,15 @@ VOID_NAMESPACE_OPEN
 
 class TextAnnotationsRenderLayer
 {
-
 public:
     TextAnnotationsRenderLayer();
-    ~TextAnnotationsRenderLayer();
 
-    /* Initializes the shaders and everything */
     void Initialize();
-
-    /* Text Annotation */
     void Begin(const glm::vec2& position);
-    /* Add text to the current draft of text */
     void Type(const std::string& text);
-    /* Removes A character towards the left */
     void Backspace();
-    /* Removes A character towards the right */
     void Delete();
-    /* Saves the Current Text into the Annotation */
     void Commit();
-    /* Discards Any currently written text */
     void Discard();
 
     void MoveCaretHome();
@@ -55,35 +47,17 @@ public:
     void MoveCaretRight();
     void MoveCaretEnd();
 
-    /* Draw the Points */
-    void Render(const glm::mat4& projection, float width, float height);
-
-    /**
-     * Returns if there is an active annotation present
-     */
+    void Render(const Renderer::RenderMatrix& rm);
+    
+    inline void DeleteAnnotation() { m_Annotation = nullptr; }
+    inline void SetAnnotation(const Renderer::SharedAnnotation& annotation) { m_Annotation = annotation; }
     bool HasAnnotation() { return bool(m_Annotation); }
-
-    /* Clear the strokes */
     inline void Clear() { if (m_Annotation) m_Annotation->Clear(); }
 
-    /**
-     * Dereference the current annotation from the Renderer Layer
-     * This will result in nothing being drawn on the viewport
-     */
-    inline void DeleteAnnotation() { m_Annotation = nullptr; }
-
-    /* Sets the Current Annotation */
-    inline void SetAnnotation(const Renderer::SharedAnnotation& annotation) { m_Annotation = annotation; }
-
-    /**
-     * Attributes Setters
-     */
     inline void SetColor(const glm::vec3& color) { m_Color = color; }
-    void SetAspect(float aspect);
-    /* Return the Annotation Color */
     inline glm::vec3 Color() const { return m_Color; }
+    void SetAspect(float aspect);
 
-    /* Returns whether the annotater is currently typing anything */
     inline bool Typing() const { return m_Typing; }
     inline void SetFontSize(const size_t size)
     { 
@@ -95,6 +69,7 @@ private: /* Members */
     Renderer::SharedAnnotation m_Annotation;
     TextShaderProgram m_Shader;
     TextBoxShaderProgram m_BoxShader;
+    std::string m_EditText;
     glm::mat4 m_Projection;
 
     /* Array Buffers */
@@ -108,8 +83,6 @@ private: /* Members */
     int m_UColor;
     int m_UText;
     int m_UBoxProjection;
-    int m_UBoxColor;
-    int m_UBoxThickness;
     int m_UBoxMin;
     int m_UBoxMax;
 
@@ -125,8 +98,6 @@ private: /* Members */
     int m_CaretIndex;
     float m_Caretxpos;
     float m_CaretOffset;
-
-    std::string m_EditText;
 
 private: /* Members */
     void SetupBuffers();
