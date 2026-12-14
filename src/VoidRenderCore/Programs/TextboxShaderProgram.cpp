@@ -3,7 +3,6 @@
 
 /* Internal */
 #include "TextboxShaderProgram.h"
-#include "VoidCore/Logging.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -30,17 +29,41 @@ out vec4 FragColor;
 
 uniform vec2 uMin;
 uniform vec2 uMax;
-uniform vec3 uColor;
-uniform float uThickness;
 
 void main() {
-    bool border = (FragPos.x <= uMin.x + uThickness || FragPos.x >= uMax.x - uThickness ||
-                   FragPos.y <= uMin.y + uThickness || FragPos.y >= uMax.y - uThickness);
+    float thickness = 0.004;
+    float dashsize  = 0.018;
 
-    if (border)
-        FragColor = vec4(uColor, 1.f);
-    else
+    bool border = ( FragPos.x <= uMin.x + thickness ||
+                    FragPos.x >= uMax.x - thickness ||
+                    FragPos.y <= uMin.y + thickness ||
+                    FragPos.y >= uMax.y - thickness );
+
+    if (!border)
         discard;
+
+    float width = uMax.x - uMin.x;
+    float height = uMax.y - uMin.y;
+
+    float x = FragPos.x - uMin.x;
+    float y = FragPos.y - uMin.y;
+
+    // position along the perimeter of the rect border
+    float position = 0.0;
+
+    if (FragPos.y <= uMin.y + thickness)
+        position = x;
+    else if (FragPos.x >= uMax.x - thickness)
+        position = width + y;
+    else if (FragPos.y >= uMax.y - thickness)
+        position = width + height + (width - x);
+    else
+        position = 2.0 * width + height + (height - y);
+
+    float pattern = mod(floor(position / dashsize), 2.0);
+    vec3 color = pattern < 1.0 ? vec3(1.0) : vec3(0.0);
+
+    FragColor = vec4(color, 0.5);
 }
 )";
 
