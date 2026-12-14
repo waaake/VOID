@@ -13,22 +13,15 @@
 VOID_NAMESPACE_OPEN
 
 SwipeRenderLayer::SwipeRenderLayer()
-    : m_SwipeX(0.5f)
+    : m_Color(1.f, 1.f, 1.f)
+    , m_SwipeX(0.5f)
     , m_Offset(0.f)
     , m_VAO(0)
     , m_VBO(0)
     , m_UProjection(-1)
     , m_UColor(-1)
 {
-}
-
-SwipeRenderLayer::~SwipeRenderLayer()
-{
-}
-
-void SwipeRenderLayer::Reset()
-{
-
+    UpdateProjectionMatrix();
 }
 
 void SwipeRenderLayer::Initialize()
@@ -36,9 +29,14 @@ void SwipeRenderLayer::Initialize()
     m_Shader.Initialize();
     SetupBuffers();
 
-    const unsigned int id = m_Shader.Id();
-    m_UProjection = glGetUniformLocation(id, "uMVP");
-    m_UColor = glGetUniformLocation(id, "uColor");
+    m_UProjection   = m_Shader.UniformLocation(Shader::u_mvp);
+    m_UColor        = m_Shader.UniformLocation(Shader::u_color);
+}
+
+void SwipeRenderLayer::SetSwipeX(const float x)
+{
+    m_SwipeX = x;
+    UpdateProjectionMatrix();
 }
 
 void SwipeRenderLayer::Render()
@@ -53,9 +51,26 @@ void SwipeRenderLayer::ReinitShaderProgram()
 {
     m_Shader.Reinitialize();
 
-    const unsigned int id = m_Shader.Id();
-    m_UProjection = glGetUniformLocation(id, "uMVP");
-    m_UColor = glGetUniformLocation(id, "uColor");
+    m_UProjection   = m_Shader.UniformLocation(Shader::u_mvp);
+    m_UColor        = m_Shader.UniformLocation(Shader::u_color);
+}
+
+void SwipeRenderLayer::UpdateProjectionMatrix()
+{
+    /**
+     * Normalize between the device coordinates
+     * the SwipeX limit is between 0.0 - 1.0
+     * to make it work in OpenGL's Normalized coordinates -1.0 - 1.0
+     * the math needs to be applied
+     *
+     * lowest: (0.f * 2.f) - 1.f = -1.f;
+     * mid: (0.5f * 2.f) - 1.f = 0.f;
+     * highest: (1.f * 2.f) - 1.f = 1.f;
+     */
+    const float normalized = ((m_SwipeX + m_Offset) * 2.f) - 1.f;
+    const glm::mat4 projection = glm::ortho(-1.f, 1.f, -1.f, 1.f);
+    const glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(normalized, 0.f, 0.f));
+    m_Projection = projection * model;
 }
 
 void SwipeRenderLayer::SetupBuffers()
@@ -84,48 +99,23 @@ void SwipeRenderLayer::SetupBuffers()
 
 bool SwipeRenderLayer::PreDraw()
 {
-    /* Use the Shader Program */
     m_Shader.Bind();
 
-    /* Bind the Vertex Array */
     glBindVertexArray(m_VAO);
     glEnableVertexAttribArray(0);
-
     return true;
 }
 
 void SwipeRenderLayer::Draw()
 {
-    /**
-     * Normalize between the device coordinates
-     * the SwipeX limit is between 0.0 - 1.0
-     * to make it work in OpenGL's Normalized coordinates -1.0 - 1.0
-     * the math needs to be applied
-     *
-     * lowest: (0.f * 2.f) - 1.f = -1.f;
-     * mid: (0.5f * 2.f) - 1.f = 0.f;
-     * highest: (1.f * 2.f) - 1.f = 1.f;
-     */
-    float normalized = ((m_SwipeX + m_Offset) * 2.f) - 1.f;
+    m_Shader.SetUniform(m_UProjection, 1, false, m_Projection);
+    m_Shader.SetUniform(m_UColor, 1, m_Color);
 
-    /* Model view projection for the swiper */
-    glm::mat4 projection = glm::ortho(-1.f, 1.f, -1.f, 1.f);
-    glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(normalized, 0.f, 0.f));
-    glm::mat4 mvp = projection * model;
-
-    /* Set Model View Projection Matrix */
-    glUniformMatrix4fv(m_UProjection, 1, GL_FALSE, glm::value_ptr(mvp));
-    /* Set the Color */
-    float color[3] = {1.f, 1.f, 1.f};
-    glUniform3fv(m_UColor, 1, color);
-
-    /* Draw */
     glDrawArrays(GL_LINES, 0, 2);
 }
 
 void SwipeRenderLayer::PostDraw()
 {
-    /* Cleanup */
     glBindVertexArray(0);
     m_Shader.Release();
 }
