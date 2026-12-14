@@ -18,6 +18,7 @@
 /* Internal */
 #include "Definition.h"
 #include "Types.h"
+#include "VoidRenderCore/Renderer/Types.h"
 #include "VoidRenderCore/Internal/RenderTypes.h"
 #include "VoidRenderCore/Programs/StrokeShaderProgram.h"
 
@@ -33,7 +34,7 @@ public:
     void DrawPoint(const glm::vec2& point);
     void CommitStroke();
     void EraseStroke(const glm::vec2& point);
-    void Render(const glm::mat4& projection, float width, float height);
+    void Render(const Renderer::RenderMatrix& rm);
 
     bool HasAnnotation() { return bool(m_Annotation); }
 
@@ -71,6 +72,7 @@ private: /* Methods */
     void Draw();
     void PostDraw();
     void DrawStroke(Renderer::Stroke& stroke);
+    void DrawStroke(Renderer::Stroke& stroke, float opacity);
 };
 
 VOID_NAMESPACE_CLOSE

@@ -94,9 +94,9 @@ void StrokeRenderLayer::Initialize()
     m_Uniforms.opacity      = m_Shader.UniformLocation(Shader::u_opacity);
 }
 
-void StrokeRenderLayer::Render(const glm::mat4& projection, float, float)
+void StrokeRenderLayer::Render(const Renderer::RenderMatrix& rm)
 {
-    m_Projection = projection;
+    m_Projection = rm.projectionA;
     if (PreDraw())
         Draw();
 
@@ -155,6 +155,18 @@ void StrokeRenderLayer::DrawStroke(Renderer::Stroke& stroke)
     m_Shader.SetUniform(m_Uniforms.color, 1, stroke.color);
     m_Shader.SetUniform(m_Uniforms.thickness, stroke.thickness);
     m_Shader.SetUniform(m_Uniforms.opacity, stroke.opacity);
+
+    glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(Renderer::AnnotatedVertex) * stroke.Size(), stroke.Data(), GL_DYNAMIC_DRAW);
+
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, stroke.Size());
+}
+
+void StrokeRenderLayer::DrawStroke(Renderer::Stroke& stroke, float opacity)
+{
+    m_Shader.SetUniform(m_Uniforms.color, 1, stroke.color);
+    m_Shader.SetUniform(m_Uniforms.thickness, stroke.thickness);
+    m_Shader.SetUniform(m_Uniforms.opacity, opacity);
 
     glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(Renderer::AnnotatedVertex) * stroke.Size(), stroke.Data(), GL_DYNAMIC_DRAW);
