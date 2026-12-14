@@ -34,8 +34,16 @@ public:
 
     void SetUniform(int location, int value) { glUniform1i(location, value); }
     void SetUniform(int location, float value) { glUniform1f(location, value); }
-    void SetUniform(int location, int count, glm::vec3& value) { glUniform3fv(location, count, glm::value_ptr(value)); }
-    void SetUniform(int location, int count, bool transpose, glm::mat4& value) { glUniformMatrix4fv(location, count, transpose, glm::value_ptr(value)); }
+    void SetUniform(int location, float v1, float v2) { glUniform2f(location, v1, v2); }
+    void SetUniform(int location, int count, const glm::vec3& value)
+    {
+        glUniform3fv(location, count, glm::value_ptr(value));
+    }
+
+    void SetUniform(int location, int count, bool transpose, const glm::mat4& value)
+    {
+        glUniformMatrix4fv(location, count, transpose, glm::value_ptr(value));
+    }
 
 protected:
     virtual bool Setup() = 0;
