@@ -2,6 +2,7 @@
 set(SOURCES
     Renderer.h
     Renderer.cpp
+    RendererLogger.cpp
     RendererStatus.cpp
     VoidRenderer.h
     VoidRenderer.cpp
