@@ -14,6 +14,7 @@
 #include "OverlayWidget.h"
 #include "VoidMediaPlayer/Core/Player.h"
 #include "VoidRenderCore/Internal/RenderTypes.h"
+#include "VoidRenderer/RendererLogger.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -65,6 +66,8 @@ public:
     //  */
     // void RemoveMedia(const SharedMediaClip& media);
     void Clear();
+    void Log(const QString& message, Renderer::LogLevel&& level);
+    void Log(const QString& message, Renderer::LogLevel&& level, int duration);
 
 private:
     void Build();

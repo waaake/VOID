@@ -59,6 +59,7 @@ void PlayerWidget::Connect()
     connect(m_AnnotationsController, &AnnotationsController::controlChanged, m_Renderer, &VoidRenderer::SetAnnotationDrawType);
 
     // Renderer
+    connect(m_PlaceholderRenderer, &VoidPlaceholderRenderer::exitRequested, this, &PlayerWidget::ExitFullscreenRenderer);
     connect(m_Renderer, &VoidRenderer::exitFullscreen, this, &PlayerWidget::ExitFullscreenRenderer);
     connect(m_Renderer, &VoidRenderer::playForwards, m_TimelineController, &TimelineController::PlayForwards);
     connect(m_Renderer, &VoidRenderer::playBackwards, m_TimelineController, &TimelineController::PlayBackwards);
@@ -168,6 +169,16 @@ void PlayerWidget::Clear()
 {
     m_TimelineController->Clear();
     m_Renderer->Clear();
+}
+
+void PlayerWidget::Log(const QString& message, Renderer::LogLevel&& level)
+{
+    m_Renderer->Log(message, std::move(level));
+}
+
+void PlayerWidget::Log(const QString& message, Renderer::LogLevel&& level, int duration)
+{
+    m_Renderer->Log(message, std::move(level), duration);
 }
 
 void PlayerWidget::SetRendererFullscreen()
