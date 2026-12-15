@@ -9,9 +9,12 @@
 
 /* Qt */
 #include <QOpenGLWidget>
+#include <QPushButton>
+#include <QTimer>
 
 /* Internal */
 #include "QDefinition.h"
+#include "RendererLogger.h"
 #include "RendererStatus.h"
 
 VOID_NAMESPACE_OPEN
@@ -34,7 +37,8 @@ public:
      * Set a Message to be displayed on the Renderer
      * Mostly gets used to show error messages if anything is not working/available
      */
-    void SetMessage(const std::string& message);
+    void Log(const QString& message, Renderer::LogLevel&& level);
+    void Log(const QString& message, Renderer::LogLevel&& level, int duration);
 
     /**
      * Sets Core Profile for OpenGL
@@ -58,7 +62,8 @@ signals:
 
 protected: /* Members */
     RendererStatusBar* m_RenderStatus;
-    RendererDisplayLabel* m_DisplayLabel;
+    RenderLog* m_RenderLogger;
+    QTimer m_LogTimer;
 
     bool m_Fullscreen;
 
@@ -87,12 +92,16 @@ protected: /* Methods */
  */
 class VOID_API VoidPlaceholderRenderer : public QWidget
 {
+    Q_OBJECT
 public:
     VoidPlaceholderRenderer(QWidget* parent = nullptr);
 
-private: /* Members */
-    QHBoxLayout* m_Layout;
-    QLabel* m_Label;
+signals:
+    void exitRequested();
+
+private:
+    QVBoxLayout* m_Layout;
+    QPushButton* m_ExitButton;
 };
 
 VOID_NAMESPACE_CLOSE

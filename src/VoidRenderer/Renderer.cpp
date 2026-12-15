@@ -20,10 +20,12 @@ BasicRenderWidget::BasicRenderWidget(QWidget* parent)
     , m_Fullscreen(false)
 {
     m_RenderStatus = new RendererStatusBar(this);
-    m_DisplayLabel = new RendererDisplayLabel(this);
-    m_DisplayLabel->setVisible(false);
+    m_RenderLogger = new RenderLog(this);
+    m_RenderLogger->setVisible(false);
 
     setMouseTracking(true);
+
+    connect(&m_LogTimer, &QTimer::timeout, this, [this]() -> void { m_RenderLogger->setVisible(false); });
 }
 
 BasicRenderWidget::~BasicRenderWidget()
@@ -32,9 +34,9 @@ BasicRenderWidget::~BasicRenderWidget()
     delete m_RenderStatus;
     m_RenderStatus = nullptr;
 
-    m_DisplayLabel->deleteLater();
-    delete m_DisplayLabel;
-    m_DisplayLabel = nullptr;
+    m_RenderLogger->deleteLater();
+    delete m_RenderLogger;
+    m_RenderLogger = nullptr;
 }
 
 void BasicRenderWidget::initializeGL()
@@ -59,10 +61,10 @@ void BasicRenderWidget::resizeGL(int w, int h)
 void BasicRenderWidget::resizeEvent(QResizeEvent* event)
 {
     QOpenGLWidget::resizeEvent(event);
-    m_DisplayLabel->move(10, 10);
 
     m_RenderStatus->move(0, height() - m_RenderStatus->height());
     m_RenderStatus->setFixedWidth(width());
+    m_RenderLogger->setFixedWidth(width());
 }
 
 void BasicRenderWidget::keyPressEvent(QKeyEvent* event)
@@ -109,10 +111,21 @@ void BasicRenderWidget::PrepareFullscreen()
     m_Fullscreen = true;
 }
 
-void BasicRenderWidget::SetMessage(const std::string& message)
+void BasicRenderWidget::Log(const QString& message, Renderer::LogLevel&& level)
 {
-    m_DisplayLabel->setText(message.c_str());
-    m_DisplayLabel->setVisible(!message.empty());
+    m_RenderLogger->setVisible(static_cast<int>(level));
+    m_RenderLogger->Log(message, std::move(level));
+}
+
+void BasicRenderWidget::Log(const QString& message, Renderer::LogLevel&& level, int duration)
+{
+    m_RenderLogger->setVisible(static_cast<int>(level));
+    m_RenderLogger->Log(message, std::move(level));
+
+    if (m_LogTimer.isActive())
+        m_LogTimer.setInterval(duration);
+    else
+        m_LogTimer.start(duration);
 }
 
 void BasicRenderWidget::SetProfile()
@@ -132,14 +145,27 @@ void BasicRenderWidget::SetProfile()
 VoidPlaceholderRenderer::VoidPlaceholderRenderer(QWidget* parent)
     : QWidget(parent)
 {
-    m_Layout = new QHBoxLayout(this);
-    m_Label = new QLabel("The Renderer is currently playing in Fullscreen View.");
+    m_Layout = new QVBoxLayout(this);
+    QLabel* label = new QLabel("The Renderer is currently playing in Fullscreen View.");
 
-    QFont f = m_Label->font();
+    QFont f = label->font();
     f.setPixelSize(24);
-    m_Label->setFont(f);
+    label->setFont(f);
 
-    m_Layout->addWidget(m_Label, 1, Qt::AlignCenter);
+    m_ExitButton = new QPushButton("Exit Fullscreen");
+
+    connect(m_ExitButton, &QPushButton::clicked, this, &VoidPlaceholderRenderer::exitRequested);
+    
+    QHBoxLayout* btnlayout = new QHBoxLayout;
+    btnlayout->addStretch(2);
+    btnlayout->addWidget(m_ExitButton);
+    btnlayout->addStretch(1);
+
+    m_Layout->addStretch(2);
+    m_Layout->addWidget(label, 0, Qt::AlignHCenter);
+    m_Layout->addStretch(2);
+    m_Layout->addLayout(btnlayout);
+    m_Layout->addStretch(1);
 }
 
 VOID_NAMESPACE_CLOSE
