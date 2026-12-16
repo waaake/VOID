@@ -10,6 +10,7 @@ set(SOURCES
     Renderer/Core.cpp
 
     # Render Layers
+    Layers/BackgroundRenderLayer.cpp
     Layers/GridRenderLayer.cpp
     Layers/ImageRenderLayer.cpp
     Layers/ImageComparisonRenderLayer.cpp
@@ -18,6 +19,7 @@ set(SOURCES
     Layers/TextRenderLayer.cpp
 
     # Shader Programs
+    Programs/BackgroundShaderProgram.cpp
     Programs/ShaderProgram.cpp
     Programs/ImageShaderProgram.cpp
     Programs/ImageComparisonShaderProgram.cpp
