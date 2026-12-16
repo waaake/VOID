@@ -112,10 +112,21 @@ void ViewerBuffer::ClearCache()
 
 const FloatImage ViewerBuffer::Image(const v_frame_t frame)
 {
-    EnsureCached(frame);
     if (SharedMediaClip media = Media(frame))
-        return media->Image(frame);
-    
+    {
+        if (media->Valid())
+        {
+            VOID_LOG_INFO("Force Caching Frame -- : {0}", frame);
+            {
+                std::lock_guard<std::mutex> lock(m_Mutex);
+                m_LastCached = frame;
+            }
+
+            Request(frame, true);
+            return media->Image(frame);
+        }
+    }
+
     return nullptr;
 }
 
