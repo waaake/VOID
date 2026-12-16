@@ -16,6 +16,7 @@ VOID_NAMESPACE_OPEN
 void CoreRenderer::Init()
 {
     InitEngine();
+    m_BgRenderer.Initialize();
     m_ImRenderer.Initialize();
     m_CmpRenderer.Initialize();
     m_SwipeRenderer.Initialize();

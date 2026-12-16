@@ -16,6 +16,7 @@
 #include "Image.h"
 #include "Types.h"
 #include "VoidRenderCore/Internal/RenderTypes.h"
+#include "VoidRenderCore/Layers/BackgroundRenderLayer.h"
 #include "VoidRenderCore/Layers/ImageRenderLayer.h"
 #include "VoidRenderCore/Layers/ImageComparisonRenderLayer.h"
 #include "VoidRenderCore/Layers/SwipeRenderLayer.h"
@@ -38,6 +39,7 @@ public:
     int GridColumns() const { return m_GridRenderer.Columns(); }
 
     // void RenderImage();
+    void RenderBg() { m_BgRenderer.Render(); }
     void RenderImage(const Renderer::RenderMatrix&);
     void RenderComparison(const Renderer::RenderMatrix&, const Renderer::ComparisonMode& cmp);
     void RenderGrid(const Renderer::RenderMatrix&);
@@ -54,6 +56,7 @@ protected:
     void DeleteAnnotation();
     void Reset();
     void ResetGrid() { m_GridRenderer.Reset(); }
+    void ResetBackground(const Renderer::RenderBackground& bg) { m_BgRenderer.Reset(bg); }
 
     bool Typing() const { return m_TextRenderer.Typing(); }
     float SwipeX() const { return m_SwipeRenderer.SwipeX(); }
@@ -94,6 +97,7 @@ protected:
     void ResetGridColumns(int cols) { m_GridRenderer.SetColumns(cols); }
 
 private:
+    BackgroundRenderLayer m_BgRenderer;
     ImageRenderLayer m_ImRenderer;
     ImageComparisonRenderLayer m_CmpRenderer;
     SwipeRenderLayer m_SwipeRenderer;
