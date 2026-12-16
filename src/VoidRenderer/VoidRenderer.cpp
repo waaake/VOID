@@ -42,6 +42,9 @@ void VoidRenderer::Initialize()
 {
     CoreRenderer::Init();
     ReloadTextures();
+
+    // TODO: Set this from preferences
+    ResetBackground(Renderer::DefaultCheckerBG);
 }
 
 void VoidRenderer::Draw()
@@ -78,6 +81,11 @@ void VoidRenderer::Draw()
             RenderComparison(rm, m_CompareMode);
         }
 
+        glUseProgram(0);
+    }
+    else
+    {
+        RenderBg();
         glUseProgram(0);
     }
 }
@@ -363,7 +371,7 @@ void VoidRenderer::Clear()
     ClearFrame();
     // SetMessage("");
 
-    CoreRenderer::Reset();
+    // CoreRenderer::Reset();
     update();
 }
 
