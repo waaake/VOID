@@ -6,6 +6,7 @@
 
 /* GLM */
 #include <glm/mat4x4.hpp>
+#include <glm/vec3.hpp>
 
 /* Internal */
 #include "Definition.h"
@@ -33,6 +34,26 @@ struct RenderMatrix
     constexpr RenderMatrix(const glm::mat4& a, const glm::mat4 b, float w, float h, float imw, float imh)
         : projectionA(a), projectionB(b), width(w), height(h), imageWidth(imw), imageHeight(imh) {}
 };
+
+struct RenderBackground
+{
+    enum class Type { SOLID, CHECKER };
+
+    const glm::vec3 color1;
+    const glm::vec3 color2;
+
+    const Type type;
+    float size = 50.f;
+
+    constexpr RenderBackground()
+        : color1(0.f, 0.f, 0.f), color2(1.f, 1.f, 1.f), type(Type::SOLID) {}
+    
+    constexpr RenderBackground(const glm::vec3& c1, const glm::vec3& c2, Type&& type, float size)
+        : color1(c1), color2(c2), type(std::move(type)), size(size) {}
+};
+
+inline constexpr RenderBackground DefaultBG;
+inline constexpr RenderBackground DefaultCheckerBG({0.14f, 0.13f, 0.14f}, {0.2f, 0.19f, 0.2f}, RenderBackground::Type::CHECKER, 30.f);
 
 } // namespace Renderer
 
