@@ -6,7 +6,7 @@
 #include "VoidMediaPlayer/Toolkit/AnnotationController.h"
 #include "VoidMediaPlayer/Toolkit/ControlBar.h"
 #include "VoidMediaPlayer/Toolkit/ImageToolbar.h"
-#include "VoidRenderer/Core/RenderTypes.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
 #include "VoidRenderer/VoidRenderer.h"
 #include "VoidTimeline/TimelineController.h"
 
@@ -46,7 +46,6 @@ void PlayerWidget::Connect()
     connect(m_ControlBar, &ControlBar::zoomChanged, m_Renderer, &VoidRenderer::SetZoom);
     connect(m_ControlBar, &ControlBar::channelModeChanged, m_Renderer, &VoidRenderer::SetChannelMode);
     connect(m_ControlBar, &ControlBar::annotationsToggled, this, &PlayerWidget::ToggleAnnotations);
-    connect(m_ControlBar, &ControlBar::colorDisplayChanged, m_Renderer, &VoidRenderer::SetColorDisplay);
 
     connect(m_ImageToolbar, &ImageToolbar::exposureChanged, m_Renderer, &VoidRenderer::SetExposure);
     connect(m_ImageToolbar, &ImageToolbar::gammaChanged, m_Renderer, &VoidRenderer::SetGamma);
@@ -56,9 +55,11 @@ void PlayerWidget::Connect()
     connect(m_AnnotationsController, &AnnotationsController::cleared, m_Renderer, &VoidRenderer::ClearAnnotations);
     connect(m_AnnotationsController, &AnnotationsController::colorChanged, m_Renderer, static_cast<void (VoidRenderer::*)(const QColor&)>(&VoidRenderer::SetAnnotationColor));
     connect(m_AnnotationsController, &AnnotationsController::brushSizeChanged, m_Renderer, &VoidRenderer::SetAnnotationSize);
+    connect(m_AnnotationsController, &AnnotationsController::opacityChanged, m_Renderer, &VoidRenderer::SetStrokeOpacity);
     connect(m_AnnotationsController, &AnnotationsController::controlChanged, m_Renderer, &VoidRenderer::SetAnnotationDrawType);
 
     // Renderer
+    connect(m_PlaceholderRenderer, &VoidPlaceholderRenderer::exitRequested, this, &PlayerWidget::ExitFullscreenRenderer);
     connect(m_Renderer, &VoidRenderer::exitFullscreen, this, &PlayerWidget::ExitFullscreenRenderer);
     connect(m_Renderer, &VoidRenderer::playForwards, m_TimelineController, &TimelineController::PlayForwards);
     connect(m_Renderer, &VoidRenderer::playBackwards, m_TimelineController, &TimelineController::PlayBackwards);
@@ -93,12 +94,12 @@ void PlayerWidget::ZoomToFit()
 
 int PlayerWidget::GridRows() const
 {
-    return m_ComparisonMode == Renderer::ComparisonMode::GRID ? m_Renderer->Rows() : 1;
+    return m_ComparisonMode == Renderer::ComparisonMode::GRID ? m_Renderer->GridRows() : 1;
 }
 
 int PlayerWidget::GridColumns() const
 {
-    return m_ComparisonMode == Renderer::ComparisonMode::GRID ? m_Renderer->Columns() : 1;
+    return m_ComparisonMode == Renderer::ComparisonMode::GRID ? m_Renderer->GridColumns() : 1;
 }
 
 void PlayerWidget::SetGridRows(int rows)
@@ -168,6 +169,16 @@ void PlayerWidget::Clear()
 {
     m_TimelineController->Clear();
     m_Renderer->Clear();
+}
+
+void PlayerWidget::Log(const QString& message, Renderer::LogLevel&& level)
+{
+    m_Renderer->Log(message, std::move(level));
+}
+
+void PlayerWidget::Log(const QString& message, Renderer::LogLevel&& level, int duration)
+{
+    m_Renderer->Log(message, std::move(level), duration);
 }
 
 void PlayerWidget::SetRendererFullscreen()

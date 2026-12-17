@@ -18,34 +18,17 @@ class ColorWidget : public QWidget
 {
 public:
     ColorWidget(QWidget* parent = nullptr);
-
     void SetColor(const QColor& color);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
 
-private: /* Members */
-    QColor m_CurrentColor;
-
-};
-
-class RendererDisplayLabel : public QLabel
-{
-public:
-    RendererDisplayLabel(QWidget* parent = nullptr);
-    RendererDisplayLabel(const std::string& text, QWidget* parent = nullptr);
-
-protected:
-    void paintEvent(QPaintEvent* event) override;
-
 private:
-    void Setup();
+    QColor m_CurrentColor;
 };
 
 class RendererStatusBar : public QWidget
 {
-    Q_OBJECT
-
 public:
     RendererStatusBar(QWidget* parent = nullptr);
     virtual ~RendererStatusBar();
@@ -55,13 +38,10 @@ public:
     void SetColourValues(const float r, const float g, const float b, const float a);
 
 private: /* Members */
-    /* Main Layout */
     QHBoxLayout* m_Layout;
 
     /* Layout needs to be grouped so that size changes don't affect the center elements */
-    /* Left Side Layout */
     QHBoxLayout* m_LeftLayout;
-    /* Right Side Layout */
     QHBoxLayout* m_RightLayout;
 
     /* Input Details */
@@ -85,7 +65,6 @@ private: /* Members */
 
 private: /* Methods */
     void Build();
-
 };
 
 VOID_NAMESPACE_CLOSE

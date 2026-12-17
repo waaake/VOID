@@ -11,6 +11,7 @@ VOID_NAMESPACE_OPEN
 
 Frame::Frame()
     : m_Reader(nullptr)
+    , m_Framenumber(-1)
     , m_Image(VOID_NAMESPACE::Image<float>::Create())
 {
 }

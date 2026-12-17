@@ -12,7 +12,7 @@
 #include "Definition.h"
 #include "VoidMediaPlayer/Core/ViewerBuffer.h"
 #include "VoidQExtensions/Frame.h"
-#include "VoidRenderer/Core/RenderTypes.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
 
 VOID_NAMESPACE_OPEN
 

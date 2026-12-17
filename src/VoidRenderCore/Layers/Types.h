@@ -1,0 +1,106 @@
+// Copyright (c) 2025 waaake
+// Licensed under the MIT License
+
+#ifndef _SHADER_TYPES_H
+#define _SHADER_TYPES_H
+
+/* STD */
+#include <concepts>
+
+/* Internal */
+#include "Definition.h"
+#include "Image.h"
+
+VOID_NAMESPACE_OPEN
+
+namespace Shader {
+
+inline constexpr const char* u_mvp              = "uMVP";
+inline constexpr const char* u_color            = "uColor";
+inline constexpr const char* u_opacity          = "uOpacity";
+inline constexpr const char* u_text             = "uText";
+inline constexpr const char* u_texture_a        = "uTexture";
+inline constexpr const char* u_texture_b        = "uTextureB";
+
+inline constexpr const char* u_exposure         = "exposure";
+inline constexpr const char* u_gamma            = "gamma";
+inline constexpr const char* u_gain             = "gain";
+inline constexpr const char* u_channel_mode     = "channelMode";
+inline constexpr const char* u_comparison_mode  = "comparisonMode";
+inline constexpr const char* u_blend_mode       = "blendMode";
+
+inline constexpr const char* u_swipe_x          = "swipeX";
+inline constexpr const char* u_peel_factor      = "peelFactor";
+
+inline constexpr const char* u_thickness        = "uThickness";
+inline constexpr const char* u_min              = "uMin";
+inline constexpr const char* u_max              = "uMax";
+
+template <int _TexCount = 1>
+struct ImageUniforms
+{
+    int projection[_TexCount];
+    int texture[_TexCount];
+
+    // Image props
+    int exposure;
+    int gamma;
+    int gain;
+    int channels;
+
+    // Blending
+    int comparison;
+    int blending;
+    int peel;
+    int swiper;
+};
+
+struct AnnotationUniforms
+{
+    int projection;
+    int texture;
+
+    // Bounding box
+    int boxmin;
+    int boxmax;
+
+    // Attribs
+    int thickness;
+    int color;
+    int opacity;
+};
+
+struct BufferDesc
+{
+    unsigned int format;
+    unsigned int pixformat;
+    std::size_t size;
+
+    constexpr BufferDesc() : BufferDesc(0, 0, 0) {}
+    constexpr BufferDesc(unsigned int f, unsigned int pixf, std::size_t s)
+        : format(f), pixformat(pixf), size(s) {}
+
+    template <typename _Ty> requires (std::integral<_Ty> || std::floating_point<_Ty>)
+    bool IsSameAs(const std::shared_ptr<Image<_Ty>>& image) const
+    {
+        return image->format == format && image->pixfmt == pixformat && image->Size() == size;
+    }
+    void Reset()
+    {
+        format      = 0;
+        pixformat   = 0;
+        size        = 0;
+    }
+
+    template <typename _Ty> requires (std::integral<_Ty> || std::floating_point<_Ty>)
+    static BufferDesc FromImage(const std::shared_ptr<Image<_Ty>>& image)
+    {
+        return BufferDesc(image->format, image->pixfmt, image->Size());
+    }
+};
+
+} // namespace Shader
+
+VOID_NAMESPACE_CLOSE
+
+#endif // _SHADER_TYPES_H

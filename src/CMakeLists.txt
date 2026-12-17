@@ -51,6 +51,7 @@ add_subdirectory(VoidPreferences)
 add_subdirectory(VoidQExtensions)
 
 # Build Renderer Library
+add_subdirectory(VoidRenderCore)
 add_subdirectory(VoidRenderer)
 
 # Python scripting window-console
@@ -215,6 +216,7 @@ install(TARGETS
     VoidObjects
     VoidPreferences
     VoidQExtensions
+    VoidRenderCore
     VoidRenderer
     VoidScriptEditor
     VoidSequencer

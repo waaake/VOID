@@ -15,83 +15,64 @@ static const float MIN_ZOOM = 0.1;
 
 VOID_NAMESPACE_OPEN
 
-BasicRenderer::BasicRenderer(QWidget* parent)
+BasicRenderWidget::BasicRenderWidget(QWidget* parent)
     : QOpenGLWidget(parent)
     , m_Fullscreen(false)
 {
-    /* Add Render StatusBar */
     m_RenderStatus = new RendererStatusBar(this);
-    /* Message display */
-    m_DisplayLabel = new RendererDisplayLabel(this);
-    m_DisplayLabel->setVisible(false);
+    m_RenderLogger = new RenderLog(this);
+    m_RenderLogger->setVisible(false);
 
-    /* Enable to track mouse movements */
     setMouseTracking(true);
+
+    connect(&m_LogTimer, &QTimer::timeout, this, [this]() -> void { m_RenderLogger->setVisible(false); });
 }
 
-BasicRenderer::~BasicRenderer()
+BasicRenderWidget::~BasicRenderWidget()
 {
     m_RenderStatus->deleteLater();
     delete m_RenderStatus;
     m_RenderStatus = nullptr;
 
-    m_DisplayLabel->deleteLater();
-    delete m_DisplayLabel;
-    m_DisplayLabel = nullptr;
+    m_RenderLogger->deleteLater();
+    delete m_RenderLogger;
+    m_RenderLogger = nullptr;
 }
 
-void BasicRenderer::initializeGL()
+void BasicRenderWidget::initializeGL()
 {
-    /* Setup GLEW */
-    Setup();
-
-    /* Enable Blending */
-    glEnable(GL_BLEND);
-
-    /**
-     * Maths for blending
-     *  r x source alpha + rdest x (1 - source alpha) = R
-     *  g x source alpha + gdest x (1 - source alpha) = G
-     *  b x source alpha + bdest x (1 - source alpha) = B
-     *  a x source alpha + adest x (1 - source alpha) = A
-     *
-     * RGBA is the final value which will be rendered
-     */
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    /* Invoke Initialize for child classes to Initialize themselves */
+    // Init child classes
     Initialize();
 }
 
-void BasicRenderer::paintGL()
+void BasicRenderWidget::paintGL()
 {
-    /* Clear Color and Depth */
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    /**
-     * Invoke Draw
-     * This is where the drawing happens from the child classes
-     */
+    /// Invoke Draw - This is where the drawing happens from the child classes
     Draw();
 }
 
-void BasicRenderer::resizeGL(int w, int h)
+void BasicRenderWidget::resizeGL(int w, int h)
 {
     glViewport(0, 0, w, h);
+
+    /// child classes can subscribe to this...
+    Resized(w, h);
 }
 
-void BasicRenderer::resizeEvent(QResizeEvent* event)
+void BasicRenderWidget::resizeEvent(QResizeEvent* event)
 {
     QOpenGLWidget::resizeEvent(event);
-    m_DisplayLabel->move(10, 10);
 
     m_RenderStatus->move(0, height() - m_RenderStatus->height());
     m_RenderStatus->setFixedWidth(width());
+    m_RenderLogger->setFixedWidth(width());
 }
 
-void BasicRenderer::keyPressEvent(QKeyEvent* event)
+void BasicRenderWidget::keyPressEvent(QKeyEvent* event)
 {
-    /* The below keypresses only work when we're fullscreen */
+    // The below keypresses only work when we're fullscreen
     if (m_Fullscreen)
     {
         switch (event->key())
@@ -117,66 +98,48 @@ void BasicRenderer::keyPressEvent(QKeyEvent* event)
         }
     }
 
-    /* Base Key presses */
     QOpenGLWidget::keyPressEvent(event);
 }
 
-void BasicRenderer::ClearFrame()
+void BasicRenderWidget::ClearFrame()
 {
     glClearColor(0.f, 0.f, 0.f, 1.f);
 }
 
-void BasicRenderer::PrepareFullscreen()
+void BasicRenderWidget::PrepareFullscreen()
 {
-    /* Unparent from any current parents */
     setParent(nullptr);
-
-    /* Update the window flags */
     setWindowFlags(Qt::Window);
-
-    /* And update the state to allow the keyboard presses to work as shortcuts */
+    // For the keyshortcuts to work
     m_Fullscreen = true;
 }
 
-bool BasicRenderer::Setup()
+void BasicRenderWidget::Log(const QString& message, Renderer::LogLevel&& level)
 {
-    /* Try and Initialize Glew */
-    unsigned int status = glewInit();
-
-    if (status != GLEW_OK)
-    {
-        VOID_LOG_ERROR("GLEW init Failed: {0}", reinterpret_cast<const char*>(glewGetErrorString(status)));
-        return false;
-    }
-
-    /* All good for GL and GLEW */
-    VOID_LOG_INFO("GLEW Initialized.");
-    return true;
+    m_RenderLogger->setVisible(static_cast<int>(level));
+    m_RenderLogger->Log(message, std::move(level));
 }
 
-void BasicRenderer::SetProfile()
+void BasicRenderWidget::Log(const QString& message, Renderer::LogLevel&& level, int duration)
 {
-    /**
-     * As we're going to use Modern OpenGL
-     * We'd like to use the Core Profile
-     * Setup OpenGL Core Profile
-     */
+    m_RenderLogger->setVisible(static_cast<int>(level));
+    m_RenderLogger->Log(message, std::move(level));
+
+    if (m_LogTimer.isActive())
+        m_LogTimer.setInterval(duration);
+    else
+        m_LogTimer.start(duration);
+}
+
+void BasicRenderWidget::SetProfile()
+{
     QSurfaceFormat format;
-    /**
-     * The reason we're going for 3,3 is that whatever we need is available in 3,3 there isn't too much of a benefit
-     * going up? maybe we do it later?
-     * Plus Apple is kind enough to support only till GL 4.1 so not much to update afterall
-     */
-    format.setVersion(3, 3);
+    format.setVersion(4, 1);
     format.setProfile(QSurfaceFormat::CoreProfile);
 
-    /**
-     * Enable Multi Sample support
-     * How many positions within each pixels to be checked (samples) to evaluate the color of the pixel
-     */
+    /// Enable Multi Sample support
+    /// How many positions within each pixels to be checked (samples) to evaluate the color of the pixel
     format.setSamples(4);
-
-    /* Set the adjusted profile */
     QSurfaceFormat::setDefaultFormat(format);
 }
 
@@ -185,14 +148,27 @@ void BasicRenderer::SetProfile()
 VoidPlaceholderRenderer::VoidPlaceholderRenderer(QWidget* parent)
     : QWidget(parent)
 {
-    m_Layout = new QHBoxLayout(this);
-    m_Label = new QLabel("The Renderer is currently playing in Fullscreen View.");
+    m_Layout = new QVBoxLayout(this);
+    QLabel* label = new QLabel("The Renderer is currently playing in Fullscreen View.");
 
-    QFont f = m_Label->font();
+    QFont f = label->font();
     f.setPixelSize(24);
-    m_Label->setFont(f);
+    label->setFont(f);
 
-    m_Layout->addWidget(m_Label, 1, Qt::AlignCenter);
+    m_ExitButton = new QPushButton("Exit Fullscreen");
+
+    connect(m_ExitButton, &QPushButton::clicked, this, &VoidPlaceholderRenderer::exitRequested);
+    
+    QHBoxLayout* btnlayout = new QHBoxLayout;
+    btnlayout->addStretch(2);
+    btnlayout->addWidget(m_ExitButton);
+    btnlayout->addStretch(1);
+
+    m_Layout->addStretch(2);
+    m_Layout->addWidget(label, 0, Qt::AlignHCenter);
+    m_Layout->addStretch(2);
+    m_Layout->addLayout(btnlayout);
+    m_Layout->addStretch(1);
 }
 
 VOID_NAMESPACE_CLOSE

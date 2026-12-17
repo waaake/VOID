@@ -21,7 +21,7 @@
 #include "VoidObjects/VoidObject.h"
 #include "VoidObjects/Core/Entity.h"
 #include "VoidObjects/Models/TagModel.h"
-#include "VoidRenderer/Core/RenderTypes.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
 
 VOID_NAMESPACE_OPEN
 

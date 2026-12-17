@@ -15,18 +15,19 @@ VOID_NAMESPACE_OPEN
 namespace Settings
 {
     constexpr auto MissingFramesHandler = "player/missingFramesHandler";
-    constexpr auto UndoQueueSize = "general/undoQueueSize";
-    constexpr auto ColorStyle = "theme/colorStyle";
-    constexpr auto MediaViewType = "mediaView/viewType";
-    constexpr auto CacheMemory = "cache/memory";
-    constexpr auto CacheThreads = "cache/threads";
-    constexpr auto RecentProjects = "recents/projects";
-    constexpr auto DontShowStartup = "startup/dontShowPopup";
-    constexpr auto LastBrowsedLocation = "recents/browsed";
-    constexpr auto DefaultWorkspace = "ui/workspace";
-    constexpr auto LastPythonScript = "ui/pyscript";
-    constexpr auto ColorConfigType = "color/configType";
-    constexpr auto ColorConfigFile = "color/configFile";
+    constexpr auto Background           = "player/defaultBackground";
+    constexpr auto UndoQueueSize        = "general/undoQueueSize";
+    constexpr auto ColorStyle           = "theme/colorStyle";
+    constexpr auto MediaViewType        = "mediaView/viewType";
+    constexpr auto CacheMemory          = "cache/memory";
+    constexpr auto CacheThreads         = "cache/threads";
+    constexpr auto RecentProjects       = "recents/projects";
+    constexpr auto DontShowStartup      = "startup/dontShowPopup";
+    constexpr auto LastBrowsedLocation  = "recents/browsed";
+    constexpr auto DefaultWorkspace     = "ui/workspace";
+    constexpr auto LastPythonScript     = "ui/pyscript";
+    constexpr auto ColorConfigType      = "color/configType";
+    constexpr auto ColorConfigFile      = "color/configFile";
 }
 
 class VOID_API VoidPreferences : public QObject

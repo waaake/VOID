@@ -12,15 +12,10 @@ AnnotationsController::AnnotationsController(QWidget* parent)
     : QWidget(parent)
 {
     Build();
-
-    /* Connect Signals */
     Connect();
-
-    /* Setup Defaults */
     Setup();
 
-    /* This controller has a fixed width */
-    setFixedWidth(40);
+    setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
 }
 
 AnnotationsController::~AnnotationsController()
@@ -32,8 +27,10 @@ AnnotationsController::~AnnotationsController()
     m_ClearButton->deleteLater();
     m_ColorButton->deleteLater();
     m_SizeAdjuster->deleteLater();
+    m_OpacityAdjuster->deleteLater();
 
     m_SizeSlider->deleteLater();
+    m_OpacitySlider->deleteLater();
 
     m_AnnotationGroup->deleteLater();
     m_Layout->deleteLater();
@@ -41,17 +38,14 @@ AnnotationsController::~AnnotationsController()
 
 void AnnotationsController::Build()
 {
-    /* Main Layout */
     m_Layout = new QVBoxLayout(this);
 
-    /* Button Group */
     m_AnnotationGroup = new QButtonGroup(this);
     m_AnnotationGroup->setExclusive(true);
 
-    /* Slider */
     m_SizeSlider = new FramelessSlider(Qt::Horizontal, this);
+    m_OpacitySlider = new FramelessSlider(Qt::Horizontal, this);
 
-    /* Buttons */
     m_PointerButton = new HighlightToggleButton;
     m_PointerButton->setIcon(IconForge::GetIcon(IconType::icon_arrow_selector, _DARK_COLOR(QPalette::Text, 100)));
     m_PointerButton->setToolTip("<b>Pointer</b>");
@@ -79,13 +73,16 @@ void AnnotationsController::Build()
     m_SizeAdjuster->setIcon(IconForge::GetIcon(IconType::icon_adjust, _DARK_COLOR(QPalette::Text, 100)));
     m_SizeAdjuster->setToolTip(ToolTipString("Adjust Size", "Adjust size of the Brush/Eraser."));
 
-    /* Add to the button group */
+    m_OpacityAdjuster = new QPushButton;
+    m_OpacityAdjuster->setIcon(IconForge::GetIcon(IconType::icon_opacity, _DARK_COLOR(QPalette::Text, 100)));
+    m_OpacityAdjuster->setToolTip(ToolTipString("Adjust Opacity", "Adjust opacity of the Annotation Brush."));
+
+    /// Button group'd
     m_AnnotationGroup->addButton(m_PointerButton, 0);
     m_AnnotationGroup->addButton(m_BrushButton, 1);
     m_AnnotationGroup->addButton(m_TextButton, 2);
     m_AnnotationGroup->addButton(m_EraserButton, 3);
 
-    /* Add to the Main Layout */
     m_Layout->addWidget(m_PointerButton);
     m_Layout->addWidget(m_BrushButton);
     m_Layout->addWidget(m_TextButton);
@@ -93,8 +90,8 @@ void AnnotationsController::Build()
     m_Layout->addWidget(m_ClearButton);
     m_Layout->addWidget(m_ColorButton);
     m_Layout->addWidget(m_SizeAdjuster);
+    m_Layout->addWidget(m_OpacityAdjuster);
 
-    /* Spacer */
     m_Layout->addStretch(1);
 }
 
@@ -103,8 +100,13 @@ void AnnotationsController::Connect()
     /* Connect Outward Signals */
     connect(m_ClearButton, &QPushButton::clicked, this, &AnnotationsController::cleared);
     connect(m_ColorButton, &ColorSelectionButton::colorChanged, this, &AnnotationsController::colorChanged);
-    connect(m_SizeAdjuster, &QPushButton::clicked, this, &AnnotationsController::OpenSizeSelector);
+    connect(m_SizeAdjuster, &QPushButton::clicked, this, &AnnotationsController::ShowSizeSlider);
     connect(m_SizeSlider, &FramelessSlider::valueChanged, this, &AnnotationsController::brushSizeChanged);
+    connect(m_OpacityAdjuster, &QPushButton::clicked, this, &AnnotationsController::ShowOpacitySlider);
+    connect(m_OpacitySlider, &FramelessSlider::valueChanged, this, [this](int value) -> void
+    {
+        emit opacityChanged(value * 0.1);
+    });
 
     /* Control Changed */
     #if _QT6_COMPAT
@@ -116,16 +118,18 @@ void AnnotationsController::Connect()
 
 void AnnotationsController::Setup()
 {
-    /* Size Slider */
     m_SizeSlider->SetMinimum(2);
     m_SizeSlider->SetMaximum(14);
     m_SizeSlider->SetValue(2);
 
-    /* Default Selection from the Button Group */
+    m_OpacitySlider->SetMaximum(10);
+    m_OpacitySlider->SetMinimum(1);
+    m_OpacitySlider->SetValue(10);
+
     m_PointerButton->setChecked(true);
 }
 
-void AnnotationsController::OpenSizeSelector()
+void AnnotationsController::ShowSizeSlider()
 {
     /* Show the Popup with the Slider */
     m_SizeSlider->show();
@@ -135,8 +139,16 @@ void AnnotationsController::OpenSizeSelector()
      * and at the center in terms of height
      */
     m_SizeSlider->move(m_SizeAdjuster->mapToGlobal(
-        QPoint(-m_SizeSlider->width(), (m_SizeAdjuster->height() - m_SizeSlider->height()) * 0.5))
-    );
+        QPoint(-m_SizeSlider->width(), (m_SizeAdjuster->height() - m_SizeSlider->height()) * 0.5)
+    ));
+}
+
+void AnnotationsController::ShowOpacitySlider()
+{
+    m_OpacitySlider->show();
+    m_OpacitySlider->move(m_OpacityAdjuster->mapToGlobal(
+        QPoint(-m_OpacitySlider->width(), (m_OpacityAdjuster->height() - m_OpacitySlider->height()) * 0.5)
+    ));
 }
 
 VOID_NAMESPACE_CLOSE

@@ -8,7 +8,7 @@
 #include "Definition.h"
 #include "Image.h"
 #include "Audio.h"
-#include "VoidRenderer/Core/RenderTypes.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
 
 VOID_NAMESPACE_OPEN
 

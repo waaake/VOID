@@ -1,9 +1,6 @@
 // Copyright (c) 2025 waaake
 // Licensed under the MIT License
 
-/* STD */
-#include <sstream>
-
 /* Qt */
 #include <QPainter>
 
@@ -30,43 +27,6 @@ void ColorWidget::SetColor(const QColor& color)
 {
     m_CurrentColor = color;
     update();
-}
-
-/// Renderer Diplay Label
-
-RendererDisplayLabel::RendererDisplayLabel(QWidget* parent)
-    : QLabel(parent)
-{
-    Setup();
-}
-
-RendererDisplayLabel::RendererDisplayLabel(const std::string& text, QWidget* parent)
-    : QLabel(text.c_str(), parent)
-{
-    Setup();
-}
-
-void RendererDisplayLabel::paintEvent(QPaintEvent* event)
-{
-    QLabel::paintEvent(event);
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing);
-
-    painter.setPen(QPen(Qt::black, 6));
-    painter.drawRoundedRect(rect().adjusted(-3, -3, 3, 3), 10, 10);
-}
-
-void RendererDisplayLabel::Setup()
-{
-    QPalette palette;
-    palette.setColor(QPalette::Window, Qt::darkGray);
-    palette.setColor(QPalette::WindowText, Qt::black);
-    
-    setAutoFillBackground(true);
-    setPalette(palette);
-
-    QFont font("Arial", 20, QFont::Light);
-    setFont(font);
 }
 
 /// RendererStatusBar
