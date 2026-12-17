@@ -188,7 +188,7 @@ void TextAnnotationsRenderLayer::Initialize()
 void TextAnnotationsRenderLayer::Render(const Renderer::RenderMatrix& rm)
 {
     m_Projection = rm.projectionA;
-    SetAspect(rm.width / rm.height);
+    SetAspect(rm.ImageAspect());
 
     if (PreDraw())
         Draw();
