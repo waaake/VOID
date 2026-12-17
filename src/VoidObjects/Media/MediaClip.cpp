@@ -172,6 +172,26 @@ Renderer::SharedAnnotation MediaClip::Annotation(const v_frame_t frame) const
     return nullptr;
 }
 
+Renderer::GhostedAnnotations MediaClip::GhostAnnotations(v_frame_t frame, int delta) const
+{
+    Renderer::GhostedAnnotations ret;
+    ret.Reserve(delta);
+
+    for (int f = frame - delta; f < frame; ++f)
+    {
+        if (m_Annotations.contains(frame))
+            ret.AddPrevious(m_Annotations.at(frame));
+    }
+
+    for (int f = frame + 1; f <= frame + delta; ++f)
+    {
+        if (m_Annotations.contains(frame))
+            ret.AddNext(m_Annotations.at(frame));
+    }
+
+    return ret;
+}
+
 /* Add Annotation for a Frame */
 void MediaClip::SetAnnotation(const v_frame_t frame, const Renderer::SharedAnnotation& annotation)
 {
