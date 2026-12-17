@@ -83,7 +83,7 @@ bool BackgroundRenderLayer::PreDraw()
 
 void BackgroundRenderLayer::Draw()
 {
-    m_Shader.SetUniform(m_UBGType, 1);
+    m_Shader.SetUniform(m_UBGType, m_Type);
     m_Shader.SetUniform(m_UBGColor1, 1, m_Color1);
     m_Shader.SetUniform(m_UBGColor2, 1, m_Color2);
     m_Shader.SetUniform(m_UCheckerSize, m_Size);
