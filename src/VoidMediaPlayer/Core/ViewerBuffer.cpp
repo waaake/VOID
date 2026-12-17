@@ -262,6 +262,7 @@ MediaDesc::RenderBuffer ViewerBuffer::RenderData(const v_frame_t frame, bool nea
                 b.image = m_Clip->Image(frame);
                 b.audio = m_AudioBuffer.At(frame);
                 b.annotation = m_Clip->Annotation(frame);
+                b.ghosted = m_Clip->GhostAnnotations(frame);
             }
     }
 
