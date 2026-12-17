@@ -61,6 +61,7 @@ void VoidRenderer::Draw()
     {
         m_RenderMatrix.imageWidth   = m_ImageA->width;
         m_RenderMatrix.imageHeight  = m_ImageA->height;
+        m_RenderMatrix.pixelAspect  = m_ImageA->pixaspect;
         m_RenderMatrix.projectionA  = ModelViewProjectionMat(m_ImageA, width() * WidthDivisor(), height() * HeightDivisor(), m_ZoomFactor, m_Pan);
         m_InverseProjection         = glm::inverse(m_RenderMatrix.projectionA);
 
