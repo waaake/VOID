@@ -17,13 +17,16 @@ namespace Renderer {
 
 struct RenderMatrix
 {
-    const glm::mat4& projectionA;
-    const glm::mat4& projectionB;
+    glm::mat4 projectionA;
+    glm::mat4 projectionB;
 
     float width;
     float height;
     float imageWidth;
     float imageHeight;
+
+    constexpr RenderMatrix()
+        : width(0.f), height(0.f), imageWidth(0.f), imageHeight(0.f) {}
 
     constexpr RenderMatrix(const glm::mat4& proj, float w, float h)
         : RenderMatrix(proj, proj, w, h, 0, 0) {}
