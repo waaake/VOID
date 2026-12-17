@@ -51,34 +51,28 @@ void VoidRenderer::Draw()
 {
     if (m_CompareMode == ComparisonMode::GRID)
     {
-        CoreRenderer::RenderGrid({ m_VProjection, static_cast<float>(width()), static_cast<float>(height()) });
+        CoreRenderer::RenderGrid(m_RenderMatrix);
         glUseProgram(0);
         return;
     }
 
     if (m_ImageA && !m_ImageA->Empty())
     {
-        m_VProjection = ModelViewProjectionMat(m_ImageA, width() * WidthDivisor(), height() * HeightDivisor(), m_ZoomFactor, m_Pan);
-        m_InverseProjection = glm::inverse(m_VProjection);
-
-        const Renderer::RenderMatrix rm(
-            m_VProjection,
-            static_cast<float>(width()),
-            static_cast<float>(height()),
-            m_ImageA->width,
-            m_ImageA->height
-        );
+        m_RenderMatrix.imageWidth   = m_ImageA->width;
+        m_RenderMatrix.imageHeight  = m_ImageA->height;
+        m_RenderMatrix.projectionA  = ModelViewProjectionMat(m_ImageA, width() * WidthDivisor(), height() * HeightDivisor(), m_ZoomFactor, m_Pan);
+        m_InverseProjection         = glm::inverse(m_RenderMatrix.projectionA);
 
         // Render Layers
         if (m_CompareMode == ComparisonMode::NONE)
         {
-            RenderImage(rm);
+            RenderImage(m_RenderMatrix);
             if (m_Annotating && m_Annotation)
-                RenderAnnotations(rm);
+                RenderAnnotations(m_RenderMatrix);
         }
         else
         {
-            RenderComparison(rm, m_CompareMode);
+            RenderComparison(m_RenderMatrix, m_CompareMode);
         }
 
         glUseProgram(0);
@@ -88,6 +82,12 @@ void VoidRenderer::Draw()
         RenderBg();
         glUseProgram(0);
     }
+}
+
+void VoidRenderer::Resized(int w, int h)
+{
+    m_RenderMatrix.width    = static_cast<float>(w);
+    m_RenderMatrix.height   = static_cast<float>(h);
 }
 
 void VoidRenderer::mousePressEvent(QMouseEvent* event)
@@ -472,14 +472,14 @@ void VoidRenderer::Reinit()
     update();
 }
 
-void VoidRenderer::CalculateModelViewProjection()
-{
-    if (!m_ImageA || m_ImageA->Empty())
-        return;
+// void VoidRenderer::CalculateModelViewProjection()
+// {
+//     if (!m_ImageA || m_ImageA->Empty())
+//         return;
 
-    m_VProjection = ModelViewProjectionMat(m_ImageA, width() * WidthDivisor(), height() * HeightDivisor(), m_ZoomFactor, m_Pan);
-    m_InverseProjection = glm::inverse(m_VProjection);
-}
+//     m_VProjection = ModelViewProjectionMat(m_ImageA, width() * WidthDivisor(), height() * HeightDivisor(), m_ZoomFactor, m_Pan);
+//     m_InverseProjection = glm::inverse(m_VProjection);
+// }
 
 void VoidRenderer::ReloadTextures()
 {

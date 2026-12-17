@@ -90,6 +90,7 @@ protected: /* Methods */
 
     virtual void Initialize() override;
     virtual void Draw() override;
+    void Resized(int w, int h) override;
 
 private: /* Members */
     FloatImage m_ImageA;
@@ -97,7 +98,7 @@ private: /* Members */
 
     SharedAnnotation m_Annotation;
 
-    glm::mat4 m_VProjection;
+    Renderer::RenderMatrix m_RenderMatrix;
     glm::mat4 m_InverseProjection;
 
     ComparisonMode m_CompareMode;
@@ -138,7 +139,7 @@ private: /* Methods */
     /**
      * Calculates the ModelViewProjection Matrix for the Image Texture
      */
-    void CalculateModelViewProjection();
+    // void CalculateModelViewProjection();
 
     /**
      * @brief Applies inverse Projection tranformation to the Normalized x, y position
