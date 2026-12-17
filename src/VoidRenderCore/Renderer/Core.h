@@ -40,9 +40,9 @@ public:
 
     // void RenderImage();
     void RenderBg() { m_BgRenderer.Render(); }
-    void RenderImage(const Renderer::RenderMatrix&);
+    void RenderImage(const Renderer::RenderMatrix& rm) { m_ImRenderer.Render(rm); }
     void RenderComparison(const Renderer::RenderMatrix&, const Renderer::ComparisonMode& cmp);
-    void RenderGrid(const Renderer::RenderMatrix&);
+    void RenderGrid(const Renderer::RenderMatrix& rm) { m_GridRenderer.Render(rm); }
     void RenderAnnotations(const Renderer::RenderMatrix&);
     void RenderOrnaments(const Renderer::RenderMatrix&);
 

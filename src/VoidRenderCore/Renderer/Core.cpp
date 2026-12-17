@@ -32,21 +32,11 @@ void CoreRenderer::ReinitShaders()
     m_GridRenderer.ReinitShaderProgram();
 }
 
-void CoreRenderer::RenderImage(const Renderer::RenderMatrix& rm)
-{
-    m_ImRenderer.Render(rm);
-}
-
 void CoreRenderer::RenderComparison(const Renderer::RenderMatrix& rm, const Renderer::ComparisonMode& cmp)
 {
     m_CmpRenderer.Render(rm);
     if (cmp == Renderer::ComparisonMode::WIPE)
         m_SwipeRenderer.Render();
-}
-
-void CoreRenderer::RenderGrid(const Renderer::RenderMatrix& rm)
-{
-    m_GridRenderer.Render(rm);
 }
 
 void CoreRenderer::RenderAnnotations(const Renderer::RenderMatrix& rm)
