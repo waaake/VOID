@@ -39,7 +39,9 @@ public:
     bool HasAnnotation() { return bool(m_Annotation); }
 
     inline void DeleteAnnotation() { m_Annotation.reset(); }
+    inline void ClearGhosted() { m_Ghosted.Clear(); }
     inline void SetAnnotation(const Renderer::SharedAnnotation& annotation) { m_Annotation = annotation; }
+    inline void Set(const Renderer::GhostedAnnotations& ghosted) { m_Ghosted = ghosted; }
     
     inline void SetColor(const glm::vec3& color) { m_Color = color; }
     inline glm::vec3 Color() const { return m_Color; }
@@ -52,6 +54,7 @@ public:
 
 private: /* Members */
     glm::mat4 m_Projection;
+    Renderer::GhostedAnnotations m_Ghosted;
     Renderer::SharedAnnotation m_Annotation;
     StrokeShaderProgram m_Shader;
     Shader::AnnotationUniforms m_Uniforms;
@@ -71,8 +74,8 @@ private: /* Methods */
     bool PreDraw();
     void Draw();
     void PostDraw();
-    void DrawStroke(Renderer::Stroke& stroke);
-    void DrawStroke(Renderer::Stroke& stroke, float opacity);
+    void DrawStroke(const Renderer::Stroke& stroke);
+    void DrawStroke(const Renderer::Stroke& stroke, float opacity, const glm::vec3& color);
 };
 
 VOID_NAMESPACE_CLOSE
