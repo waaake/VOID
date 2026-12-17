@@ -206,6 +206,30 @@ struct VOID_API Annotation : public SerializableEntity
 
 typedef std::shared_ptr<Annotation> SharedAnnotation;
 
+struct GhostedAnnotations
+{
+    std::vector<SharedAnnotation> previous;
+    std::vector<SharedAnnotation> next;
+
+    void Reserve(std::size_t size)
+    {
+        previous.reserve(size);
+        next.reserve(size);
+    }
+
+    void Clear()
+    {
+        previous.clear();
+        next.clear();
+    }
+
+    bool Empty() const { return previous.empty() && next.empty(); }
+    bool Valid() const { return !previous.empty() || !next.empty(); }
+
+    void AddPrevious(const SharedAnnotation& a) { previous.push_back(a); }
+    void AddNext(const SharedAnnotation& a) { next.push_back(a); }
+};
+
 /**
  * A structure holding A Renderable Annotation
  */
