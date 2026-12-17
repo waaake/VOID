@@ -350,7 +350,7 @@ void Player::Connect()
 void Player::Render(int frame)
 {
     MediaDesc::RenderBuffer buffer = m_ActiveViewBuffer->RenderData(frame);
-    m_Renderer->Render(buffer.image, buffer.annotation);
+    m_Renderer->Render(buffer.image, buffer.annotation, buffer.ghosted);
     m_AudioEngine->Play(buffer.audio);
 }
 
