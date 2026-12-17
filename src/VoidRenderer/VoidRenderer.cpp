@@ -10,6 +10,7 @@
 /* Internal */
 #include "VoidRenderer.h"
 #include "VoidCore/Logging.h"
+#include "VoidObjects/Preferences/Preferences.h"
 
 constexpr float MAX_ZOOM = 12.8f;
 constexpr float MIN_ZOOM = 0.1f;
@@ -43,8 +44,8 @@ void VoidRenderer::Initialize()
     CoreRenderer::Init();
     ReloadTextures();
 
-    // TODO: Set this from preferences
-    ResetBackground(Renderer::DefaultCheckerBG);
+    const int bg = VoidPreferences::Instance().GetSetting(Settings::Background).toInt();
+    ResetBackground(bg == 0 ? Renderer::DefaultBG : Renderer::DefaultCheckerBG);
 }
 
 void VoidRenderer::Draw()
