@@ -81,6 +81,7 @@ protected: /* Methods */
 
     // Any render on the child class should happen Here
     virtual void Draw() = 0;
+    virtual void Resized(int w, int h) {}
 
     virtual void resizeEvent(QResizeEvent* event) override;
     virtual void keyPressEvent(QKeyEvent* event) override;

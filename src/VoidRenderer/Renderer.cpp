@@ -56,6 +56,9 @@ void BasicRenderWidget::paintGL()
 void BasicRenderWidget::resizeGL(int w, int h)
 {
     glViewport(0, 0, w, h);
+
+    /// child classes can subscribe to this...
+    Resized(w, h);
 }
 
 void BasicRenderWidget::resizeEvent(QResizeEvent* event)
