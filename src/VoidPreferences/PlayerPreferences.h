@@ -19,7 +19,6 @@ class PlayerPreferences : public BasicPreference
 {
 public:
     PlayerPreferences(QWidget* parent = nullptr);
-    ~PlayerPreferences();
 
     void Reset() override;
     void Save() override;
@@ -32,6 +31,8 @@ private: /* Members */
     QLabel* m_MissingFramesDescription;
     QLabel* m_MissingFramesLabel;
     QComboBox* m_MissingFramesBox;
+
+    QComboBox* m_BackgroundBox;
 
 private: /* Methods */
     /**
