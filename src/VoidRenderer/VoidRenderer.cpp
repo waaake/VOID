@@ -336,6 +336,24 @@ void VoidRenderer::Render(const FloatImage& image, const SharedAnnotation& annot
     update();
 }
 
+void VoidRenderer::Render(const FloatImage& image, const SharedAnnotation& annotation, const GhostedAnnotations& ghosted)
+{
+    m_ImageA = image;
+    m_ImageB = nullptr;
+    // SetMessage("");
+
+    m_CompareMode = ComparisonMode::NONE;
+
+    if (m_ImageA)
+        m_RenderStatus->SetRenderResolution(m_ImageA->width, m_ImageA->height);
+
+    SetAnnotation(annotation);
+    Push(image);
+    Push(ghosted);
+
+    update();
+}
+
 void VoidRenderer::Compare(const FloatImage& a, const FloatImage& b, const ComparisonMode& comparison, const BlendMode& blend)
 {
     m_ImageA = a;

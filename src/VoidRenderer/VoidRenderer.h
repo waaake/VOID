@@ -24,17 +24,19 @@ class VOID_API VoidRenderer : public BasicRenderWidget, public CoreRenderer
 {
     Q_OBJECT
 
-    using ChannelMode = Renderer::ChannelMode;
-    using ComparisonMode = Renderer::ComparisonMode;
-    using BlendMode = Renderer::BlendMode;
-    using DrawType = Renderer::DrawType;
-    using SharedAnnotation = Renderer::SharedAnnotation;
+    using ChannelMode           = Renderer::ChannelMode;
+    using ComparisonMode        = Renderer::ComparisonMode;
+    using BlendMode             = Renderer::BlendMode;
+    using DrawType              = Renderer::DrawType;
+    using SharedAnnotation      = Renderer::SharedAnnotation;
+    using GhostedAnnotations    = Renderer::GhostedAnnotations;
 
 public:
     explicit VoidRenderer(QWidget* parent = nullptr);
 
     void Render(const FloatImage& image);
     void Render(const FloatImage& image, const SharedAnnotation& annotation);
+    void Render(const FloatImage& image, const SharedAnnotation& annotation, const GhostedAnnotations& ghosted);
     void Compare(const FloatImage& a, const FloatImage& b, const ComparisonMode& comparison, const BlendMode& blend);
     void RenderGrid(const std::vector<FloatImage>& grid);
     // Clears current Frame and rids of any textures that were loaded
