@@ -230,6 +230,8 @@ struct GhostedAnnotations
     void AddNext(const SharedAnnotation& a) { next.push_back(a); }
 };
 
+typedef std::shared_ptr<GhostedAnnotations> SharedAnnotationGhosts;
+
 /**
  * A structure holding A Renderable Annotation
  */
