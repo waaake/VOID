@@ -11,6 +11,7 @@ set(SOURCES
 
     # Render Layers
     Layers/BackgroundRenderLayer.cpp
+    Layers/GhostStrokeRenderLayer.cpp
     Layers/GridRenderLayer.cpp
     Layers/ImageRenderLayer.cpp
     Layers/ImageComparisonRenderLayer.cpp
@@ -20,9 +21,9 @@ set(SOURCES
 
     # Shader Programs
     Programs/BackgroundShaderProgram.cpp
-    Programs/ShaderProgram.cpp
     Programs/ImageShaderProgram.cpp
     Programs/ImageComparisonShaderProgram.cpp
+    Programs/ShaderProgram.cpp
     Programs/StrokeShaderProgram.cpp
     Programs/SwiperShaderProgram.cpp
     Programs/TextShaderProgram.cpp
