@@ -44,8 +44,8 @@ private: /* Methods */
 class VOID_API HighlightToggleButton : public QPushButton
 {
 public:
-    HighlightToggleButton(const std::string& text, QWidget* parent = nullptr);
-    HighlightToggleButton(QWidget* parent = nullptr);
+    HighlightToggleButton(const std::string& text, bool flat = true, QWidget* parent = nullptr);
+    HighlightToggleButton(bool flat = true, QWidget* parent = nullptr);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
