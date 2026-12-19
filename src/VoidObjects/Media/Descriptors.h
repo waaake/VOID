@@ -19,7 +19,7 @@ struct RenderBuffer
     FloatImage image                        = nullptr;
     SharedFrameAudio audio                  = nullptr;
     Renderer::SharedAnnotation annotation   = nullptr;
-    Renderer::GhostedAnnotations ghosted;
+    Renderer::SharedAnnotationGhosts ghosts = nullptr;
 };
 
 } // namespace MediaDesc

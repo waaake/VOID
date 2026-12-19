@@ -51,7 +51,7 @@ public:
     /// ImageData
 
     BufferData MData(const v_frame_t frame, bool nearest = false);
-    MediaDesc::RenderBuffer RenderData(const v_frame_t frame, bool nearest = false);
+    MediaDesc::RenderBuffer RenderData(const v_frame_t frame, bool ghosts = false);
     std::vector<FloatImage> GridFrame(const v_frame_t frame);
 
     /// Attribs
@@ -92,6 +92,9 @@ private: /* Members */
     AudioStreamBuffer m_AudioBuffer;
     std::deque<v_frame_t> m_Numbers;
     std::unordered_set<v_frame_t> m_Buffered;
+
+    // Ghost frames
+    Renderer::SharedAnnotationGhosts m_GhostedAnnotations;
 
     // Attribs
     std::string m_Name;
