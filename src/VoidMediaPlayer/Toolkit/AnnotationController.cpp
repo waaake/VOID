@@ -28,6 +28,7 @@ AnnotationsController::~AnnotationsController()
     m_ColorButton->deleteLater();
     m_SizeAdjuster->deleteLater();
     m_OpacityAdjuster->deleteLater();
+    m_GhostButton->deleteLater();
 
     m_SizeSlider->deleteLater();
     m_OpacitySlider->deleteLater();
@@ -77,6 +78,10 @@ void AnnotationsController::Build()
     m_OpacityAdjuster->setIcon(IconForge::GetIcon(IconType::icon_opacity, _DARK_COLOR(QPalette::Text, 100)));
     m_OpacityAdjuster->setToolTip(ToolTipString("Adjust Opacity", "Adjust opacity of the Annotation Brush."));
 
+    m_GhostButton = new HighlightToggleButton(/* flat = */ false);
+    m_GhostButton->setIcon(IconForge::GetIcon(IconType::icon_move_sel_right, _DARK_COLOR(QPalette::Text, 100)));
+    m_GhostButton->setToolTip(ToolTipString("Ghost Annotations", "Enable ghost annoations (onion skinned) from previous and next frames."));
+
     /// Button group'd
     m_AnnotationGroup->addButton(m_PointerButton, 0);
     m_AnnotationGroup->addButton(m_BrushButton, 1);
@@ -93,6 +98,10 @@ void AnnotationsController::Build()
     m_Layout->addWidget(m_OpacityAdjuster);
 
     m_Layout->addStretch(1);
+
+    m_Layout->addWidget(m_GhostButton);
+
+    m_Layout->addStretch(4);
 }
 
 void AnnotationsController::Connect()
@@ -114,6 +123,8 @@ void AnnotationsController::Connect()
     #else
     connect(m_AnnotationGroup, static_cast<void(QButtonGroup::*)(int)>(&QButtonGroup::buttonPressed), this, &AnnotationsController::controlChanged);
     #endif // _QT6_COMPAT
+
+    connect(m_GhostButton, &QPushButton::toggled, this, &AnnotationsController::ghostingToggled);
 }
 
 void AnnotationsController::Setup()

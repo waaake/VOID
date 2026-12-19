@@ -37,18 +37,17 @@ signals:
     void colorChanged(const QColor&);
     void brushSizeChanged(const int);
     void opacityChanged(float opacity);
+    void ghostingToggled(bool);
 
 private: /* Members */
     QVBoxLayout* m_Layout;
 
-    /* Button Group Allowing only one selection at a time */
+    // Group actions for annotations
     QButtonGroup* m_AnnotationGroup;
    
-    /* Sliders */
     FramelessSlider* m_SizeSlider;
     FramelessSlider* m_OpacitySlider;
     
-    /* Buttons */
     HighlightToggleButton* m_PointerButton;
     HighlightToggleButton* m_BrushButton;
     HighlightToggleButton* m_TextButton;
@@ -57,6 +56,8 @@ private: /* Members */
     ColorSelectionButton* m_ColorButton;
     QPushButton* m_SizeAdjuster;
     QPushButton* m_OpacityAdjuster;
+
+    HighlightToggleButton* m_GhostButton;
 
 private: /* Methods */
     void Build();

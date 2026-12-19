@@ -47,6 +47,7 @@ enum class IconType : char16_t
     icon_grid_view          = 0xe9b0,
     icon_minimize           = 0xe931,
     icon_manufacturing      = 0xe726,
+    icon_move_sel_right     = 0xf712,
     icon_opacity            = 0xe91c,
     icon_pageless           = 0xf509,
     icon_pause              = 0xe034,
