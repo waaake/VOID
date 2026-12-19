@@ -172,24 +172,21 @@ Renderer::SharedAnnotation MediaClip::Annotation(const v_frame_t frame) const
     return nullptr;
 }
 
-Renderer::GhostedAnnotations MediaClip::GhostAnnotations(v_frame_t frame, int delta) const
+void MediaClip::GhostAnnotations(v_frame_t frame, int delta, Renderer::SharedAnnotationGhosts& ghosts) const
 {
-    Renderer::GhostedAnnotations ret;
-    ret.Reserve(delta);
+    ghosts->Reserve(delta);
 
     for (int f = frame - delta; f < frame; ++f)
     {
-        if (m_Annotations.contains(frame))
-            ret.AddPrevious(m_Annotations.at(frame));
+        if (m_Annotations.contains(f))
+            ghosts->AddPrevious(m_Annotations.at(f));
     }
 
     for (int f = frame + 1; f <= frame + delta; ++f)
     {
-        if (m_Annotations.contains(frame))
-            ret.AddNext(m_Annotations.at(frame));
+        if (m_Annotations.contains(f))
+            ghosts->AddNext(m_Annotations.at(f));
     }
-
-    return ret;
 }
 
 /* Add Annotation for a Frame */

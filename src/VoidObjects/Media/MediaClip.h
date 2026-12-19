@@ -107,7 +107,7 @@ public:
      * nullptr if the annotation isn't found
      */
     Renderer::SharedAnnotation Annotation(const v_frame_t frame) const;
-    Renderer::GhostedAnnotations GhostAnnotations(v_frame_t frame, int delta = 5) const;
+    void GhostAnnotations(v_frame_t frame, int delta, Renderer::SharedAnnotationGhosts& ghosts) const;
     std::vector<int> AnnotatedFrames() const;
     const std::vector<Effect*>& Effects() const { return m_Effects; }
     const std::unordered_map<v_frame_t, Renderer::SharedAnnotation>& Annotations() const { return m_Annotations; }
