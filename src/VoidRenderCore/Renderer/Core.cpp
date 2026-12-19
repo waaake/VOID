@@ -21,6 +21,7 @@ void CoreRenderer::Init()
     m_CmpRenderer.Initialize();
     m_SwipeRenderer.Initialize();
     m_StrokeRenderer.Initialize();
+    m_GhostRenderer.Initialize();
     m_TextRenderer.Initialize();
     m_GridRenderer.Initialize();
 }
