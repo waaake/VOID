@@ -31,6 +31,8 @@ public:
 
 signals:
     void valueChanged(const int);
+    void sliderPressed();
+    void sliderReleased(int);
 
 private: /* Members */
     QHBoxLayout* m_Layout;

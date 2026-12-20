@@ -23,6 +23,7 @@
 #include "VoidRenderCore/Layers/StrokeRenderLayer.h"
 #include "VoidRenderCore/Layers/TextRenderLayer.h"
 #include "VoidRenderCore/Layers/GridRenderLayer.h"
+#include "VoidRenderCore/Layers/GhostStrokeRenderLayer.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -44,12 +45,14 @@ public:
     void RenderComparison(const Renderer::RenderMatrix&, const Renderer::ComparisonMode& cmp);
     void RenderGrid(const Renderer::RenderMatrix& rm) { m_GridRenderer.Render(rm); }
     void RenderAnnotations(const Renderer::RenderMatrix&);
+    void RenderGhosts(const Renderer::RenderMatrix& rm) { m_GhostRenderer.Render(rm); }
     void RenderOrnaments(const Renderer::RenderMatrix&);
 
 protected:
     glm::mat4 ModelViewProjectionMat(FloatImage& image, float w, float h, float zoom, const glm::vec2& pan) const;
     void Push(const std::vector<FloatImage>& images) { m_GridRenderer.SetImages(images); }
     void Push(const Renderer::SharedAnnotation& annotation);
+    void Push(const Renderer::SharedAnnotationGhosts& ghosts) { m_GhostRenderer.Set(ghosts); }
     void Push(const FloatImage& a) { m_ImRenderer.SetImage(a); }
     void Push(const FloatImage& a, const FloatImage& b);
     void Push(const FloatImage& a, const FloatImage& b, const Renderer::ComparisonMode& cmp, const Renderer::BlendMode& blend);
@@ -88,6 +91,9 @@ protected:
     void ResetAnnotationColor(const glm::vec3& color);
     void ResetAnnotationSize(float size);
 
+    bool HasAnnotation() const { return m_StrokeRenderer.HasAnnotation(); }
+    bool HasGhosts() const { return m_GhostRenderer.HasGhosts(); }
+
     void ResetExposure(float exposure);
     void ResetGamma(float gamma);
     void ResetGain(float gain);
@@ -102,6 +108,7 @@ private:
     ImageComparisonRenderLayer m_CmpRenderer;
     SwipeRenderLayer m_SwipeRenderer;
     StrokeRenderLayer m_StrokeRenderer;
+    GhostStrokeRenderLayer m_GhostRenderer;
     TextAnnotationsRenderLayer m_TextRenderer;
     GridRenderLayer m_GridRenderer;
 

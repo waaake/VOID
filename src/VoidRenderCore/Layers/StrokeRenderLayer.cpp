@@ -143,14 +143,19 @@ bool StrokeRenderLayer::PreDraw()
 void StrokeRenderLayer::Draw()
 {
     m_Shader.SetUniform(m_Uniforms.projection, 1, GL_FALSE, m_Projection);
-    for (Renderer::Stroke& stroke: m_Annotation->strokes)
+    DrawStrokes();
+}
+
+void StrokeRenderLayer::DrawStrokes()
+{
+    for (const Renderer::Stroke& stroke: m_Annotation->strokes)
         DrawStroke(stroke);
 
     if (!m_Annotation->current.Empty())
         DrawStroke(m_Annotation->current);
 }
 
-void StrokeRenderLayer::DrawStroke(Renderer::Stroke& stroke)
+void StrokeRenderLayer::DrawStroke(const Renderer::Stroke& stroke)
 {
     m_Shader.SetUniform(m_Uniforms.color, 1, stroke.color);
     m_Shader.SetUniform(m_Uniforms.thickness, stroke.thickness);
@@ -162,9 +167,9 @@ void StrokeRenderLayer::DrawStroke(Renderer::Stroke& stroke)
     glDrawArrays(GL_TRIANGLE_STRIP, 0, stroke.Size());
 }
 
-void StrokeRenderLayer::DrawStroke(Renderer::Stroke& stroke, float opacity)
+void StrokeRenderLayer::DrawStroke(const Renderer::Stroke& stroke, float opacity, const glm::vec3& color)
 {
-    m_Shader.SetUniform(m_Uniforms.color, 1, stroke.color);
+    m_Shader.SetUniform(m_Uniforms.color, 1, color);
     m_Shader.SetUniform(m_Uniforms.thickness, stroke.thickness);
     m_Shader.SetUniform(m_Uniforms.opacity, opacity);
 

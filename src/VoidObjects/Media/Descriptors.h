@@ -16,9 +16,10 @@ namespace MediaDesc {
 
 struct RenderBuffer
 {
-    FloatImage image = nullptr;
-    SharedFrameAudio audio = nullptr;
-    Renderer::SharedAnnotation annotation = nullptr;
+    FloatImage image                        = nullptr;
+    SharedFrameAudio audio                  = nullptr;
+    Renderer::SharedAnnotation annotation   = nullptr;
+    Renderer::SharedAnnotationGhosts ghosts = nullptr;
 };
 
 } // namespace MediaDesc

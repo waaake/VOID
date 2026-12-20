@@ -14,7 +14,8 @@
 
 VOID_NAMESPACE_OPEN
 
-/* Toggle State Push Button {{{ */
+/// Toggle State Push Button
+
 ToggleStatePushButton::ToggleStatePushButton(const std::string& text, QWidget* parent, const QColor& color)
     : QPushButton(text.c_str(), parent)
     , m_Color(color)
@@ -30,61 +31,49 @@ ToggleStatePushButton::ToggleStatePushButton(QWidget* parent, const QColor& colo
 
 void ToggleStatePushButton::Toggle(const bool state)
 {
-    /* Update the toggle state */
     m_ToggleState = state;
-
-    /* Update the color */
     Update();
 }
 
 void ToggleStatePushButton::Update()
 {
-    /* Based on the toggle state -> We change the color of the text on the button */
+    /// Based on the toggle state -> We change the color of the text on the button
     if (m_ToggleState)
     {
-        /* Get the current palette */
         QPalette p(palette());
         p.setColor(QPalette::ButtonText, m_Color);
 
-        /* Apply the modified color */
         setPalette(p);
     }
     else
     {
-        /* Reset to the default palette */
         setPalette(QPalette());
     }
 }
 
-/* }}} */
+/// Toggle State Push Button
 
-/* Toggle State Push Button {{{ */
-HighlightToggleButton::HighlightToggleButton(const std::string& text, QWidget* parent)
+HighlightToggleButton::HighlightToggleButton(const std::string& text, bool flat, QWidget* parent)
     : QPushButton(text.c_str(), parent)
 {
-    /* This needs to be checkable */
     setCheckable(true);
-    /* And Flat */
-    setFlat(true);
+    setFlat(flat);
 }
 
-HighlightToggleButton::HighlightToggleButton(QWidget* parent)
-    : HighlightToggleButton("", parent)
+HighlightToggleButton::HighlightToggleButton(bool flat, QWidget* parent)
+    : HighlightToggleButton("", flat, parent)
 {
 }
 
 
 void HighlightToggleButton::paintEvent(QPaintEvent* event)
 {
-    /* Base Painting */
     QPushButton::paintEvent(event);
 
-    /* Custom Paint to add a highlight line on the bottom */
     if (isChecked())
     {
         QPainter painter(this);
 
-        /* A rect which is just super thin in terms of height at the bottom */
         QRectF r(rect());
         r.setTop(r.bottom() - 2);
 
@@ -92,9 +81,7 @@ void HighlightToggleButton::paintEvent(QPaintEvent* event)
     }
 }
 
-/* }}} */
-
-/* Color Selection Button {{{ */
+/// Color Selection Button
 
 ColorSelectionButton::ColorSelectionButton(QWidget* parent)
     : ColorSelectionButton({0, 0, 0}, parent)
@@ -133,9 +120,7 @@ void ColorSelectionButton::SelectColor()
     }
 }
 
-/* }}} */
-
-/* Close Button {{{ */
+/// Close Button
 
 CloseButton::CloseButton(QWidget* parent)
     : QToolButton(parent)
@@ -162,9 +147,7 @@ void CloseButton::paintEvent(QPaintEvent* event)
     icon().paint(&painter, style()->subControlRect(QStyle::CC_ToolButton, &option, QStyle::SC_ToolButton, this));
 }
 
-/* }}} */
-
-/* Menu Tool Button {{{ */
+/// Menu Tool Button
 
 MenuToolButton::MenuToolButton(QWidget* parent)
     : QToolButton(parent)
@@ -181,7 +164,5 @@ void MenuToolButton::paintEvent(QPaintEvent* event)
     QPainter painter(this);
     style()->drawComplexControl(QStyle::CC_ToolButton, &option, &painter, this);
 }
-
-/* }}} */
 
 VOID_NAMESPACE_CLOSE

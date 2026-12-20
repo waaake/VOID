@@ -20,6 +20,11 @@ FramelessSlider::FramelessSlider(const Qt::Orientation& orientation, QWidget* pa
 {
     Build(orientation);
     connect(m_Slider, &QSlider::valueChanged, this, &FramelessSlider::valueChanged);
+    connect(m_Slider, &QSlider::sliderPressed, this, &FramelessSlider::sliderPressed);
+    connect(m_Slider, &QSlider::sliderReleased, this, [this]() -> void
+    {
+        emit sliderReleased(m_Slider->value());
+    });
 }
 
 FramelessSlider::~FramelessSlider()

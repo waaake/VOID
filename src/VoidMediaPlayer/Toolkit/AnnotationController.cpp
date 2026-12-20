@@ -28,9 +28,12 @@ AnnotationsController::~AnnotationsController()
     m_ColorButton->deleteLater();
     m_SizeAdjuster->deleteLater();
     m_OpacityAdjuster->deleteLater();
+    m_GhostButton->deleteLater();
+    m_GhostAdjuster->deleteLater();
 
     m_SizeSlider->deleteLater();
     m_OpacitySlider->deleteLater();
+    m_GhostFramesSlider->deleteLater();
 
     m_AnnotationGroup->deleteLater();
     m_Layout->deleteLater();
@@ -45,6 +48,7 @@ void AnnotationsController::Build()
 
     m_SizeSlider = new FramelessSlider(Qt::Horizontal, this);
     m_OpacitySlider = new FramelessSlider(Qt::Horizontal, this);
+    m_GhostFramesSlider = new FramelessSlider(Qt::Horizontal, this);
 
     m_PointerButton = new HighlightToggleButton;
     m_PointerButton->setIcon(IconForge::GetIcon(IconType::icon_arrow_selector, _DARK_COLOR(QPalette::Text, 100)));
@@ -77,6 +81,14 @@ void AnnotationsController::Build()
     m_OpacityAdjuster->setIcon(IconForge::GetIcon(IconType::icon_opacity, _DARK_COLOR(QPalette::Text, 100)));
     m_OpacityAdjuster->setToolTip(ToolTipString("Adjust Opacity", "Adjust opacity of the Annotation Brush."));
 
+    m_GhostButton = new HighlightToggleButton(/* flat = */ false);
+    m_GhostButton->setIcon(IconForge::GetIcon(IconType::icon_move_sel_right, _DARK_COLOR(QPalette::Text, 100)));
+    m_GhostButton->setToolTip(ToolTipString("Ghost Annotations", "Enable ghost annoations (onion skinned) from previous and next frames."));
+
+    m_GhostAdjuster = new QPushButton;
+    m_GhostAdjuster->setIcon(IconForge::GetIcon(IconType::icon_settings_motion, _DARK_COLOR(QPalette::Text, 100)));
+    m_GhostAdjuster->setToolTip(ToolTipString("Adjust Ghost frames", "Adjust the amount of frames that are used to draw ghosted annotations."));
+
     /// Button group'd
     m_AnnotationGroup->addButton(m_PointerButton, 0);
     m_AnnotationGroup->addButton(m_BrushButton, 1);
@@ -93,6 +105,11 @@ void AnnotationsController::Build()
     m_Layout->addWidget(m_OpacityAdjuster);
 
     m_Layout->addStretch(1);
+
+    m_Layout->addWidget(m_GhostButton);
+    m_Layout->addWidget(m_GhostAdjuster);
+
+    m_Layout->addStretch(4);
 }
 
 void AnnotationsController::Connect()
@@ -107,6 +124,7 @@ void AnnotationsController::Connect()
     {
         emit opacityChanged(value * 0.1);
     });
+    connect(m_GhostAdjuster, &QPushButton::clicked, this, &AnnotationsController::ShowGhostSettings);
 
     /* Control Changed */
     #if _QT6_COMPAT
@@ -114,6 +132,9 @@ void AnnotationsController::Connect()
     #else
     connect(m_AnnotationGroup, static_cast<void(QButtonGroup::*)(int)>(&QButtonGroup::buttonPressed), this, &AnnotationsController::controlChanged);
     #endif // _QT6_COMPAT
+
+    connect(m_GhostButton, &QPushButton::toggled, this, &AnnotationsController::ghostingToggled);
+    connect(m_GhostFramesSlider, &FramelessSlider::sliderReleased, this, &AnnotationsController::ghostFramesChanged);
 }
 
 void AnnotationsController::Setup()
@@ -125,6 +146,10 @@ void AnnotationsController::Setup()
     m_OpacitySlider->SetMaximum(10);
     m_OpacitySlider->SetMinimum(1);
     m_OpacitySlider->SetValue(10);
+
+    m_GhostFramesSlider->SetMaximum(10);
+    m_GhostFramesSlider->SetMinimum(1);
+    m_GhostFramesSlider->SetValue(5);
 
     m_PointerButton->setChecked(true);
 }
@@ -148,6 +173,14 @@ void AnnotationsController::ShowOpacitySlider()
     m_OpacitySlider->show();
     m_OpacitySlider->move(m_OpacityAdjuster->mapToGlobal(
         QPoint(-m_OpacitySlider->width(), (m_OpacityAdjuster->height() - m_OpacitySlider->height()) * 0.5)
+    ));
+}
+
+void AnnotationsController::ShowGhostSettings()
+{
+    m_GhostFramesSlider->show();
+    m_GhostFramesSlider->move(m_GhostAdjuster->mapToGlobal(
+        QPoint(-m_GhostFramesSlider->width(), (m_GhostAdjuster->height() - m_GhostFramesSlider->height()) * 0.5)
     ));
 }
 

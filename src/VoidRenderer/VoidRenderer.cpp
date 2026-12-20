@@ -33,6 +33,7 @@ VoidRenderer::VoidRenderer(QWidget* parent)
     , m_TranslateY(0.f)
     , m_Pressed(false)
     , m_Annotating(false)
+    , m_Ghosting(false)
     , m_Pan(0.f, 0.f)
 {
     setFocusPolicy(Qt::StrongFocus);
@@ -69,8 +70,11 @@ void VoidRenderer::Draw()
         if (m_CompareMode == ComparisonMode::NONE)
         {
             RenderImage(m_RenderMatrix);
-            if (m_Annotating && m_Annotation)
-                RenderAnnotations(m_RenderMatrix);
+            if (m_Annotating)
+            {
+                if (HasGhosts()) RenderGhosts(m_RenderMatrix);
+                if (HasAnnotation()) RenderAnnotations(m_RenderMatrix);
+            }
         }
         else
         {
@@ -332,6 +336,24 @@ void VoidRenderer::Render(const FloatImage& image, const SharedAnnotation& annot
 
     SetAnnotation(annotation);
     Push(image);
+
+    update();
+}
+
+void VoidRenderer::Render(const FloatImage& image, const SharedAnnotation& annotation, const SharedAnnotationGhosts& ghosts)
+{
+    m_ImageA = image;
+    m_ImageB = nullptr;
+    // SetMessage("");
+
+    m_CompareMode = ComparisonMode::NONE;
+
+    if (m_ImageA)
+        m_RenderStatus->SetRenderResolution(m_ImageA->width, m_ImageA->height);
+
+    SetAnnotation(annotation);
+    Push(image);
+    Push(ghosts);
 
     update();
 }

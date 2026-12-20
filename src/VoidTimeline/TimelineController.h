@@ -48,6 +48,7 @@ public:
     inline void SetUserFirstframe(int frame) { m_Timeline->SetUserFirstframe(frame); }
     inline void SetUserEndframe(int frame) { m_Timeline->SetUserEndframe(frame); }
     inline void SetRange(int start, int end) { m_Timeline->SetRange(start, end); }
+    inline void RequestRefresh() { emit timeChanged(m_Timeline->Frame()); }
 
     // Framerate
 

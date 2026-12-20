@@ -28,32 +28,32 @@ void SToolbar::Build()
     m_ResetButton->setFixedSize({32, 32});
     m_ResetButton->setAutoRaise(true);
 
-    m_PointerButton = new HighlightToggleButton(this);
+    m_PointerButton = new HighlightToggleButton(true, this);
     m_PointerButton->setIcon(IconForge::GetIcon(IconType::icon_arrow_selector, _DARK_COLOR(QPalette::Text, 100), 28));
     m_PointerButton->setFixedSize({32, 32});
     m_PointerButton->setToolTip(ToolTipString("Pointer Context", "Resets the current action on the Sequencer Timeline."));
 
-    m_SlipClipButton = new HighlightToggleButton(this);
+    m_SlipClipButton = new HighlightToggleButton(true, this);
     m_SlipClipButton->setIcon(IconForge::GetIcon(IconType::icon_arrow_range, _DARK_COLOR(QPalette::Text, 100), 28));
     m_SlipClipButton->setFixedSize({32, 32});
     m_SlipClipButton->setToolTip(ToolTipString("Slip Clip", "Slip media content over the track item range."));
 
-    m_TrimButton = new HighlightToggleButton(this);
+    m_TrimButton = new HighlightToggleButton(true, this);
     m_TrimButton->setIcon(IconForge::GetIcon(IconType::icon_format_overflow, _DARK_COLOR(QPalette::Text, 100), 28));
     m_TrimButton->setFixedSize({32, 32});
     m_TrimButton->setToolTip(ToolTipString("Trim", "Trim item ranges (timeline in/out) through head and tail handle markers on track items."));
 
-    m_RazorButton = new HighlightToggleButton(this);
+    m_RazorButton = new HighlightToggleButton(true, this);
     m_RazorButton->setIcon(IconForge::GetIcon(IconType::icon_bolt, _DARK_COLOR(QPalette::Text, 100), 28));
     m_RazorButton->setFixedSize({32, 32});
     m_RazorButton->setToolTip(ToolTipString("Razor", "Cut track item on a given track at the frame."));
 
-    m_RazorAllButton = new HighlightToggleButton(this);
+    m_RazorAllButton = new HighlightToggleButton(true, this);
     m_RazorAllButton->setIcon(IconForge::GetIcon(IconType::icon_carpenter, _DARK_COLOR(QPalette::Text, 100), 28));
     m_RazorAllButton->setFixedSize({32, 32});
     m_RazorAllButton->setToolTip(ToolTipString("Razor All", "Cut track items on all the tracks in the sequence at the frame."));
 
-    m_MergeButton = new HighlightToggleButton(this);
+    m_MergeButton = new HighlightToggleButton(true, this);
     m_MergeButton->setIcon(IconForge::GetIcon(IconType::icon_cell_merge, _DARK_COLOR(QPalette::Text, 100), 28));
     m_MergeButton->setFixedSize({32, 32});
     m_MergeButton->setToolTip(ToolTipString("Merge Cut", "Merge cuts created by the Razor tool."));

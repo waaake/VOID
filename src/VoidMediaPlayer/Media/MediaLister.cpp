@@ -117,17 +117,17 @@ void VoidMediaLister::Build()
     m_ViewButtonGroup->setExclusive(true);
 
     // View Toggle Buttons
-    m_DetailedListViewToggle = new HighlightToggleButton(this);
+    m_DetailedListViewToggle = new HighlightToggleButton(true, this);
     m_DetailedListViewToggle->setIcon(IconForge::GetIcon(IconType::icon_view_stream, _DARK_COLOR(QPalette::Text, 100)));
     m_DetailedListViewToggle->setToolTip(
         ToolTipString("Detailed List View", "Shows items in a Vertical List with details.")
     );
 
-    m_ListViewToggle = new HighlightToggleButton(this);
+    m_ListViewToggle = new HighlightToggleButton(true, this);
     m_ListViewToggle->setIcon(IconForge::GetIcon(IconType::icon_lists, _DARK_COLOR(QPalette::Text, 100)));
     m_ListViewToggle->setToolTip(ToolTipString("List View", "Shows items in a Vertical List."));
 
-    m_ThumbnailViewToggle = new HighlightToggleButton(this);
+    m_ThumbnailViewToggle = new HighlightToggleButton(true, this);
     m_ThumbnailViewToggle->setIcon(IconForge::GetIcon(IconType::icon_grid_view, _DARK_COLOR(QPalette::Text, 100)));
     m_ThumbnailViewToggle->setToolTip(ToolTipString("Thumbnail View", "Shows items in a dynamic Thumbnail Grid."));
 
@@ -135,7 +135,7 @@ void VoidMediaLister::Build()
     m_ViewButtonGroup->addButton(m_ListViewToggle, 1);
     m_ViewButtonGroup->addButton(m_ThumbnailViewToggle, 2);
 
-    m_SortButton = new HighlightToggleButton(this);
+    m_SortButton = new HighlightToggleButton(true, this);
     m_SortButton->setIcon(IconForge::GetIcon(IconType::icon_sort_by_alpha, _DARK_COLOR(QPalette::Text, 100)));
     m_SortButton->setFixedWidth(26);
     m_SortButton->setToolTip(ToolTipString("Sort Media", "Sorts Media in an Alphebetical order based on the name."));

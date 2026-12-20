@@ -64,8 +64,10 @@ ViewerBuffer::ViewerBuffer(TimelineController* controller, std::string&& name, Q
     , m_LastCached(0)
     , m_State(PlayState::Forwards)
     , m_BackBuffer(3)
+    , m_GhostFrames(5)
     , m_Active(false)
 {
+    m_GhostedAnnotations = std::make_shared<Renderer::GhostedAnnotations>();
     m_ThreadPool.setMaxThreadCount(VoidPreferences::Instance().GetCacheThreads());
     connect(&m_CacheTimer, &QTimer::timeout, this, &ViewerBuffer::Update, Qt::DirectConnection);
     connect(&VoidPreferences::Instance(), &VoidPreferences::updated, this, &ViewerBuffer::SettingsUpdated);
@@ -244,7 +246,7 @@ BufferData ViewerBuffer::MData(const v_frame_t frame, bool nearest)
     return d;
 }
 
-MediaDesc::RenderBuffer ViewerBuffer::RenderData(const v_frame_t frame, bool nearest)
+MediaDesc::RenderBuffer ViewerBuffer::RenderData(const v_frame_t frame, bool ghosts)
 {
     EnsureCached(frame);
     MediaDesc::RenderBuffer b;
@@ -262,6 +264,13 @@ MediaDesc::RenderBuffer ViewerBuffer::RenderData(const v_frame_t frame, bool nea
                 b.image = m_Clip->Image(frame);
                 b.audio = m_AudioBuffer.At(frame);
                 b.annotation = m_Clip->Annotation(frame);
+
+                m_GhostedAnnotations->Clear();
+                if (ghosts)
+                {
+                    b.ghosts = m_GhostedAnnotations;
+                    m_Clip->GhostAnnotations(frame, m_GhostFrames, m_GhostedAnnotations);
+                }
             }
     }
 

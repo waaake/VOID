@@ -349,8 +349,8 @@ void Player::Connect()
 
 void Player::Render(int frame)
 {
-    MediaDesc::RenderBuffer buffer = m_ActiveViewBuffer->RenderData(frame);
-    m_Renderer->Render(buffer.image, buffer.annotation);
+    MediaDesc::RenderBuffer buffer = m_ActiveViewBuffer->RenderData(frame, m_Renderer->Ghosting());
+    m_Renderer->Render(buffer.image, buffer.annotation, buffer.ghosts);
     m_AudioEngine->Play(buffer.audio);
 }
 

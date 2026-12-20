@@ -24,17 +24,19 @@ class VOID_API VoidRenderer : public BasicRenderWidget, public CoreRenderer
 {
     Q_OBJECT
 
-    using ChannelMode = Renderer::ChannelMode;
-    using ComparisonMode = Renderer::ComparisonMode;
-    using BlendMode = Renderer::BlendMode;
-    using DrawType = Renderer::DrawType;
-    using SharedAnnotation = Renderer::SharedAnnotation;
+    using ChannelMode               = Renderer::ChannelMode;
+    using ComparisonMode            = Renderer::ComparisonMode;
+    using BlendMode                 = Renderer::BlendMode;
+    using DrawType                  = Renderer::DrawType;
+    using SharedAnnotation          = Renderer::SharedAnnotation;
+    using SharedAnnotationGhosts    = Renderer::SharedAnnotationGhosts;
 
 public:
     explicit VoidRenderer(QWidget* parent = nullptr);
 
     void Render(const FloatImage& image);
     void Render(const FloatImage& image, const SharedAnnotation& annotation);
+    void Render(const FloatImage& image, const SharedAnnotation& annotation, const Renderer::SharedAnnotationGhosts& ghosts);
     void Compare(const FloatImage& a, const FloatImage& b, const ComparisonMode& comparison, const BlendMode& blend);
     void RenderGrid(const std::vector<FloatImage>& grid);
     // Clears current Frame and rids of any textures that were loaded
@@ -52,7 +54,9 @@ public:
     void SetColumns(int columns);
 
     void ToggleAnnotation(bool t);
+    void ToggleGhosting(bool t) { m_Ghosting = t; }
     inline bool Annotating() const { return m_Annotating; }
+    inline bool Ghosting() const { return m_Ghosting; }
 
     void ClearAnnotations();
 
@@ -115,6 +119,7 @@ private: /* Members */
 
     bool m_Pressed;
     bool m_Annotating;
+    bool m_Ghosting;
     bool m_Fullscreen;
 
     glm::vec2 m_Pan;

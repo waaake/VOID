@@ -40,6 +40,8 @@ public:
 
     inline void DeleteAnnotation() { m_Annotation.reset(); }
     inline void SetAnnotation(const Renderer::SharedAnnotation& annotation) { m_Annotation = annotation; }
+
+    bool HasAnnotation() const { return m_Annotation && !m_Annotation->Empty(); }
     
     inline void SetColor(const glm::vec3& color) { m_Color = color; }
     inline glm::vec3 Color() const { return m_Color; }
@@ -71,8 +73,11 @@ private: /* Methods */
     bool PreDraw();
     void Draw();
     void PostDraw();
-    void DrawStroke(Renderer::Stroke& stroke);
-    void DrawStroke(Renderer::Stroke& stroke, float opacity);
+    
+protected:
+    virtual void DrawStrokes();
+    void DrawStroke(const Renderer::Stroke& stroke);
+    void DrawStroke(const Renderer::Stroke& stroke, float opacity, const glm::vec3& color);
 };
 
 VOID_NAMESPACE_CLOSE

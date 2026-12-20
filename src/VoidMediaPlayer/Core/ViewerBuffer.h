@@ -51,7 +51,7 @@ public:
     /// ImageData
 
     BufferData MData(const v_frame_t frame, bool nearest = false);
-    MediaDesc::RenderBuffer RenderData(const v_frame_t frame, bool nearest = false);
+    MediaDesc::RenderBuffer RenderData(const v_frame_t frame, bool ghosts = false);
     std::vector<FloatImage> GridFrame(const v_frame_t frame);
 
     /// Attribs
@@ -65,6 +65,7 @@ public:
     inline void SetMaxThreads(unsigned int count) { m_ThreadPool.setMaxThreadCount(count); }
     void SetFramesize(std::size_t size);
     void SetMaxMemory(std::size_t gigabytes);
+    void SetGhostFrames(unsigned int frames) { m_GhostFrames = frames; }
 
     inline void SetActive(const bool active) { m_Active = active; emit updated(); }
     inline void SetName(const std::string& name) { m_Name = name; }
@@ -93,6 +94,9 @@ private: /* Members */
     std::deque<v_frame_t> m_Numbers;
     std::unordered_set<v_frame_t> m_Buffered;
 
+    // Ghost frames
+    Renderer::SharedAnnotationGhosts m_GhostedAnnotations;
+
     // Attribs
     std::string m_Name;
     QTimer m_CacheTimer;
@@ -108,6 +112,7 @@ private: /* Members */
     QThreadPool m_ThreadPool;
 
     int m_BackBuffer;
+    unsigned int m_GhostFrames;
     bool m_Active;
     std::mutex m_Mutex;
 
