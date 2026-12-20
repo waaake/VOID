@@ -65,6 +65,7 @@ public:
     inline void SetMaxThreads(unsigned int count) { m_ThreadPool.setMaxThreadCount(count); }
     void SetFramesize(std::size_t size);
     void SetMaxMemory(std::size_t gigabytes);
+    void SetGhostFrames(unsigned int frames) { m_GhostFrames = frames; }
 
     inline void SetActive(const bool active) { m_Active = active; emit updated(); }
     inline void SetName(const std::string& name) { m_Name = name; }
@@ -111,6 +112,7 @@ private: /* Members */
     QThreadPool m_ThreadPool;
 
     int m_BackBuffer;
+    unsigned int m_GhostFrames;
     bool m_Active;
     std::mutex m_Mutex;
 

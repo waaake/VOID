@@ -64,6 +64,7 @@ ViewerBuffer::ViewerBuffer(TimelineController* controller, std::string&& name, Q
     , m_LastCached(0)
     , m_State(PlayState::Forwards)
     , m_BackBuffer(3)
+    , m_GhostFrames(5)
     , m_Active(false)
 {
     m_GhostedAnnotations = std::make_shared<Renderer::GhostedAnnotations>();
@@ -268,7 +269,7 @@ MediaDesc::RenderBuffer ViewerBuffer::RenderData(const v_frame_t frame, bool gho
                 if (ghosts)
                 {
                     b.ghosts = m_GhostedAnnotations;
-                    m_Clip->GhostAnnotations(frame, 5, m_GhostedAnnotations);
+                    m_Clip->GhostAnnotations(frame, m_GhostFrames, m_GhostedAnnotations);
                 }
             }
     }
