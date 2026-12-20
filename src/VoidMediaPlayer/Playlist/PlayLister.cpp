@@ -75,17 +75,17 @@ void VoidPlayLister::Build()
     m_ViewButtonGroup->setExclusive(true);
 
     // View Toggle Buttons
-    m_ListViewToggle = new HighlightToggleButton(this);
+    m_ListViewToggle = new HighlightToggleButton(true, this);
     m_ListViewToggle->setIcon(IconForge::GetIcon(IconType::icon_lists, _DARK_COLOR(QPalette::Text, 100)));
     m_ListViewToggle->setToolTip(ToolTipString("List View", "Shows items in a Vertical List."));
 
-    m_DetailedListViewToggle = new HighlightToggleButton(this);
+    m_DetailedListViewToggle = new HighlightToggleButton(true, this);
     m_DetailedListViewToggle->setIcon(IconForge::GetIcon(IconType::icon_view_stream, _DARK_COLOR(QPalette::Text, 100)));
     m_DetailedListViewToggle->setToolTip(
         ToolTipString("Detailed List View", "Shows items in a Vertical List with details.")
     );
 
-    m_ThumbnailViewToggle = new HighlightToggleButton(this);
+    m_ThumbnailViewToggle = new HighlightToggleButton(true, this);
     m_ThumbnailViewToggle->setIcon(IconForge::GetIcon(IconType::icon_grid_view, _DARK_COLOR(QPalette::Text, 100)));
     m_ThumbnailViewToggle->setToolTip(
         ToolTipString("Thumbnail View", "Shows items in a dynamic Thumbnail Grid.")
