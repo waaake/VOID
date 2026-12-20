@@ -62,6 +62,16 @@ void PlayerWidget::Connect()
         m_Renderer->ToggleGhosting(state);
         m_TimelineController->RequestRefresh();
     });
+    connect(m_AnnotationsController, &AnnotationsController::ghostFramesChanged, this, [this](int frames) -> void
+    {
+        if (frames > 0)
+        {
+            m_ViewBufferA->SetGhostFrames(frames);
+            m_ViewBufferB->SetGhostFrames(frames);
+
+            m_TimelineController->RequestRefresh();
+        }
+    });
 
     // Renderer
     connect(m_PlaceholderRenderer, &VoidPlaceholderRenderer::exitRequested, this, &PlayerWidget::ExitFullscreenRenderer);
