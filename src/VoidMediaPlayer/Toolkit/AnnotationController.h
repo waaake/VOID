@@ -38,6 +38,7 @@ signals:
     void brushSizeChanged(const int);
     void opacityChanged(float opacity);
     void ghostingToggled(bool);
+    void ghostFramesChanged(int);
 
 private: /* Members */
     QVBoxLayout* m_Layout;
@@ -47,6 +48,7 @@ private: /* Members */
    
     FramelessSlider* m_SizeSlider;
     FramelessSlider* m_OpacitySlider;
+    FramelessSlider* m_GhostFramesSlider;
     
     HighlightToggleButton* m_PointerButton;
     HighlightToggleButton* m_BrushButton;
@@ -58,6 +60,7 @@ private: /* Members */
     QPushButton* m_OpacityAdjuster;
 
     HighlightToggleButton* m_GhostButton;
+    QPushButton* m_GhostAdjuster;
 
 private: /* Methods */
     void Build();
@@ -65,6 +68,7 @@ private: /* Methods */
     void Setup();
     void ShowSizeSlider();
     void ShowOpacitySlider();
+    void ShowGhostSettings();
 };
 
 VOID_NAMESPACE_CLOSE
