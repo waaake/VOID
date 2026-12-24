@@ -18,6 +18,7 @@
 /* Internal */
 #include "Definition.h"
 #include "PixWriter.h"
+#include "FrameGuide.h"
 #include "VoidCore/Serialization.h"
 
 VOID_NAMESPACE_OPEN
@@ -72,6 +73,19 @@ static const std::map<BlendMode, std::string> BlendModesMap =
     { BlendMode::MINUS, "Minus" },
     { BlendMode::DIFF, "Difference" },
     { BlendMode::INVERT_ADD, "Invert && Add" },
+};
+
+struct VOID_API ViewerGuides
+{
+    std::vector<FrameGuide> guides;
+    glm::vec3 color1        = glm::vec3(1.f);
+    glm::vec3 color2        = glm::vec3(0.2, 0.75, 1.0);
+    glm::vec3 color3        = glm::vec3(1.0, 0.65, 0.1);
+
+    float opacity           = 0.35f;
+    float colorOpacity      = 1.f;
+    bool showTitleSafe      = false;
+    bool showActionSafe     = false;
 };
 
 /**
