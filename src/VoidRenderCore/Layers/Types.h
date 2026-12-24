@@ -36,6 +36,17 @@ inline constexpr const char* u_thickness        = "uThickness";
 inline constexpr const char* u_min              = "uMin";
 inline constexpr const char* u_max              = "uMax";
 
+inline constexpr const char* u_resolution       = "u_resolution";
+inline constexpr const char* u_aspect_ratio     = "u_aspect_ratio";
+inline constexpr const char* u_color1           = "u_color1";
+inline constexpr const char* u_color2           = "u_color2";
+inline constexpr const char* u_color3           = "u_color3";
+inline constexpr const char* u_opacity_         = "u_opacity";
+inline constexpr const char* u_action_safe      = "u_action_safe";
+inline constexpr const char* u_title_safe       = "u_title_safe";
+inline constexpr const char* u_show_action_safe = "u_show_action_safe";
+inline constexpr const char* u_show_title_safe  = "u_show_title_safe";
+
 template <int _TexCount = 1>
 struct ImageUniforms
 {
@@ -68,6 +79,20 @@ struct AnnotationUniforms
     int thickness;
     int color;
     int opacity;
+};
+
+struct ViewerGuideUniforms
+{
+    int resolution;
+    int aspect;
+    int color1;
+    int color2;
+    int color3;
+    int opacity;
+    int actionSafe;
+    int titleSafe;
+    int showActionSafe;
+    int showTitleSafe;
 };
 
 struct BufferDesc
