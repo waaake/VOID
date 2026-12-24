@@ -21,10 +21,6 @@ ControlSlider::ControlSlider(Qt::Orientation orientation, QWidget* parent)
 {
 }
 
-ControlSlider::~ControlSlider()
-{
-}
-
 void ControlSlider::paintEvent(QPaintEvent* event)
 {
     /* Painter to draw the slider */
@@ -92,6 +88,9 @@ void ControlBar::Build()
     /* Main Layout */
     m_Layout = new QHBoxLayout(this);
 
+    m_ViewerGuidesController = new ViewerGuidesController(this);
+    m_ViewerGuidesController->setToolTip(ToolTipString("Viewer Guides", "Toggle Frame Guide(s) for the viewer."));
+
     /* Viewer Buffer Controls */
     m_BufferSwitch = new BufferSwitch(m_ViewerBufferA, m_ViewerBufferB);
 
@@ -122,6 +121,7 @@ void ControlBar::Build()
     /* Add to Left Controls */
     m_LeftLayout->addWidget(m_ChannelModeController);
     m_LeftLayout->addWidget(new VLine(this));
+    m_LeftLayout->addWidget(m_ViewerGuidesController);
 
     /* And a spacer at the end */
     m_LeftLayout->addStretch(1);
@@ -175,6 +175,8 @@ void ControlBar::Connect()
 
     /* Annotations */
     connect(m_AnnotationButton, &QPushButton::toggled, this, &ControlBar::annotationsToggled);
+
+    connect(m_ViewerGuidesController, &ViewerGuidesController::viewerGuidesChanged, this, &ControlBar::viewerGuidesChanged);
 }
 
 void ControlBar::SetZoom(float zoom)
