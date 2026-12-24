@@ -18,6 +18,7 @@ set(SOURCES
     Layers/StrokeRenderLayer.cpp
     Layers/SwipeRenderLayer.cpp
     Layers/TextRenderLayer.cpp
+    Layers/ViewerGuideRenderLayer.cpp
 
     # Shader Programs
     Programs/BackgroundShaderProgram.cpp
@@ -28,6 +29,7 @@ set(SOURCES
     Programs/SwiperShaderProgram.cpp
     Programs/TextShaderProgram.cpp
     Programs/TextboxShaderProgram.cpp
+    Programs/ViewerGuideShaderProgram.cpp
 
 )
 
