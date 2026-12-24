@@ -17,6 +17,7 @@ enum class IconType : char16_t
     icon_arrow_back         = 0xf43a,
     icon_arrow_range        = 0xf69b,
     icon_arrow_selector     = 0xf82f,
+    icon_aspect_ratio       = 0xe85b,
     icon_assignment         = 0xe85d,
     icon_bolt               = 0xea0b,
     icon_browse             = 0xeb13,
@@ -28,8 +29,11 @@ enum class IconType : char16_t
     icon_clear_all          = 0xe0b8,
     icon_close              = 0xe5cd,
     icon_computer_cancel    = 0xf2f6,
+    icon_crop_square        = 0xe3c6,
     icon_crop_3_2           = 0xe3bd,
     icon_crop_5_4           = 0xe3bf,
+    icon_crop_9_16          = 0xf549,
+    icon_crop_16_9          = 0xe3bc,
     icon_data_array         = 0xead1,
     icon_delete             = 0xe872,
     icon_deployed_cube      = 0xf720,
@@ -85,6 +89,7 @@ enum class IconType : char16_t
     icon_volume_mute        = 0xe04e,
     icon_volume_off         = 0xe04f,
     icon_volume_up          = 0xe050,
+    icon_width_wide         = 0xf8f7,
 };
 
 VOID_NAMESPACE_CLOSE
