@@ -10,13 +10,19 @@ VOID_NAMESPACE_OPEN
 
 namespace EngineGlobals {
 
-ColorEngine* g_ColorEngine  = nullptr;
-float g_Framerate           = 24.f;
-bool g_AudioEnabled         = false;
+ColorEngine* g_ColorEngine                  = nullptr;
+ViewerGuideRegistry* g_ViewerGuideRegistry  = nullptr;
+float g_Framerate                           = 24.f;
+bool g_AudioEnabled                         = false;
 
 ColorEngine* ColorController()
 {
     return g_ColorEngine;
+}
+
+ViewerGuideRegistry* GetViewerGuideRegistry()
+{
+    return g_ViewerGuideRegistry;
 }
 
 void InitColorEngine(bool enable)

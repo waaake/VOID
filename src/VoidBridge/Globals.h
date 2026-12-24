@@ -10,14 +10,17 @@
 VOID_NAMESPACE_OPEN
 
 class ColorEngine;
+class ViewerGuideRegistry;
 
 namespace EngineGlobals {
 
 extern VOID_API ColorEngine* g_ColorEngine;
+extern VOID_API ViewerGuideRegistry* g_ViewerGuideRegistry;
 extern VOID_API float g_Framerate;
 extern VOID_API bool g_AudioEnabled;
 
 VOID_API ColorEngine* ColorController();
+VOID_API ViewerGuideRegistry* GetViewerGuideRegistry();
 VOID_API void InitColorEngine(bool enable = true);
 VOID_API void SetFramerate(float rate);
 VOID_API float Framerate();
