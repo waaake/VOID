@@ -81,11 +81,13 @@ void VoidRenderer::Draw()
             RenderComparison(m_RenderMatrix, m_CompareMode);
         }
 
+        RenderGuide(m_RenderMatrix);
         glUseProgram(0);
     }
     else
     {
         RenderBg();
+        RenderGuide(m_RenderMatrix);
         glUseProgram(0);
     }
 }
@@ -487,6 +489,12 @@ void VoidRenderer::SetChannelMode(int mode)
 void VoidRenderer::SetPeelFactor(float factor)
 {
     ResetPeelFactor(factor);
+    update();
+}
+
+void VoidRenderer::SetViewerGuides(Renderer::ViewerGuides* guides)
+{
+    ResetGuides(guides);
     update();
 }
 
