@@ -69,11 +69,13 @@ signals:
 
 private:
     QVBoxLayout* m_Layout;
+    QGridLayout* m_GuideGrid;
 
     Renderer::ViewerGuides& m_Guides;
     QCheckBox* m_TitleSafe;
     QCheckBox* m_ActionSafe;
     QSlider* m_OpacitySlider;
+    QSlider* m_GridOpacitySlider;
     ColorSelectionButton* m_GuideColorButton;
     ColorSelectionButton* m_TitleSafeColorButton;
     ColorSelectionButton* m_ActionSafeColorButton;
@@ -81,6 +83,8 @@ private:
 private:
     void Build();
     void Setup();
+    void SetupGuides();
+    void ResetGuides();
     QColor ToQColor(const glm::vec3& color) const;
     glm::vec3 ToVec3Color(const QColor& color) const;
 };

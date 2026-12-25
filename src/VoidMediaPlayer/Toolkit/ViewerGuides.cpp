@@ -122,9 +122,117 @@ ViewerGuidesSelector::~ViewerGuidesSelector()
 void ViewerGuidesSelector::Build()
 {
     m_Layout = new QVBoxLayout(this);
+    m_GuideGrid = new QGridLayout;
 
-    QGridLayout* grid = new QGridLayout;
+    SetupGuides();
 
+    /// Basic Components
+    QHBoxLayout* safeLayout = new QHBoxLayout;
+
+    m_TitleSafe = new QCheckBox("Title Safe", this);
+    m_ActionSafe = new QCheckBox("Action Safe", this);
+
+    safeLayout->addWidget(m_TitleSafe);
+    safeLayout->addWidget(m_ActionSafe);
+
+    QGridLayout* opacityLayout = new QGridLayout;
+    m_OpacitySlider = new QSlider(Qt::Horizontal, this);
+
+    opacityLayout->addWidget(new QLabel("External Opacity", this), 0, 0);
+    opacityLayout->addWidget(m_OpacitySlider, 0, 1, 1, -1);
+
+    m_GridOpacitySlider = new QSlider(Qt::Horizontal, this);
+
+    opacityLayout->addWidget(new QLabel("Line Opacity", this), 1, 0);
+    opacityLayout->addWidget(m_GridOpacitySlider, 1, 1, 1, -1);
+
+    QHBoxLayout* colorLayout = new QHBoxLayout;
+
+    m_GuideColorButton = new ColorSelectionButton;
+    m_TitleSafeColorButton = new ColorSelectionButton;
+    m_ActionSafeColorButton = new ColorSelectionButton;
+
+    colorLayout->addWidget(new QLabel("Guide Color", this));
+    colorLayout->addWidget(m_GuideColorButton);
+    colorLayout->addWidget(new QLabel("Title Safe Color", this));
+    colorLayout->addWidget(m_TitleSafeColorButton);
+    colorLayout->addWidget(new QLabel("Action Safe Color", this));
+    colorLayout->addWidget(m_ActionSafeColorButton);
+
+    m_Layout->addLayout(m_GuideGrid);
+    m_Layout->addWidget(new HLine(this));
+    m_Layout->addLayout(safeLayout);
+    m_Layout->addLayout(opacityLayout);
+    m_Layout->addLayout(colorLayout);
+}
+
+void ViewerGuidesSelector::Setup()
+{
+    for (auto*& w : findChildren<GuideSwitch*>())
+    {
+        auto it = std::find(m_Guides.guides.begin(), m_Guides.guides.end(), w->Guide());
+        if (it != m_Guides.guides.end())
+            w->setChecked(true);
+    }
+
+    m_OpacitySlider->setValue(m_Guides.opacity * 100);
+    m_GridOpacitySlider->setValue(m_Guides.colorOpacity * 100);
+
+    m_TitleSafe->setChecked(m_Guides.showTitleSafe);
+    m_ActionSafe->setChecked(m_Guides.showActionSafe);
+
+    m_GuideColorButton->SetColor(ToQColor(m_Guides.color1));
+    m_GuideColorButton->setFixedSize(QSize(20, 20));
+
+    m_TitleSafeColorButton->SetColor(ToQColor(m_Guides.color2));
+    m_TitleSafeColorButton->setFixedSize(QSize(20, 20));
+
+    m_ActionSafeColorButton->SetColor(ToQColor(m_Guides.color3));
+    m_ActionSafeColorButton->setFixedSize(QSize(20, 20));
+
+    connect(m_TitleSafe, &QCheckBox::toggled, this, [this](bool checked) -> void
+    {
+        m_Guides.showTitleSafe = checked;
+        emit updated();
+    });
+    connect(m_ActionSafe, &QCheckBox::toggled, this, [this](bool checked) -> void
+    {
+        m_Guides.showActionSafe = checked;
+        emit updated();
+    });
+    connect(m_OpacitySlider, &QSlider::valueChanged, this, [this](int val) -> void
+    {
+        m_Guides.opacity = val / 100.f;
+        emit updated();
+    });
+    connect(m_GridOpacitySlider, &QSlider::valueChanged, this, [this](int val) -> void
+    {
+        m_Guides.colorOpacity = val / 100.f;
+        emit updated();
+    });
+
+    /// Color
+    connect(m_GuideColorButton, &ColorSelectionButton::colorChanged, this, [this](const QColor& color) -> void
+    {
+        m_Guides.color1 = ToVec3Color(color);
+        emit updated();
+    });
+    connect(m_TitleSafeColorButton, &ColorSelectionButton::colorChanged, this, [this](const QColor& color) -> void
+    {
+        m_Guides.color2 = ToVec3Color(color);
+        emit updated();
+    });
+    connect(m_ActionSafeColorButton, &ColorSelectionButton::colorChanged, this, [this](const QColor& color) -> void
+    {
+        m_Guides.color3 = ToVec3Color(color);
+        emit updated();
+    });
+
+    connect(EngineGlobals::GetViewerGuideRegistry(), &ViewerGuideRegistry::updated, this, &ViewerGuidesSelector::ResetGuides);
+}
+
+void ViewerGuidesSelector::SetupGuides()
+{
     std::vector<FrameGuide> guides = EngineGlobals::GetViewerGuideRegistry()->Guides();
 
     const int gcount = static_cast<int>(guides.size());
@@ -155,99 +263,22 @@ void ViewerGuidesSelector::Build()
 
         int row = i / colcount;
         int col = i % colcount;
-        grid->addWidget(s, row, col);
+        m_GuideGrid->addWidget(s, row, col);
     }
-
-    /// Basic Components
-    QHBoxLayout* safeLayout = new QHBoxLayout;
-
-    m_TitleSafe = new QCheckBox("Title Safe", this);
-    m_ActionSafe = new QCheckBox("Action Safe", this);
-
-    safeLayout->addWidget(m_TitleSafe);
-    safeLayout->addWidget(m_ActionSafe);
-
-    QHBoxLayout* opacityLayout1 = new QHBoxLayout;
-    m_OpacitySlider = new QSlider(Qt::Horizontal, this);
-
-    opacityLayout1->addWidget(new QLabel("External Opacity", this));
-    opacityLayout1->addWidget(m_OpacitySlider);
-
-    QHBoxLayout* colorLayout = new QHBoxLayout;
-
-    m_GuideColorButton = new ColorSelectionButton;
-    m_TitleSafeColorButton = new ColorSelectionButton;
-    m_ActionSafeColorButton = new ColorSelectionButton;
-
-    colorLayout->addWidget(new QLabel("Guide Color", this));
-    colorLayout->addWidget(m_GuideColorButton);
-    colorLayout->addWidget(new QLabel("Title Safe Color", this));
-    colorLayout->addWidget(m_TitleSafeColorButton);
-    colorLayout->addWidget(new QLabel("Action Safe Color", this));
-    colorLayout->addWidget(m_ActionSafeColorButton);
-
-    m_Layout->addLayout(grid);
-    m_Layout->addWidget(new HLine(this));
-    m_Layout->addLayout(safeLayout);
-    m_Layout->addLayout(opacityLayout1);
-    m_Layout->addLayout(colorLayout);
 }
 
-void ViewerGuidesSelector::Setup()
+void ViewerGuidesSelector::ResetGuides()
 {
-    for (auto*& w : findChildren<GuideSwitch*>())
+    for (auto* w : m_GuideGrid->findChildren<GuideSwitch*>())
     {
-        auto it = std::find(m_Guides.guides.begin(), m_Guides.guides.end(), w->Guide());
-        if (it != m_Guides.guides.end())
-            w->setChecked(true);
+        w->hide();
+        w->setParent(nullptr);
+        w->deleteLater();
+        delete w;
+        w = nullptr;
     }
 
-    m_OpacitySlider->setValue(m_Guides.opacity * 100);
-
-    m_TitleSafe->setChecked(m_Guides.showTitleSafe);
-    m_ActionSafe->setChecked(m_Guides.showActionSafe);
-
-    m_GuideColorButton->SetColor(ToQColor(m_Guides.color1));
-    m_GuideColorButton->setFixedSize(QSize(20, 20));
-
-    m_TitleSafeColorButton->SetColor(ToQColor(m_Guides.color2));
-    m_TitleSafeColorButton->setFixedSize(QSize(20, 20));
-
-    m_ActionSafeColorButton->SetColor(ToQColor(m_Guides.color3));
-    m_ActionSafeColorButton->setFixedSize(QSize(20, 20));
-
-    connect(m_TitleSafe, &QCheckBox::toggled, this, [this](bool checked) -> void
-    {
-        m_Guides.showTitleSafe = checked;
-        emit updated();
-    });
-    connect(m_ActionSafe, &QCheckBox::toggled, this, [this](bool checked) -> void
-    {
-        m_Guides.showActionSafe = checked;
-        emit updated();
-    });
-    connect(m_OpacitySlider, &QSlider::sliderReleased, this, [this]() -> void
-    {
-        m_Guides.opacity = m_OpacitySlider->value() / 100.f;
-        emit updated();
-    });
-
-    /// Color
-    connect(m_GuideColorButton, &ColorSelectionButton::colorChanged, this, [this](const QColor& color) -> void
-    {
-        m_Guides.color1 = ToVec3Color(color);
-        emit updated();
-    });
-    connect(m_TitleSafeColorButton, &ColorSelectionButton::colorChanged, this, [this](const QColor& color) -> void
-    {
-        m_Guides.color2 = ToVec3Color(color);
-        emit updated();
-    });
-    connect(m_ActionSafeColorButton, &ColorSelectionButton::colorChanged, this, [this](const QColor& color) -> void
-    {
-        m_Guides.color3 = ToVec3Color(color);
-        emit updated();
-    });
+    SetupGuides();
 }
 
 QColor ViewerGuidesSelector::ToQColor(const glm::vec3& color) const
