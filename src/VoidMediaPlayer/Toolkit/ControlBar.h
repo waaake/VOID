@@ -16,6 +16,7 @@
 #include "ColorController.h"
 #include "Definition.h"
 #include "ViewerController.h"
+#include "ViewerGuides.h"
 #include "VoidQExtensions/PushButton.h"
 #include "VoidQExtensions/ComboBox.h"
 
@@ -27,7 +28,6 @@ class ControlSlider : public QSlider
 
 public:
     ControlSlider(Qt::Orientation orientation, QWidget* parent = nullptr);
-    virtual ~ControlSlider();
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -65,6 +65,7 @@ signals:
     void blendModeChanged(const int);
     void annotationsToggled(const int);
     void colorDisplayChanged(const std::string&);
+    void viewerGuidesChanged(Renderer::ViewerGuides*);
 
 private: /* Members */
     /* Base Layout */
@@ -80,6 +81,7 @@ private: /* Members */
 
     /* Annotation Controller */
     HighlightToggleButton* m_AnnotationButton;
+    ViewerGuidesController* m_ViewerGuidesController;
 
     /* Viewer Buffers */
     ViewerBuffer* m_ViewerBufferA;

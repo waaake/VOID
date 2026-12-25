@@ -327,6 +327,7 @@ void Player::Connect()
     connect(m_ControlBar, &ControlBar::viewerBufferSwitched, this, &Player::ResetViewBuffer);
     connect(m_ControlBar, &ControlBar::comparisonModeChanged, this, &Player::SetComparisonMode);
     connect(m_ControlBar, &ControlBar::blendModeChanged, this, &Player::SetBlendMode);
+    connect(m_ControlBar, &ControlBar::viewerGuidesChanged, m_Renderer, &VoidRenderer::SetViewerGuides);
 
     connect(m_ColorEngine, &ColorEngine::updated, m_Renderer, &VoidRenderer::Reinit);
 

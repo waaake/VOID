@@ -13,10 +13,11 @@
 
 VOID_NAMESPACE_OPEN
 
+class ViewerGuideRegistry;
+
 class VOID_API VoidMainWindow : public BaseWindow
 {
     Q_OBJECT
-
 public:
     VoidMainWindow(QWidget* parent = nullptr);
     virtual ~VoidMainWindow();
@@ -31,6 +32,7 @@ public:
     inline Player* ActivePlayer() const { return _PlayerBridge.ActivePlayer(); }
     MetadataViewer* GetMetadataViewer() const { return dynamic_cast<MetadataViewer*>(m_WorkspaceManager->Widget(Component::MetadataViewer)); }
     SequencerTimeline* GetSequencer() const { return dynamic_cast<SequencerTimeline*>(m_WorkspaceManager->Widget(Component::Sequencer)); }
+    ViewerGuideRegistry* GetGuidesRegistry() { return m_GuidesRegistry; }
     void QueueTask(Task* task) { m_WorkspaceManager->QueueTask(task); }
     QMenuBar* MenuBar() const;
     void SwitchWorkspace(const Workspace& workspace = Workspace::PLAYBACK);
@@ -45,6 +47,7 @@ protected:
 private: /* Members */
     VoidTitleBar* m_TitleBar;
     WorkspaceManager* m_WorkspaceManager;
+    ViewerGuideRegistry* m_GuidesRegistry;
 };
 
 VOID_NAMESPACE_CLOSE

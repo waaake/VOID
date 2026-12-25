@@ -11,9 +11,11 @@
 #include "About.h"
 #include "PlayerWindow.h"
 #include "StartupWindow.h"
+#include "VoidBridge/Globals.h"
 #include "VoidIconForge/IconForge.h"
 #include "VoidMediaPlayer/Media/MediaBridge.h"
 #include "VoidMediaPlayer/Project/ProjectBridge.h"
+#include "VoidObjects/Viewer/Guides.h"
 #include "VoidPreferences/PreferencesUI.h"
 
 VOID_NAMESPACE_OPEN
@@ -24,6 +26,9 @@ VoidMainWindow::VoidMainWindow(QWidget* parent)
     setWindowTitle("VOID");
     setAttribute(Qt::WA_QuitOnClose);
 
+    m_GuidesRegistry = new ViewerGuideRegistry;
+    EngineGlobals::g_ViewerGuideRegistry = m_GuidesRegistry;
+
     Build();
     Connect();
 }
@@ -33,6 +38,10 @@ VoidMainWindow::~VoidMainWindow()
     m_WorkspaceManager->deleteLater();
     delete m_WorkspaceManager;
     m_WorkspaceManager = nullptr;
+
+    m_GuidesRegistry->deleteLater();
+    delete m_GuidesRegistry;
+    m_GuidesRegistry = nullptr;
 }
 
 QMenuBar* VoidMainWindow::MenuBar() const

@@ -11,15 +11,17 @@
 
 /* Internal */
 #include "Definition.h"
+#include "VoidBridge/Globals.h"
 #include "VoidColor/ColorEngine.h"
 #include "VoidCore/Serialization.h"
+#include "VoidEngine/Engine/Globals.h"
 #include "VoidMediaPlayer/Core/ViewerBuffer.h"
 #include "VoidMediaPlayer/Media/MediaBridge.h"
 #include "VoidMediaPlayer/Media/MetadataViewer.h"
 #include "VoidMediaPlayer/Player/PlayerBridge.h"
 #include "VoidMediaPlayer/Project/Project.h"
+#include "VoidObjects/Viewer/Guides.h"
 #include "VoidSequencer/Sequencer.h"
-#include "VoidEngine/Engine/Globals.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -56,6 +58,21 @@ void BindUi(py::module_& m)
         py::arg("action"),
         py::arg("function"),
         py::arg("shortcut") = ""
+    );
+
+    m.def(
+        "register_viewer_guide",
+        [](float w, float h, float titlesafe, float actionsafe) -> void
+        {
+            auto* registry = EngineGlobals::GetViewerGuideRegistry();
+
+            FrameGuide g({w, h}, titlesafe, actionsafe);
+            registry->Register(g);
+        },
+        py::arg("aspect_width"),
+        py::arg("aspect_height"),
+        py::arg("title_safe"),
+        py::arg("action_safe")
     );
 
     /* PlayerBridge -- PlayerController */

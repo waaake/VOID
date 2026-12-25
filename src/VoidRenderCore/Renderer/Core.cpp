@@ -24,6 +24,7 @@ void CoreRenderer::Init()
     m_GhostRenderer.Initialize();
     m_TextRenderer.Initialize();
     m_GridRenderer.Initialize();
+    m_GuidesRenderer.Initialize();
 }
 
 void CoreRenderer::ReinitShaders()

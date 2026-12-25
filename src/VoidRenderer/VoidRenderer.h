@@ -74,6 +74,7 @@ public:
 
     // float PeelFactor() const { return CoreRenderer::PeelFactor(); }
     void SetPeelFactor(float factor);
+    void SetViewerGuides(Renderer::ViewerGuides* guides);
 
     void Reinit();
 

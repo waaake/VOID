@@ -61,6 +61,7 @@ set(SOURCES
     Toolkit/ImageToolbar.cpp
     Toolkit/LayerController.cpp
     Toolkit/ViewerController.cpp
+    Toolkit/ViewerGuides.cpp
 
     # Player Widgets
     Widgets/OverlayWidget.cpp

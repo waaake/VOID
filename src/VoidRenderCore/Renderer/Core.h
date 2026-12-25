@@ -14,6 +14,7 @@
 /* Internal */
 #include "Definition.h"
 #include "Image.h"
+#include "FrameGuide.h"
 #include "Types.h"
 #include "VoidRenderCore/Internal/RenderTypes.h"
 #include "VoidRenderCore/Layers/BackgroundRenderLayer.h"
@@ -24,6 +25,7 @@
 #include "VoidRenderCore/Layers/TextRenderLayer.h"
 #include "VoidRenderCore/Layers/GridRenderLayer.h"
 #include "VoidRenderCore/Layers/GhostStrokeRenderLayer.h"
+#include "VoidRenderCore/Layers/ViewerGuideRenderLayer.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -47,6 +49,7 @@ public:
     void RenderAnnotations(const Renderer::RenderMatrix&);
     void RenderGhosts(const Renderer::RenderMatrix& rm) { m_GhostRenderer.Render(rm); }
     void RenderOrnaments(const Renderer::RenderMatrix&);
+    void RenderGuide(const Renderer::RenderMatrix& rm) { m_GuidesRenderer.Render(rm); }
 
 protected:
     glm::mat4 ModelViewProjectionMat(FloatImage& image, float w, float h, float zoom, const glm::vec2& pan) const;
@@ -101,6 +104,7 @@ protected:
     void ResetPeelFactor(float f) { m_CmpRenderer.SetPeelFactor(f); }
     void ResetGridRows(int rows) { m_GridRenderer.SetRows(rows); }
     void ResetGridColumns(int cols) { m_GridRenderer.SetColumns(cols); }
+    void ResetGuides(Renderer::ViewerGuides* guides) { m_GuidesRenderer.Reset(guides); }
 
 private:
     BackgroundRenderLayer m_BgRenderer;
@@ -111,6 +115,7 @@ private:
     GhostStrokeRenderLayer m_GhostRenderer;
     TextAnnotationsRenderLayer m_TextRenderer;
     GridRenderLayer m_GridRenderer;
+    ViewerGuideRenderLayer m_GuidesRenderer;
 
 private:
     bool InitEngine();
