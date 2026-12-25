@@ -89,7 +89,7 @@ void main() {
         if (on_boundary(p, ax, ay, line_x, line_y))
         {
             color = u_color2.rgb;
-            alpha = 1.0;
+            alpha = u_color2.a;
         }
     }
 
@@ -102,7 +102,7 @@ void main() {
         if (on_boundary(p, tx, ty, line_x, line_y))
         {
             color = u_color3.rgb;
-            alpha = 1.0;
+            alpha = u_color3.a;
         }
     }
 
