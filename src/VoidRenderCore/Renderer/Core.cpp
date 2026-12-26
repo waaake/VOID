@@ -66,6 +66,20 @@ glm::mat4 CoreRenderer::ModelViewProjectionMat(FloatImage& image, float w, float
     return model * projection; // * unity view i.e. glm::mat4(1.f)
 }
 
+glm::mat4 CoreRenderer::ModelViewProjectionMat(FloatImage& image, const glm::vec2& resolution, const glm::vec2& pan, float zoom) const
+{
+    const float aspect = resolution.x / resolution.y;
+    const float imgaspect = image->Aspect();
+
+    const glm::vec2 scale = (imgaspect > aspect) ? glm::vec2(1.f, aspect / imgaspect) : glm::vec2(imgaspect / aspect, 1.f);
+    glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(pan, 0.f));
+
+    model = glm::scale(model, glm::vec3(scale.x * zoom, scale.y * zoom, 1.f));
+    const glm::mat4 projection = glm::ortho(-1.f, 1.f, -1.f, 1.f);
+
+    return model * projection; // * unity view i.e. glm::mat4(1.f)
+}
+
 void CoreRenderer::Push(const Renderer::SharedAnnotation& annotation)
 {
     m_StrokeRenderer.SetAnnotation(annotation);

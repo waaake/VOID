@@ -96,7 +96,7 @@ void StrokeRenderLayer::Initialize()
 
 void StrokeRenderLayer::Render(const Renderer::RenderMatrix& rm)
 {
-    m_Projection = rm.projectionA;
+    m_Projection = rm.projections[0];
     if (PreDraw())
         Draw();
 

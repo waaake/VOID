@@ -52,7 +52,7 @@ public:
     void Render(const Renderer::RenderMatrix& rm);
 
 private: /* Members */
-    glm::mat4 m_Projection;
+    glm::mat4 m_Projections[2];
     Shader::ImageUniforms<2> m_Uniforms;
     Shader::BufferDesc m_BufferDesc[2];
 

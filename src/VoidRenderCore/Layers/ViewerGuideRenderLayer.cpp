@@ -35,9 +35,7 @@ void ViewerGuideRenderLayer::Initialize()
 
 void ViewerGuideRenderLayer::Render(const Renderer::RenderMatrix& rm)
 {
-    m_Resolution.x = rm.width;
-    m_Resolution.y = rm.height;
-
+    m_Resolution = rm.viewRes;
     if (PreDraw())
         Draw();
     PostDraw();

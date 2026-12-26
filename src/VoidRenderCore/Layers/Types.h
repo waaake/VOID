@@ -47,11 +47,16 @@ inline constexpr const char* u_title_safe       = "u_title_safe";
 inline constexpr const char* u_show_action_safe = "u_show_action_safe";
 inline constexpr const char* u_show_title_safe  = "u_show_title_safe";
 
+inline constexpr const char* u_projection_a     = "u_projection_a";
+inline constexpr const char* u_tex_mode         = "u_tex_mode";
+
 template <int _TexCount = 1>
 struct ImageUniforms
 {
     int projection[_TexCount];
     int texture[_TexCount];
+
+    int texmode;
 
     // Image props
     int exposure;

@@ -53,6 +53,7 @@ public:
 
 protected:
     glm::mat4 ModelViewProjectionMat(FloatImage& image, float w, float h, float zoom, const glm::vec2& pan) const;
+    glm::mat4 ModelViewProjectionMat(FloatImage& image, const glm::vec2& resolution, const glm::vec2& pan, float zoom) const;
     void Push(const std::vector<FloatImage>& images) { m_GridRenderer.SetImages(images); }
     void Push(const Renderer::SharedAnnotation& annotation);
     void Push(const Renderer::SharedAnnotationGhosts& ghosts) { m_GhostRenderer.Set(ghosts); }

@@ -143,11 +143,6 @@ private: /* Methods */
     }
 
     /**
-     * Calculates the ModelViewProjection Matrix for the Image Texture
-     */
-    // void CalculateModelViewProjection();
-
-    /**
      * @brief Applies inverse Projection tranformation to the Normalized x, y position
      * for the mouse to represent a point accurately in 2D world irrespective of the zoom
      * 

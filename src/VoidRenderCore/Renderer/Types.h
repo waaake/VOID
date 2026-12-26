@@ -6,6 +6,7 @@
 
 /* GLM */
 #include <glm/mat4x4.hpp>
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
 /* Internal */
@@ -17,29 +18,26 @@ namespace Renderer {
 
 struct RenderMatrix
 {
-    glm::mat4 projectionA;
-    glm::mat4 projectionB;
+    glm::mat4 projections[2];
+    glm::vec2 imageRes[2];
+    glm::vec2 viewRes;
 
-    float width;
-    float height;
-    float imageWidth;
-    float imageHeight;
     float pixelAspect;
 
     constexpr RenderMatrix()
-        : width(0.f), height(0.f), imageWidth(0.f), imageHeight(0.f), pixelAspect(1.f) {}
+        : pixelAspect(1.f) {}
 
-    constexpr RenderMatrix(const glm::mat4& proj, float w, float h)
-        : RenderMatrix(proj, proj, w, h, 0.f, 0.f, 1.f) {}
+    constexpr RenderMatrix(const glm::mat4& proj, glm::vec2& res, glm::vec2& a)
+        : RenderMatrix(proj, proj, res, a, a, 1.f) {}
 
-    constexpr RenderMatrix(const glm::mat4& proj, float w, float h, float imw, float imh)
-        : RenderMatrix(proj, proj, w, h, imw, imh, 1.f) {}
+    constexpr RenderMatrix(const glm::mat4& proj, glm::vec2& res, glm::vec2& a, glm::vec2& b)
+        : RenderMatrix(proj, proj, res, a, b, 1.f) {}
 
-    constexpr RenderMatrix(const glm::mat4& a, const glm::mat4 b, float w, float h, float imw, float imh, float pa)
-        : projectionA(a), projectionB(b), width(w), height(h), imageWidth(imw), imageHeight(imh), pixelAspect(pa) {}
+    constexpr RenderMatrix(const glm::mat4& a, const glm::mat4 b, glm::vec2& res, glm::vec2& ima, glm::vec2& imb, float pa)
+        : projections{a , b}, viewRes(res), imageRes{ima, imb}, pixelAspect(pa) {}
 
-    inline float ViewAspect() const { return (width / (height ? height : 1.f)); }
-    inline float ImageAspect() const { return (imageWidth / (imageHeight ? imageHeight : 1.f)) * pixelAspect; }
+    inline float ViewAspect() const { return (viewRes.x / (viewRes.y ? viewRes.y : 1.f)); }
+    inline float ImageAspect() const { return (imageRes[0].x / (imageRes[0].y ? imageRes[0].y : 1.f)) * pixelAspect; }
 };
 
 struct RenderBackground
