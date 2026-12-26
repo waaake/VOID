@@ -18,11 +18,9 @@ namespace Renderer {
 
 struct RenderMatrix
 {
-    glm::mat4 projectionA;
-    glm::mat4 projectionB;
-
-    glm::vec2 resolution;
+    glm::mat4 projections[2];
     glm::vec2 imageRes[2];
+    glm::vec2 viewRes;
 
     float pixelAspect;
 
@@ -36,9 +34,9 @@ struct RenderMatrix
         : RenderMatrix(proj, proj, res, a, b, 1.f) {}
 
     constexpr RenderMatrix(const glm::mat4& a, const glm::mat4 b, glm::vec2& res, glm::vec2& ima, glm::vec2& imb, float pa)
-        : projectionA(a), projectionB(b), resolution(res), imageRes{ima, imb}, pixelAspect(pa) {}
+        : projections{a , b}, viewRes(res), imageRes{ima, imb}, pixelAspect(pa) {}
 
-    inline float ViewAspect() const { return (resolution.x / (resolution.y ? resolution.y : 1.f)); }
+    inline float ViewAspect() const { return (viewRes.x / (viewRes.y ? viewRes.y : 1.f)); }
     inline float ImageAspect() const { return (imageRes[0].x / (imageRes[0].y ? imageRes[0].y : 1.f)) * pixelAspect; }
 };
 
