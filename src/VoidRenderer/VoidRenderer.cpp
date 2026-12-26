@@ -60,11 +60,8 @@ void VoidRenderer::Draw()
 
     if (m_ImageA && !m_ImageA->Empty())
     {
-        m_RenderMatrix.imageWidth   = m_ImageA->width;
-        m_RenderMatrix.imageHeight  = m_ImageA->height;
-        m_RenderMatrix.pixelAspect  = m_ImageA->pixaspect;
-        m_RenderMatrix.projectionA  = ModelViewProjectionMat(m_ImageA, width() * WidthDivisor(), height() * HeightDivisor(), m_ZoomFactor, m_Pan);
-        m_InverseProjection         = glm::inverse(m_RenderMatrix.projectionA);
+        m_RenderMatrix.projections[0]   = ModelViewProjectionMat(m_ImageA, m_RenderMatrix.viewRes, m_Pan, m_ZoomFactor);
+        m_InverseProjection             = glm::inverse(m_RenderMatrix.projections[0]);
 
         // Render Layers
         if (m_CompareMode == ComparisonMode::NONE)
@@ -78,6 +75,9 @@ void VoidRenderer::Draw()
         }
         else
         {
+            if (m_ImageB)
+                m_RenderMatrix.projections[1] = ModelViewProjectionMat(m_ImageB, m_RenderMatrix.viewRes, m_Pan, m_ZoomFactor);
+
             RenderComparison(m_RenderMatrix, m_CompareMode);
         }
 
@@ -94,8 +94,7 @@ void VoidRenderer::Draw()
 
 void VoidRenderer::Resized(int w, int h)
 {
-    m_RenderMatrix.width    = static_cast<float>(w);
-    m_RenderMatrix.height   = static_cast<float>(h);
+    m_RenderMatrix.viewRes = glm::vec2(static_cast<float>(w), static_cast<float>(h));
 }
 
 void VoidRenderer::mousePressEvent(QMouseEvent* event)
@@ -318,7 +317,11 @@ void VoidRenderer::Render(const FloatImage& image)
     m_CompareMode = ComparisonMode::NONE;
 
     if (m_ImageA)
+    {
         m_RenderStatus->SetRenderResolution(m_ImageA->width, m_ImageA->height);
+        m_RenderMatrix.imageRes[0] = glm::vec2(static_cast<float>(m_ImageA->width), static_cast<float>(m_ImageA->height));
+        m_RenderMatrix.pixelAspect = m_ImageA->pixaspect;
+    }
 
     RemoveAnnotation();
     Push(image);
@@ -334,7 +337,11 @@ void VoidRenderer::Render(const FloatImage& image, const SharedAnnotation& annot
     m_CompareMode = ComparisonMode::NONE;
 
     if (m_ImageA)
+    {
         m_RenderStatus->SetRenderResolution(m_ImageA->width, m_ImageA->height);
+        m_RenderMatrix.imageRes[0] = glm::vec2(static_cast<float>(m_ImageA->width), static_cast<float>(m_ImageA->height));
+        m_RenderMatrix.pixelAspect = m_ImageA->pixaspect;
+    }
 
     SetAnnotation(annotation);
     Push(image);
@@ -351,7 +358,11 @@ void VoidRenderer::Render(const FloatImage& image, const SharedAnnotation& annot
     m_CompareMode = ComparisonMode::NONE;
 
     if (m_ImageA)
+    {
         m_RenderStatus->SetRenderResolution(m_ImageA->width, m_ImageA->height);
+        m_RenderMatrix.imageRes[0] = glm::vec2(static_cast<float>(m_ImageA->width), static_cast<float>(m_ImageA->height));
+        m_RenderMatrix.pixelAspect = m_ImageA->pixaspect;
+    }
 
     SetAnnotation(annotation);
     Push(image);
@@ -370,7 +381,14 @@ void VoidRenderer::Compare(const FloatImage& a, const FloatImage& b, const Compa
 
     // SetMessage("");
     if (m_ImageA)
+    {
         m_RenderStatus->SetRenderResolution(m_ImageA->width, m_ImageA->height);
+        m_RenderMatrix.imageRes[0] = glm::vec2(static_cast<float>(m_ImageA->width), static_cast<float>(m_ImageA->height));
+        m_RenderMatrix.pixelAspect = m_ImageA->pixaspect;
+    }
+
+    if (m_ImageB)
+        m_RenderMatrix.imageRes[1]      = glm::vec2(static_cast<float>(m_ImageB->width), static_cast<float>(m_ImageB->height));
 
     Push(a, b, comparison, blend);
 
@@ -503,15 +521,6 @@ void VoidRenderer::Reinit()
     ReinitShaders();
     update();
 }
-
-// void VoidRenderer::CalculateModelViewProjection()
-// {
-//     if (!m_ImageA || m_ImageA->Empty())
-//         return;
-
-//     m_VProjection = ModelViewProjectionMat(m_ImageA, width() * WidthDivisor(), height() * HeightDivisor(), m_ZoomFactor, m_Pan);
-//     m_InverseProjection = glm::inverse(m_VProjection);
-// }
 
 void VoidRenderer::ReloadTextures()
 {
