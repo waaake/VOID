@@ -141,7 +141,7 @@ void GridRenderLayer::Render(const Renderer::RenderMatrix& rm)
 {
     m_Shader.Bind();
 
-    const float viewAspect = rm.width / rm.height;
+    const float viewAspect = rm.ViewAspect();
     const float cellWidth = m_CellWidth * viewAspect;
 
     glBindVertexArray(m_VAO);
