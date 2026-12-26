@@ -15,11 +15,11 @@ inline constexpr std::string_view s_VertexShaderSrc = R"(
 layout (location = 0) in vec2 position;
 layout (location = 1) in vec2 v_TexCoord;
 
-uniform mat4 uMVP;
+uniform mat4 u_projection_a;
 out vec2 TexCoord;
 
 void main() {
-    gl_Position = uMVP * vec4(position, 0.0, 1.0);
+    gl_Position = u_projection_a * vec4(position, 0.0, 1.0);
     TexCoord = v_TexCoord;
 }
 )";
@@ -48,117 +48,32 @@ uniform int blendMode;
 
 // Swipe
 uniform float swipeX;
-
-// Onion Skin
 uniform float peelFactor;
 
-// Input Colorspace
-// uniform int inputColorSpaceA;
-// uniform int inputColorSpaceB;
-
-float Rec709ToLinear(float value)
-{
-    return (value <= 0.081) ? value / 4.5 : pow((value + 0.099) / 1.099, 1.0 / 0.45);
-}
-
-float SRGBToLinear(float value)
-{
-    return (value <= 0.04045) ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4);
-}
-
-float LogCToLinear(float value)
-{
-    // Defined Constants
-    float cut = 0.149;
-    float offset = 0.385;
-    float gain = 5.555556;
-    float linearOffset = 0.0928;
-    float slope = 5.367655;
-
-    return (value < cut) ? ( value - linearOffset ) / slope : (pow(10.f, (value - offset)) - 1) / gain;
-}
-
-vec3 inverseRec709(vec3 c)
-{
-    vec3 linear;
-
-    linear.r = Rec709ToLinear(c.r);
-    linear.g = Rec709ToLinear(c.g);
-    linear.b = Rec709ToLinear(c.b);
-
-    return linear;
-}
-
-vec3 inverseSRGB(vec3 c)
-{
-    vec3 linear;
-
-    linear.r = SRGBToLinear(c.r);
-    linear.g = SRGBToLinear(c.g);
-    linear.b = SRGBToLinear(c.b);
-
-    return linear;
-}
-
-vec3 inverseLogC(vec3 c)
-{
-    vec3 linear;
-
-    linear.r = LogCToLinear(c.r);
-    linear.g = LogCToLinear(c.g);
-    linear.b = LogCToLinear(c.b);
-
-    return linear;
-}
-
-// Converts into Linear Colorspace from the input colorspace
-// Returns the converted vec4 color
-vec4 Linearize(vec4 color, int colorspace)
-{
-    // No Conversion as the Colorspace is already Linear
-    if (colorspace == 0)                                    // Linear
-        return color;
-    else if (colorspace == 1)                               // Rec.709
-        return vec4(inverseRec709(color.rgb), color.a);
-    else if (colorspace == 2)                               // standard RGB
-        return vec4(inverseSRGB(color.rgb), color.a);
-    else if (colorspace == 4)                               // LogC
-        return vec4(inverseLogC(color.rgb), color.a);
-
-    // Default
-    return color;
-}
+uniform int u_tex_mode;
 
 // OCIO SHADER PLACEHOLDER //
 
 void main() {
     // Out Color
-    vec4 color = vec4(1.f);
-
-    // Texture pixel values from the buffers
-    // Ensure we have linear output depending on the input colorspaces for each of the texture
-    // Linearize not needed anymore as VOID now ensures the image data to the shader is in Linear working space
-    // vec4 colorA = Linearize(texture(uTexture, TexCoord), inputColorSpaceA);
-    // vec4 colorB = Linearize(texture(uTextureB, TexCoord), inputColorSpaceB);
-    vec4 colorA = texture(uTexture, TexCoord);
-    vec4 colorB = texture(uTextureB, TexCoord);
+    vec4 color = vec4(0.f);
 
     // Clamped swipe to Texture Coordinates
     float swipe = clamp(swipeX, 0.0, 1.0);
 
-    // The Comparison mode Decides if we're displaying A Buffer or B or a Swipe Comparison
-    // 0 indicates No Comparison (OFF state for Compare Mode)
-    // 1 indicates Wipe (The swipe determines what pixels to read from A and what from B)
-    // 2 indicates Stack (full pixels be it from A or B)
-    // 3 indicates Horizontal Stacking ([Texture A] [Texture B])
-    // 4 indicates Vertical Stacking
-    // ( [Texture A]
-    //   [Texture B] )
+    vec4 colorA = vec4(0.0);
+    vec4 colorB = vec4(0.0);
+
+    if (u_tex_mode == 0)
+        colorA = texture(uTexture, TexCoord);
+    else
+        colorB = texture(uTextureB, TexCoord);
+
     if (comparisonMode == 0)
     {
-        // The Color will always be the Primary Buffer (A or B in renderer terms)
         color = colorA;
     }
+
     else if (comparisonMode == 1)
     {
         // Outcolor considers blend mode
@@ -207,61 +122,6 @@ void main() {
                 color = colorA; 
         }
     }
-    else if (comparisonMode == 3)
-    {
-        // Outcolor uses both textures (Left side is Texture A | Right Side is Texture B)
-        // Split by half (0.5)
-        if (TexCoord.x < 0.5)
-        {
-            // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
-            // [0.0, 0.5] when multiplied gives [0.0 - 1.0]
-            vec2 texCoordA = vec2(TexCoord.x * 2.0, TexCoord.y);
-
-            // Fetch the color from the calculated Texture Coordinate
-            // Not needed anymore as VOID now ensures the image data to the shader is in Linear working space
-            // color = Linearize(texture(uTexture, texCoordA), inputColorSpaceA);
-            color = texture(uTexture, texCoordA);
-        }
-        else
-        {
-            // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
-            // [0.5, 1.0] when multiplied gives [0.0 - 1.0] effectively covering entire device coordinates
-            vec2 texCoordB = vec2((TexCoord.x - 0.5) * 2.0, TexCoord.y);
-
-            // Fetch the color from the calculated Texture Coordinate
-            // Not needed anymore as VOID now ensures the image data to the shader is in Linear working space
-            // color = Linearize(texture(uTextureB, texCoordB), inputColorSpaceB);
-            color = texture(uTextureB, texCoordB);
-        }
-    }
-    else
-    {
-        // Outcolor uses both textures (Top is Texture A | Bottom is Texture B)
-        // Split Height by half (0.5)
-        if (TexCoord.y < 0.5)
-        {
-            // The Top Half of the screen
-            // When Multiplied gives the y range as [0.0 - 1.0]
-            vec2 texCoordA = vec2(TexCoord.x, TexCoord.y * 2.0);
-
-            // Not needed anymore as VOID now ensures the image data to the shader is in Linear working space
-            // color = Linearize(texture(uTexture, texCoordA), inputColorSpaceA);
-            color = texture(uTexture, texCoordA);
-        }
-        else
-        {   
-            // The Bottom Half of the screen
-            // When Multiplied gives the y range as [0.0 - 1.0]
-            vec2 texCoordB = vec2(TexCoord.x, (TexCoord.y - 0.5) * 2.0);
-
-            // Not needed anymore as VOID now ensures the image data to the shader is in Linear working space
-            // color = Linearize(texture(uTextureB, texCoordB), inputColorSpaceB);
-            color = texture(uTextureB, texCoordB);
-        }
-    }
-
-    // By Now we know the pixel color which will be finally rendered
-    // Next are the adjustments for exposure and color
 
     // Once the pixel is converted to linear color space
     // Add the viewer transform to that linear pixel
