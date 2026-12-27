@@ -122,6 +122,44 @@ void main() {
                 color = colorA; 
         }
     }
+    else if (comparisonMode == 3)
+    {
+        // Outcolor uses both textures (Left side is Texture A | Right Side is Texture B)
+        // Split by half (0.5)
+        if (TexCoord.x < 0.5 && u_tex_mode == 0)
+        {
+            // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
+            // [0.0, 0.5] when multiplied gives [0.0 - 1.0]
+            vec2 texCoordA = vec2(TexCoord.x * 2.0, TexCoord.y);
+            color = texture(uTexture, texCoordA);
+        }
+        else if (TexCoord.x >= 0.5 && u_tex_mode == 1)
+        {
+            // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
+            // [0.5, 1.0] when multiplied gives [0.0 - 1.0] effectively covering entire device coordinates
+            vec2 texCoordB = vec2((TexCoord.x - 0.5) * 2.0, TexCoord.y);
+            color = texture(uTextureB, texCoordB);
+        }
+    }
+    else
+    {
+        // Outcolor uses both textures (Top is Texture A | Bottom is Texture B)
+        // Split Height by half (0.5)
+        if (TexCoord.y < 0.5 && u_tex_mode == 0)
+        {
+            // The Top Half of the screen
+            // When Multiplied gives the y range as [0.0 - 1.0]
+            vec2 texCoordA = vec2(TexCoord.x, TexCoord.y * 2.0);
+            color = texture(uTexture, texCoordA);
+        }
+        else if (TexCoord.y >= 0.5 && u_tex_mode == 1)
+        {   
+            // The Bottom Half of the screen
+            // When Multiplied gives the y range as [0.0 - 1.0]
+            vec2 texCoordB = vec2(TexCoord.x, (TexCoord.y - 0.5) * 2.0);
+            color = texture(uTextureB, texCoordB);
+        }
+    }
 
     // Once the pixel is converted to linear color space
     // Add the viewer transform to that linear pixel
