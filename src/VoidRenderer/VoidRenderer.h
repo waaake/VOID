@@ -128,21 +128,6 @@ private: /* Members */
 
 private: /* Methods */
     /**
-     * Based on the Comparison Mode this returns the factor with which the width of the view is divided
-     * to get the correct aspect for the Rendering of the texture
-     * This is needed for Horizontal and Vertical Comparisons to retain the aspect when two (or more) textures
-     * are simultaneously played
-     */
-    inline float WidthDivisor() const
-    {
-        return (m_CompareMode == ComparisonMode::HORIZONTAL) ? 0.5f : 1.f;
-    }
-    inline float HeightDivisor() const
-    {
-        return (m_CompareMode == ComparisonMode::VERTICAL) ? 0.5f : 1.f;
-    }
-
-    /**
      * @brief Applies inverse Projection tranformation to the Normalized x, y position
      * for the mouse to represent a point accurately in 2D world irrespective of the zoom
      * 

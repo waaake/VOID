@@ -60,7 +60,10 @@ void VoidRenderer::Draw()
 
     if (m_ImageA && !m_ImageA->Empty())
     {
-        m_RenderMatrix.projections[0]   = ModelViewProjectionMat(m_ImageA, m_RenderMatrix.viewRes, m_Pan, m_ZoomFactor);
+        const float w = m_CompareMode == ComparisonMode::HORIZONTAL ? width() * 0.5f : width();
+        const float h = m_CompareMode == ComparisonMode::VERTICAL ? height() * 0.5f : height();
+
+        m_RenderMatrix.projections[0]   = ModelViewProjectionMat(m_ImageA, w, h, m_ZoomFactor, m_Pan);
         m_InverseProjection             = glm::inverse(m_RenderMatrix.projections[0]);
 
         // Render Layers
@@ -76,7 +79,7 @@ void VoidRenderer::Draw()
         else
         {
             if (m_ImageB)
-                m_RenderMatrix.projections[1] = ModelViewProjectionMat(m_ImageB, m_RenderMatrix.viewRes, m_Pan, m_ZoomFactor);
+                m_RenderMatrix.projections[1] = ModelViewProjectionMat(m_ImageB, w, h, m_ZoomFactor, m_Pan);
 
             RenderComparison(m_RenderMatrix, m_CompareMode);
         }
