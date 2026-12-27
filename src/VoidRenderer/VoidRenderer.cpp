@@ -64,7 +64,7 @@ void VoidRenderer::Draw()
         const float h = m_CompareMode == ComparisonMode::VERTICAL ? height() * 0.5f : height();
 
         m_RenderMatrix.projections[0]   = ModelViewProjectionMat(m_ImageA, w, h, m_ZoomFactor, m_Pan);
-        m_InverseProjection             = glm::inverse(m_RenderMatrix.projections[0]);
+        m_RenderMatrix.inversions[0]    = glm::inverse(m_RenderMatrix.projections[0]);
 
         // Render Layers
         if (m_CompareMode == ComparisonMode::NONE)
@@ -79,7 +79,10 @@ void VoidRenderer::Draw()
         else
         {
             if (m_ImageB)
-                m_RenderMatrix.projections[1] = ModelViewProjectionMat(m_ImageB, w, h, m_ZoomFactor, m_Pan);
+            {
+                m_RenderMatrix.projections[1]   = ModelViewProjectionMat(m_ImageB, w, h, m_ZoomFactor, m_Pan);
+                m_RenderMatrix.inversions[1]    = glm::inverse(m_RenderMatrix.projections[1]);
+            }
 
             RenderComparison(m_RenderMatrix, m_CompareMode);
         }
@@ -112,7 +115,7 @@ void VoidRenderer::mousePressEvent(QMouseEvent* event)
 
     if (m_CompareMode == ComparisonMode::WIPE)
     {
-        const float swipex = (SwipeX() + m_SwipeOffet) * width();
+        const float swipex = SwipeX() * width();
         if (std::abs(m_LastMouse.x() - swipex) < 10.f)
             m_Swiping = true;
     }
@@ -122,7 +125,7 @@ void VoidRenderer::mousePressEvent(QMouseEvent* event)
         const float glX = ((m_LastMouse.x() / float(width())) * 2.f) - 1.f;
         const float glY = 1.f - (m_LastMouse.y() / float(height()) * 2.f);
 
-        const glm::vec2 p = InverseWorldPoint({glX, glY});
+        const glm::vec2 p = InverseWorldPoint(m_RenderMatrix.inversions[0], {glX, glY});
         if (m_DrawType == DrawType::BRUSH)
         {
             EnsureHasAnnotation();
@@ -170,12 +173,12 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
 
         if (m_DrawType == DrawType::BRUSH)
         {
-            DrawPoint(InverseWorldPoint({glX, glY}));
+            DrawPoint(InverseWorldPoint(m_RenderMatrix.inversions[0], {glX, glY}));
             update();
         }
         else if (m_DrawType == DrawType::ERASER)
         {
-            EraseStroke(InverseWorldPoint({glX, glY}));
+            EraseStroke(InverseWorldPoint(m_RenderMatrix.inversions[0], {glX, glY}));
             update();
         }
         return;
@@ -183,7 +186,7 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
 
     if (m_CompareMode == ComparisonMode::WIPE)
     {
-        const float swipex = (SwipeX() + m_SwipeOffet) * width();
+        const float swipex = SwipeX();
         if (std::abs(x - swipex) < 10.f)
             setCursor(Qt::SizeHorCursor);
         else
@@ -191,7 +194,7 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
 
         if (m_Swiping)
         {
-            SetSwipeX(std::clamp(x / float(width()), 0.f, 1.f));
+            SetSwipeX(x);
             update();
             return;
         }

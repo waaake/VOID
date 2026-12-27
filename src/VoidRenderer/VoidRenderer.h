@@ -104,7 +104,6 @@ private: /* Members */
     SharedAnnotation m_Annotation;
 
     Renderer::RenderMatrix m_RenderMatrix;
-    glm::mat4 m_InverseProjection;
 
     ComparisonMode m_CompareMode;
     BlendMode m_BlendMode;
@@ -140,9 +139,9 @@ private: /* Methods */
      * 
      * @param normalized Normalized Device Converted Coordinates from the Mouse.x Mouse.y.
      */
-    inline glm::vec2 InverseWorldPoint(const glm::vec2& normalized) const
+    inline glm::vec2 InverseWorldPoint(const glm::mat4& inverse, const glm::vec2& normalized) const
     {
-        glm::vec4 worldCoord = m_InverseProjection * glm::vec4(normalized.x, normalized.y, 0.f, 1.f);
+        glm::vec4 worldCoord = inverse * glm::vec4(normalized.x, normalized.y, 0.f, 1.f);
         return glm::vec2(worldCoord.x, worldCoord.y);
     }
 
