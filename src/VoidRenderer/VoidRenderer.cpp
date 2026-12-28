@@ -115,7 +115,7 @@ void VoidRenderer::mousePressEvent(QMouseEvent* event)
 
     if (m_CompareMode == ComparisonMode::WIPE)
     {
-        const float swipex = SwipeX() * width();
+        const float swipex = SwipeX();
         if (std::abs(m_LastMouse.x() - swipex) < 10.f)
             m_Swiping = true;
     }
@@ -187,6 +187,7 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
     if (m_CompareMode == ComparisonMode::WIPE)
     {
         const float swipex = SwipeX();
+        VOID_LOG_INFO("SwipeX: {}", swipex);
         if (std::abs(x - swipex) < 10.f)
             setCursor(Qt::SizeHorCursor);
         else
