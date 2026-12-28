@@ -42,7 +42,7 @@ VoidRenderer::VoidRenderer(QWidget* parent)
 
 void VoidRenderer::Initialize()
 {
-    CoreRenderer::Init();
+    CoreRenderer::Init(&m_RenderMatrix);
     ReloadTextures();
 
     const int bg = VoidPreferences::Instance().GetSetting(Settings::Background).toInt();
@@ -53,7 +53,7 @@ void VoidRenderer::Draw()
 {
     if (m_CompareMode == ComparisonMode::GRID)
     {
-        CoreRenderer::RenderGrid(m_RenderMatrix);
+        CoreRenderer::RenderGrid();
         glUseProgram(0);
         return;
     }
@@ -69,11 +69,11 @@ void VoidRenderer::Draw()
         // Render Layers
         if (m_CompareMode == ComparisonMode::NONE)
         {
-            RenderImage(m_RenderMatrix);
+            RenderImage();
             if (m_Annotating)
             {
-                if (HasGhosts()) RenderGhosts(m_RenderMatrix);
-                if (HasAnnotation()) RenderAnnotations(m_RenderMatrix);
+                if (HasGhosts()) RenderGhosts();
+                if (HasAnnotation()) RenderAnnotations();
             }
         }
         else
@@ -84,16 +84,16 @@ void VoidRenderer::Draw()
                 m_RenderMatrix.inversions[1]    = glm::inverse(m_RenderMatrix.projections[1]);
             }
 
-            RenderComparison(m_RenderMatrix, m_CompareMode);
+            RenderComparison(m_CompareMode);
         }
 
-        RenderGuide(m_RenderMatrix);
+        RenderGuide();
         glUseProgram(0);
     }
     else
     {
         RenderBg();
-        RenderGuide(m_RenderMatrix);
+        RenderGuide();
         glUseProgram(0);
     }
 }
@@ -187,7 +187,6 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
     if (m_CompareMode == ComparisonMode::WIPE)
     {
         const float swipex = SwipeX();
-        VOID_LOG_INFO("SwipeX: {}", swipex);
         if (std::abs(x - swipex) < 10.f)
             setCursor(Qt::SizeHorCursor);
         else
