@@ -15,11 +15,13 @@ inline constexpr std::string_view s_VertexShaderSrc = R"(
 layout (location = 0) in vec2 position;
 layout (location = 1) in vec2 v_TexCoord;
 
-uniform mat4 u_projection_a;
+// uniform mat4 u_projection_a;
 out vec2 TexCoord;
 
 void main() {
-    gl_Position = u_projection_a * vec4(position, 0.0, 1.0);
+    // gl_Position = u_projection_a * vec4(position, 0.0, 1.0);
+
+    gl_Position = vec4(position, 0.0, 1.0);
     TexCoord = v_TexCoord;
 }
 )";
@@ -43,122 +45,157 @@ uniform float gain;
 uniform int channelMode;
 
 // Comparison
-uniform int comparisonMode;
-uniform int blendMode;
+uniform int u_comparison_mode;
+uniform int u_blend_mode;
 
 // Swipe
-uniform float swipeX;
-uniform float peelFactor;
+uniform float u_swipe_x;
+uniform float u_peel_factor;
 
-uniform int u_tex_mode;
+uniform mat4 u_inverse_projection_a;
+uniform mat4 u_inverse_projection_b;
+
+// float normalized_swipex(float x, mat4 inverse_projection)
+// {
+//     float ndx = x * 2.0 - 1.0;
+//     vec4 local_pos = inverse_projection * vec4(ndx, 0.0, 0.0, 1.0);
+//     return (local_pos.x / local_pos.w + 1.0) * 0.5;
+// }
+
+vec2 calculate_uv_coord(vec2 tex_coord, mat4 inverse_projection)
+{
+    // We'd want our tex coord to be in device coords
+    vec2 ndc = tex_coord * 2.0 - 1.0;
+    vec4 local_pos = inverse_projection * vec4(ndc, 0.0, 1.0);
+    return (local_pos.xy / local_pos.w + 1.0) * 0.5;
+}
+
+vec4 sample_texture(vec2 tex_coord, mat4 inverse_projection, sampler2D tex_sampler)
+{
+    vec2 uv = calculate_uv_coord(tex_coord, inverse_projection);
+    if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0))))
+    {
+        return texture(tex_sampler, uv);
+    }
+    
+    return vec4(0.0);
+}
+
+vec4 invert_add(vec4 color_a, vec4 color_b)
+{
+    // In case we don't have any alpha on the color -- it's going to be the default outcolor that we have
+    float alpha = max(color_a.a, color_b.a);
+    return vec4(clamp((1 - color_a.rgb) + color_b.rgb, 0.0, 1.0), alpha);
+}
 
 // OCIO SHADER PLACEHOLDER //
 
 void main() {
-    // Out Color
+    // Out Color -- default
     vec4 color = vec4(0.f);
 
     // Clamped swipe to Texture Coordinates
-    // float swipe = clamp(swipeX, 0.0, 1.0);
-    float swipe = swipeX;
+    float swipe = clamp(u_swipe_x, 0.0, 1.0);
 
-    vec4 colorA = vec4(0.0);
-    vec4 colorB = vec4(0.0);
-
-    if (u_tex_mode == 0)
-        colorA = texture(uTexture, TexCoord);
-    else
-        colorB = texture(uTextureB, TexCoord);
-
-    if (comparisonMode == 0)
+    if (u_comparison_mode > 2)
     {
-        color = colorA;
-    }
-
-    else if (comparisonMode == 1)
-    {
-        // Outcolor considers blend mode
-        // Two Blend Modes work with Wipe
-        switch (blendMode)
+        if (u_comparison_mode == 3)
         {
-            case 0: // A Under B
-                if (TexCoord.x < swipe)
-                    color = colorB;
-                else
-                    color = colorA;
+            // Outcolor uses both textures (Left side is Texture A | Right Side is Texture B)
+            // Split by half (0.5)
+            if (TexCoord.x < 0.5)
+            {
+                // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
+                // [0.0, 0.5] when multiplied gives [0.0 - 1.0]
+                vec2 texCoordA = vec2(TexCoord.x * 2.0, TexCoord.y);
+                color = sample_texture(texCoordA, u_inverse_projection_a, uTexture);
+            }
+            else if (TexCoord.x >= 0.5)
+            {
+                // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
+                // [0.5, 1.0] when multiplied gives [0.0 - 1.0] effectively covering entire device coordinates
+                vec2 texCoordB = vec2((TexCoord.x - 0.5) * 2.0, TexCoord.y);
+                color = sample_texture(texCoordB, u_inverse_projection_b, uTextureB);
+            }
+        }
+        else
+        {
+            // Outcolor uses both textures (Top is Texture A | Bottom is Texture B)
+            // Split Height by half (0.5)
+            if (TexCoord.y < 0.5)
+            {
+                // The Top Half of the screen
+                // When Multiplied gives the y range as [0.0 - 1.0]
+                vec2 texCoordA = vec2(TexCoord.x, TexCoord.y * 2.0);
+                color = sample_texture(texCoordA, u_inverse_projection_a, uTexture);
+            }
+            else if (TexCoord.y >= 0.5)
+            {   
+                // The Bottom Half of the screen
+                // When Multiplied gives the y range as [0.0 - 1.0]
+                vec2 texCoordB = vec2(TexCoord.x, (TexCoord.y - 0.5) * 2.0);
+                color = sample_texture(texCoordB, u_inverse_projection_b, uTextureB);
+            }
+        }
+    }
+    else
+    {
+        vec4 colorA = sample_texture(TexCoord, u_inverse_projection_a, uTexture);
+        vec4 colorB = sample_texture(TexCoord, u_inverse_projection_b, uTextureB);
     
-                break;
-            case 1: // A Over B
-            default:
-                if (TexCoord.x < swipe)
-                    color = colorA;
-                else
+        if (u_comparison_mode == 0)
+        {
+            color = colorA;
+        }
+    
+        else if (u_comparison_mode == 1)
+        {
+            // Outcolor considers blend mode
+            // Two Blend Modes work with Wipe
+            switch (u_blend_mode)
+            {
+                case 0: // A Under B
+                    if (TexCoord.x < swipe)
+                        color = colorB;
+                    else
+                        color = colorA;
+        
+                    break;
+                case 1: // A Over B
+                default:
+                    if (TexCoord.x < swipe)
+                        color = colorA;
+                    else
+                        color = colorB;
+            }
+        }
+        else if (u_comparison_mode == 2)
+        {
+            // Outcolor based on blend mode
+            switch (u_blend_mode)
+            {
+                case 0: // A Under B
                     color = colorB;
-        }
-    }
-    else if (comparisonMode == 2)
-    {
-        // Outcolor based on blend mode
-        switch (blendMode)
-        {
-            case 0: // A Under B
-                color = colorB;
-                break;
-            case 1: // A Over B
-                color = colorA;
-                break;
-            case 2: // Onion Peel
-                color = mix(colorA, colorB, peelFactor * colorB.a);
-                break;
-            case 3: // Minus
-                color = vec4(max(colorA.rgb - colorB.rgb, 0.0), 1.0);
-                break;
-            case 4: // Difference
-                color = vec4(abs(colorA.rgb - colorB.rgb), 1.0);
-                break;
-            case 5: // Invert & Add
-                color = vec4(clamp((1 - colorA.rgb) + colorB.rgb, 0.0, 1.0), 1.0);
-                break;
-            default:
-                color = colorA; 
-        }
-    }
-    else if (comparisonMode == 3)
-    {
-        // Outcolor uses both textures (Left side is Texture A | Right Side is Texture B)
-        // Split by half (0.5)
-        if (TexCoord.x < 0.5 && u_tex_mode == 0)
-        {
-            // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
-            // [0.0, 0.5] when multiplied gives [0.0 - 1.0]
-            vec2 texCoordA = vec2(TexCoord.x * 2.0, TexCoord.y);
-            color = texture(uTexture, texCoordA);
-        }
-        else if (TexCoord.x >= 0.5 && u_tex_mode == 1)
-        {
-            // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
-            // [0.5, 1.0] when multiplied gives [0.0 - 1.0] effectively covering entire device coordinates
-            vec2 texCoordB = vec2((TexCoord.x - 0.5) * 2.0, TexCoord.y);
-            color = texture(uTextureB, texCoordB);
-        }
-    }
-    else
-    {
-        // Outcolor uses both textures (Top is Texture A | Bottom is Texture B)
-        // Split Height by half (0.5)
-        if (TexCoord.y < 0.5 && u_tex_mode == 0)
-        {
-            // The Top Half of the screen
-            // When Multiplied gives the y range as [0.0 - 1.0]
-            vec2 texCoordA = vec2(TexCoord.x, TexCoord.y * 2.0);
-            color = texture(uTexture, texCoordA);
-        }
-        else if (TexCoord.y >= 0.5 && u_tex_mode == 1)
-        {   
-            // The Bottom Half of the screen
-            // When Multiplied gives the y range as [0.0 - 1.0]
-            vec2 texCoordB = vec2(TexCoord.x, (TexCoord.y - 0.5) * 2.0);
-            color = texture(uTextureB, texCoordB);
+                    break;
+                case 1: // A Over B
+                    color = colorA;
+                    break;
+                case 2: // Onion Peel
+                    color = mix(colorA, colorB, u_peel_factor * colorB.a);
+                    break;
+                case 3: // Minus
+                    color = vec4(max(colorA.rgb - colorB.rgb, 0.0), 1.0);
+                    break;
+                case 4: // Difference
+                    color = vec4(abs(colorA.rgb - colorB.rgb), 1.0);
+                    break;
+                case 5: // Invert & Add
+                    // color = vec4(clamp((1 - colorA.rgb) + colorB.rgb, 0.0, 1.0), 1.0);
+                    color = invert_add(colorA, colorB);
+                    break;
+                default:
+                    color = colorA; 
+            }
         }
     }
 
