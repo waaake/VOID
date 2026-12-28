@@ -17,7 +17,7 @@ class BackgroundRenderLayer
 public:
     BackgroundRenderLayer();
 
-    void Initialize();
+    void Initialize(Renderer::RenderMatrix* rm);
     void Reset(const Renderer::RenderBackground& bg);
     void Render();
 

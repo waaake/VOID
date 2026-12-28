@@ -32,7 +32,7 @@ public:
     GridRenderLayer();
     ~GridRenderLayer();
 
-    void Initialize();
+    void Initialize(Renderer::RenderMatrix* rm);
     void Reset();
 
     void SetImages(const std::vector<FloatImage>& images);
@@ -51,13 +51,14 @@ public:
     inline int Columns() const { return m_Columns; }
 
     void ReinitShaderProgram();
-    void Render(const Renderer::RenderMatrix& rm);
+    void Render();
 
 private: /* Members */
-    Shader::ImageUniforms<1> m_Uniforms;
     std::vector<unsigned int> m_Textures;
     std::vector<ImageData> m_TexData;
     ImageShaderProgram m_Shader;
+    Renderer::RenderMatrix* m_RenderMatrix;
+    Shader::ImageUniforms<1> m_Uniforms;
 
     /* Render Attributes affecting how the image is displayed */
     float m_Exposure;

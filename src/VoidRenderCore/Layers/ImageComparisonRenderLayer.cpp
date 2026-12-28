@@ -13,7 +13,8 @@
 VOID_NAMESPACE_OPEN
 
 ImageComparisonRenderLayer::ImageComparisonRenderLayer()
-    : m_Exposure(0.f)
+    : m_RenderMatrix(nullptr)
+    , m_Exposure(0.f)
     , m_Gamma(1.f)
     , m_Gain(1.f)
     , m_ChannelMode(5) /* RGBA */
@@ -43,9 +44,10 @@ void ImageComparisonRenderLayer::Reset()
     m_BufferDesc[1].Reset();
 }
 
-void ImageComparisonRenderLayer::Initialize()
+void ImageComparisonRenderLayer::Initialize(Renderer::RenderMatrix* rm)
 {
     Reset();
+    m_RenderMatrix = rm;
 
     m_Shader.Initialize();
     SetupBuffers();
@@ -153,11 +155,11 @@ void ImageComparisonRenderLayer::SetImageB(const FloatImage& image)
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
 }
 
-void ImageComparisonRenderLayer::Render(const Renderer::RenderMatrix& rm)
+void ImageComparisonRenderLayer::Render()
 {
-    std::memcpy(m_Projections, rm.projections, sizeof(glm::mat4) * 2);
-    std::memcpy(m_Inversions, rm.inversions, sizeof(glm::mat4) * 2);
-    m_Resolution = rm.viewRes;
+    // std::memcpy(m_Projections, rm.projections, sizeof(glm::mat4) * 2);
+    // std::memcpy(m_Inversions, rm.inversions, sizeof(glm::mat4) * 2);
+    // m_Resolution = rm.viewRes;
 
     if (PreDraw())
         Draw();
@@ -248,7 +250,7 @@ bool ImageComparisonRenderLayer::PreDraw()
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
 
-    return true;
+    return (bool)m_RenderMatrix;
 }
 
 void ImageComparisonRenderLayer::Draw()
@@ -278,16 +280,16 @@ void ImageComparisonRenderLayer::Draw()
 
 
     /// Texture A
-    m_Shader.SetUniform(m_Uniforms.projection[0], 1, false, m_Projections[0]);
+    m_Shader.SetUniform(m_Uniforms.projection[0], 1, false, m_RenderMatrix->projections[0]);
     m_Shader.SetUniform(m_Uniforms.texmode, 0);
-    m_Shader.SetUniform(m_Uniforms.swiper, NormalizedSwipex(m_Inversions[0], m_Resolution.x));
+    m_Shader.SetUniform(m_Uniforms.swiper, NormalizedSwipex(m_RenderMatrix->inversions[0], m_RenderMatrix->viewRes.x));
 
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
     /// Texture B
-    m_Shader.SetUniform(m_Uniforms.projection[0], 1, false, m_Projections[1]);
+    m_Shader.SetUniform(m_Uniforms.projection[0], 1, false, m_RenderMatrix->projections[1]);
     m_Shader.SetUniform(m_Uniforms.texmode, 1);
-    m_Shader.SetUniform(m_Uniforms.swiper, NormalizedSwipex(m_Inversions[1], m_Resolution.x));
+    m_Shader.SetUniform(m_Uniforms.swiper, NormalizedSwipex(m_RenderMatrix->inversions[1], m_RenderMatrix->viewRes.x));
 
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }

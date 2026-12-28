@@ -11,6 +11,7 @@ VOID_NAMESPACE_OPEN
 
 TextAnnotationsRenderLayer::TextAnnotationsRenderLayer()
     : m_Annotation(nullptr)
+    , m_RenderMatrix(nullptr)
     , m_VAO(0)
     , m_VBO(0)
     , m_BoxVAO(0)
@@ -168,8 +169,9 @@ void TextAnnotationsRenderLayer::SetAspect(float aspect)
     m_CaretScalex = 0.0012 / aspect;
 }
 
-void TextAnnotationsRenderLayer::Initialize()
+void TextAnnotationsRenderLayer::Initialize(Renderer::RenderMatrix* rm)
 {
+    m_RenderMatrix = rm;
     m_Shader.Initialize();
     m_BoxShader.Initialize();
 
@@ -185,10 +187,10 @@ void TextAnnotationsRenderLayer::Initialize()
     m_UBoxMax           = m_BoxShader.UniformLocation(Shader::u_max);
 }
 
-void TextAnnotationsRenderLayer::Render(const Renderer::RenderMatrix& rm)
+void TextAnnotationsRenderLayer::Render()
 {
-    m_Projection = rm.projections[0];
-    SetAspect(rm.ImageAspect());
+    /// For now we set this everything before we render, later we may look at event based handling of it...
+    SetAspect(m_RenderMatrix->ImageAspect());
 
     if (PreDraw())
         Draw();
@@ -246,12 +248,12 @@ bool TextAnnotationsRenderLayer::PreDraw()
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
 
-    return true;
+    return (bool)m_RenderMatrix;
 }
 
 void TextAnnotationsRenderLayer::Draw()
 {
-    m_Shader.SetUniform(m_UProjection, 1, false, m_Projection);
+    m_Shader.SetUniform(m_UProjection, 1, false, m_RenderMatrix->projections[0]);
     for (const Renderer::RenderText& text: m_Annotation->texts)
         DrawText(text);
 
@@ -432,7 +434,7 @@ void TextAnnotationsRenderLayer::DrawTextbox()
         a.x, b.y
     };
 
-    m_BoxShader.SetUniform(m_UBoxProjection, 1, false, m_Projection);
+    m_BoxShader.SetUniform(m_UBoxProjection, 1, false, m_RenderMatrix->projections[0]);
     m_BoxShader.SetUniform(m_UBoxMin, a.x, a.y);
     m_BoxShader.SetUniform(m_UBoxMax, b.x, b.y);
 

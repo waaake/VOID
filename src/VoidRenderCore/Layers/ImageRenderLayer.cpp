@@ -13,7 +13,8 @@
 VOID_NAMESPACE_OPEN
 
 ImageRenderLayer::ImageRenderLayer()
-    : m_Exposure(0.f)
+    : m_RenderMatrix(nullptr)
+    , m_Exposure(0.f)
     , m_Gamma(1.f)
     , m_Gain(1.f)
     , m_ChannelMode(5) /* RGBA */
@@ -35,9 +36,10 @@ void ImageRenderLayer::Reset()
     m_BufferDesc.Reset();
 }
 
-void ImageRenderLayer::Initialize()
+void ImageRenderLayer::Initialize(Renderer::RenderMatrix* rm)
 {
     Reset();
+    m_RenderMatrix = rm;
 
     m_Shader.Initialize();
     SetupBuffers();
@@ -101,9 +103,8 @@ void ImageRenderLayer::SetImage(const FloatImage& image)
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
 }
 
-void ImageRenderLayer::Render(const Renderer::RenderMatrix& rm)
+void ImageRenderLayer::Render()
 {
-    m_Projection = rm.projections[0];
     if (PreDraw())
         Draw();
     PostDraw();
@@ -181,7 +182,7 @@ void ImageRenderLayer::Draw()
     glBindTexture(GL_TEXTURE_2D, m_Texture);
     m_Shader.SetUniform(m_Uniforms.texture[0], 0);
 
-    m_Shader.SetUniform(m_Uniforms.projection[0], 1, false, m_Projection);
+    m_Shader.SetUniform(m_Uniforms.projection[0], 1, false, m_RenderMatrix->projections[0]);
 
     // Viewer properties
     m_Shader.SetUniform(m_Uniforms.exposure, m_Exposure);
@@ -189,17 +190,6 @@ void ImageRenderLayer::Draw()
     m_Shader.SetUniform(m_Uniforms.gain, m_Gain);
     m_Shader.SetUniform(m_Uniforms.channels, m_ChannelMode);
 
-    /**
-     * Draw triangles as bound in the Index buffer as defined earlier
-     *  3 ___ 2
-     *   |  /|
-     *   | / |
-     *   |/__|
-     *  0     1
-     *
-     * 0 - 1 - 2
-     * 2 - 3 - 0
-     */
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }
 

@@ -21,7 +21,7 @@ public:
     ~ImageRenderLayer();
 
     /* Sets up the Render Components (Gears) */
-    void Initialize();
+    void Initialize(Renderer::RenderMatrix* rm);
 
     void Reset();
     void SetImage(const FloatImage& image);
@@ -35,13 +35,12 @@ public:
     inline void SetChannelMode(const Renderer::ChannelMode& mode) { m_ChannelMode = static_cast<int>(mode); }
     void ReinitShaderProgram();
 
-    void Render(const Renderer::RenderMatrix& rm);
+    void Render();
 
 private: /* Members */
-    /* Projection for the Texture for the viewport */
-    glm::mat4 m_Projection;
     Shader::ImageUniforms<1> m_Uniforms;
     Shader::BufferDesc m_BufferDesc;
+    Renderer::RenderMatrix* m_RenderMatrix;
 
     /* Render Attributes affecting how the image is displayed */
     float m_Exposure;

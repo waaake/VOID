@@ -19,7 +19,7 @@ BackgroundRenderLayer::BackgroundRenderLayer()
 {
 }
 
-void BackgroundRenderLayer::Initialize()
+void BackgroundRenderLayer::Initialize(Renderer::RenderMatrix*)
 {
     m_Shader.Initialize();
     SetupBuffers();

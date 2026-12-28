@@ -19,7 +19,8 @@
 VOID_NAMESPACE_OPEN
 
 GridRenderLayer::GridRenderLayer()
-    : m_Exposure(0.f)
+    : m_RenderMatrix(nullptr)
+    , m_Exposure(0.f)
     , m_Gamma(1.f)
     , m_Gain(1.f)
     , m_ChannelMode(5) /* RGBA */
@@ -38,8 +39,9 @@ GridRenderLayer::~GridRenderLayer()
     glDeleteTextures((int)m_Textures.size(), m_Textures.data());
 }
 
-void GridRenderLayer::Initialize()
+void GridRenderLayer::Initialize(Renderer::RenderMatrix* rm)
 {
+    m_RenderMatrix = rm;
     m_Shader.Initialize();
     SetupBuffers();
 
@@ -137,11 +139,14 @@ void GridRenderLayer::ReinitShaderProgram()
     m_Uniforms.channels         = m_Shader.UniformLocation("channelMode");
 }
 
-void GridRenderLayer::Render(const Renderer::RenderMatrix& rm)
+void GridRenderLayer::Render()
 {
+    if (!m_RenderMatrix) return;
+
     m_Shader.Bind();
 
-    const float viewAspect = rm.ViewAspect();
+    /// TODO: Check if we want a full size zoom, similar to other render layers...
+    const float viewAspect = m_RenderMatrix->ViewAspect();
     const float cellWidth = m_CellWidth * viewAspect;
 
     glBindVertexArray(m_VAO);

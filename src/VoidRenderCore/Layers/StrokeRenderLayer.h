@@ -28,13 +28,12 @@ class StrokeRenderLayer
 {
 public:
     StrokeRenderLayer();
-
-    void Initialize();
+    void Initialize(Renderer::RenderMatrix* rm);
 
     void DrawPoint(const glm::vec2& point);
     void CommitStroke();
     void EraseStroke(const glm::vec2& point);
-    void Render(const Renderer::RenderMatrix& rm);
+    void Render();
 
     bool HasAnnotation() { return bool(m_Annotation); }
 
@@ -53,10 +52,10 @@ public:
     float Opacity() const { return m_Opacity; }
 
 private: /* Members */
-    glm::mat4 m_Projection;
     Renderer::SharedAnnotation m_Annotation;
     StrokeShaderProgram m_Shader;
     Shader::AnnotationUniforms m_Uniforms;
+    Renderer::RenderMatrix* m_RenderMatrix;
 
     unsigned int m_VAO;
     unsigned int m_VBO;

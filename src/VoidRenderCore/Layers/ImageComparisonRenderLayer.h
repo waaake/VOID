@@ -21,7 +21,7 @@ public:
     ImageComparisonRenderLayer();
     ~ImageComparisonRenderLayer();
 
-    void Initialize();
+    void Initialize(Renderer::RenderMatrix* rm);
 
     void Reset();
 
@@ -49,16 +49,17 @@ public:
     void SetPeelFactor(float factor) { m_PeelFactor = factor; }
 
     void ReinitShaderProgram();
-    void Render(const Renderer::RenderMatrix& rm);
+    void Render();
 
 private: /* Members */
     ImageComparisonShaderProgram m_Shader;
-    
+
     Shader::BufferDesc m_BufferDesc[2];
-    glm::mat4 m_Projections[2];
-    glm::mat4 m_Inversions[2];
-    glm::vec2 m_Resolution;
+    // glm::mat4 m_Projections[2];
+    // glm::mat4 m_Inversions[2];
+    // glm::vec2 m_Resolution;
     Shader::ImageUniforms<2> m_Uniforms;
+    Renderer::RenderMatrix* m_RenderMatrix;
 
     /* Render Attributes affecting how the image is displayed */
     float m_Exposure;

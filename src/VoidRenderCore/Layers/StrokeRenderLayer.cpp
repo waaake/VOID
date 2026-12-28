@@ -9,6 +9,7 @@ VOID_NAMESPACE_OPEN
 
 StrokeRenderLayer::StrokeRenderLayer()
     : m_Annotation(nullptr)
+    , m_RenderMatrix(nullptr)
     , m_VAO(0)
     , m_VBO(0)
     , m_Color(1.f, 1.f, 1.f)
@@ -83,8 +84,9 @@ void StrokeRenderLayer::CommitStroke()
     m_Drawing = false;
 }
 
-void StrokeRenderLayer::Initialize()
+void StrokeRenderLayer::Initialize(Renderer::RenderMatrix* rm)
 {
+    m_RenderMatrix = rm;
     m_Shader.Initialize();
     SetupBuffers();
 
@@ -94,9 +96,8 @@ void StrokeRenderLayer::Initialize()
     m_Uniforms.opacity      = m_Shader.UniformLocation(Shader::u_opacity);
 }
 
-void StrokeRenderLayer::Render(const Renderer::RenderMatrix& rm)
+void StrokeRenderLayer::Render()
 {
-    m_Projection = rm.projections[0];
     if (PreDraw())
         Draw();
 
@@ -137,12 +138,12 @@ bool StrokeRenderLayer::PreDraw()
     // Smoother strokes
     glEnable(GL_MULTISAMPLE);
 
-    return true;
+    return (bool)m_RenderMatrix;
 }
 
 void StrokeRenderLayer::Draw()
 {
-    m_Shader.SetUniform(m_Uniforms.projection, 1, GL_FALSE, m_Projection);
+    m_Shader.SetUniform(m_Uniforms.projection, 1, GL_FALSE, m_RenderMatrix->projections[0]);
     DrawStrokes();
 }
 
