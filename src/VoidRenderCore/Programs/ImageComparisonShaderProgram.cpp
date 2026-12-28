@@ -59,7 +59,8 @@ void main() {
     vec4 color = vec4(0.f);
 
     // Clamped swipe to Texture Coordinates
-    float swipe = clamp(swipeX, 0.0, 1.0);
+    // float swipe = clamp(swipeX, 0.0, 1.0);
+    float swipe = swipeX;
 
     vec4 colorA = vec4(0.0);
     vec4 colorB = vec4(0.0);
