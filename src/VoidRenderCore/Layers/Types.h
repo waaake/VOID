@@ -26,11 +26,11 @@ inline constexpr const char* u_exposure         = "exposure";
 inline constexpr const char* u_gamma            = "gamma";
 inline constexpr const char* u_gain             = "gain";
 inline constexpr const char* u_channel_mode     = "channelMode";
-inline constexpr const char* u_comparison_mode  = "comparisonMode";
-inline constexpr const char* u_blend_mode       = "blendMode";
+inline constexpr const char* u_comparison_mode  = "u_comparison_mode";
+inline constexpr const char* u_blend_mode       = "u_blend_mode";
 
-inline constexpr const char* u_swipe_x          = "swipeX";
-inline constexpr const char* u_peel_factor      = "peelFactor";
+inline constexpr const char* u_swipe_x          = "u_swipe_x";
+inline constexpr const char* u_peel_factor      = "u_peel_factor";
 
 inline constexpr const char* u_thickness        = "uThickness";
 inline constexpr const char* u_min              = "uMin";
@@ -48,15 +48,14 @@ inline constexpr const char* u_show_action_safe = "u_show_action_safe";
 inline constexpr const char* u_show_title_safe  = "u_show_title_safe";
 
 inline constexpr const char* u_projection_a     = "u_projection_a";
-inline constexpr const char* u_tex_mode         = "u_tex_mode";
+inline constexpr const char* u_inverse_proj_a   = "u_inverse_projection_a";
+inline constexpr const char* u_inverse_proj_b   = "u_inverse_projection_b";
 
 template <int _TexCount = 1>
 struct ImageUniforms
 {
     int projection[_TexCount];
     int texture[_TexCount];
-
-    int texmode;
 
     // Image props
     int exposure;
