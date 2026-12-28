@@ -52,12 +52,13 @@ public:
     void Render(const Renderer::RenderMatrix& rm);
 
 private: /* Members */
-    glm::mat4 m_Projections[2];
-    Shader::ImageUniforms<2> m_Uniforms;
-    Shader::BufferDesc m_BufferDesc[2];
-
-    /* Render Components */
     ImageComparisonShaderProgram m_Shader;
+    
+    Shader::BufferDesc m_BufferDesc[2];
+    glm::mat4 m_Projections[2];
+    glm::mat4 m_Inversions[2];
+    glm::vec2 m_Resolution;
+    Shader::ImageUniforms<2> m_Uniforms;
 
     /* Render Attributes affecting how the image is displayed */
     float m_Exposure;
@@ -96,6 +97,7 @@ private: /* Members */
     bool PreDraw();
     void Draw();
     void PostDraw();
+    float NormalizedSwipex(const glm::mat4& inverse, float width) const;
 };
 
 VOID_NAMESPACE_CLOSE
