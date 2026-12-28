@@ -13,18 +13,18 @@
 
 VOID_NAMESPACE_OPEN
 
-void CoreRenderer::Init()
+void CoreRenderer::Init(Renderer::RenderMatrix* rm)
 {
     InitEngine();
-    m_BgRenderer.Initialize();
-    m_ImRenderer.Initialize();
-    m_CmpRenderer.Initialize();
-    m_SwipeRenderer.Initialize();
-    m_StrokeRenderer.Initialize();
-    m_GhostRenderer.Initialize();
-    m_TextRenderer.Initialize();
-    m_GridRenderer.Initialize();
-    m_GuidesRenderer.Initialize();
+    m_BgRenderer.Initialize(rm);
+    m_ImRenderer.Initialize(rm);
+    m_CmpRenderer.Initialize(rm);
+    m_SwipeRenderer.Initialize(rm);
+    m_StrokeRenderer.Initialize(rm);
+    m_GhostRenderer.Initialize(rm);
+    m_TextRenderer.Initialize(rm);
+    m_GridRenderer.Initialize(rm);
+    m_GuidesRenderer.Initialize(rm);
 }
 
 void CoreRenderer::ReinitShaders()
@@ -34,20 +34,20 @@ void CoreRenderer::ReinitShaders()
     m_GridRenderer.ReinitShaderProgram();
 }
 
-void CoreRenderer::RenderComparison(const Renderer::RenderMatrix& rm, const Renderer::ComparisonMode& cmp)
+void CoreRenderer::RenderComparison(const Renderer::ComparisonMode& cmp)
 {
-    m_CmpRenderer.Render(rm);
+    m_CmpRenderer.Render();
     if (cmp == Renderer::ComparisonMode::WIPE)
         m_SwipeRenderer.Render();
 }
 
-void CoreRenderer::RenderAnnotations(const Renderer::RenderMatrix& rm)
+void CoreRenderer::RenderAnnotations()
 {
-    m_StrokeRenderer.Render(rm);
-    m_TextRenderer.Render(rm);
+    m_StrokeRenderer.Render();
+    m_TextRenderer.Render();
 }
 
-void CoreRenderer::RenderOrnaments(const Renderer::RenderMatrix&)
+void CoreRenderer::RenderOrnaments()
 {
     m_SwipeRenderer.Render();
 }

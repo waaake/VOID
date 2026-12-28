@@ -34,7 +34,7 @@ class VOID_API CoreRenderer
 public:
     CoreRenderer() = default;
 
-    void Init();
+    void Init(Renderer::RenderMatrix* rm);
     void ReinitShaders();
 
     float PeelFactor() const { return m_CmpRenderer.PeelFactor(); }
@@ -43,13 +43,13 @@ public:
 
     // void RenderImage();
     void RenderBg() { m_BgRenderer.Render(); }
-    void RenderImage(const Renderer::RenderMatrix& rm) { m_ImRenderer.Render(rm); }
-    void RenderComparison(const Renderer::RenderMatrix&, const Renderer::ComparisonMode& cmp);
-    void RenderGrid(const Renderer::RenderMatrix& rm) { m_GridRenderer.Render(rm); }
-    void RenderAnnotations(const Renderer::RenderMatrix&);
-    void RenderGhosts(const Renderer::RenderMatrix& rm) { m_GhostRenderer.Render(rm); }
-    void RenderOrnaments(const Renderer::RenderMatrix&);
-    void RenderGuide(const Renderer::RenderMatrix& rm) { m_GuidesRenderer.Render(rm); }
+    void RenderImage() { m_ImRenderer.Render(); }
+    void RenderComparison(const Renderer::ComparisonMode& cmp);
+    void RenderGrid() { m_GridRenderer.Render(); }
+    void RenderAnnotations();
+    void RenderGhosts() { m_GhostRenderer.Render(); }
+    void RenderOrnaments();
+    void RenderGuide() { m_GuidesRenderer.Render(); }
 
 protected:
     glm::mat4 ModelViewProjectionMat(FloatImage& image, float w, float h, float zoom, const glm::vec2& pan) const;
