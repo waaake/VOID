@@ -55,9 +55,6 @@ private: /* Members */
     ImageComparisonShaderProgram m_Shader;
 
     Shader::BufferDesc m_BufferDesc[2];
-    // glm::mat4 m_Projections[2];
-    // glm::mat4 m_Inversions[2];
-    // glm::vec2 m_Resolution;
     Shader::ImageUniforms<2> m_Uniforms;
     Renderer::RenderMatrix* m_RenderMatrix;
 
@@ -98,7 +95,7 @@ private: /* Members */
     bool PreDraw();
     void Draw();
     void PostDraw();
-    float NormalizedSwipex(const glm::mat4& inverse, float width) const;
+    // float NormalizedSwipex(const glm::mat4& inverse, float width) const;
 };
 
 VOID_NAMESPACE_CLOSE

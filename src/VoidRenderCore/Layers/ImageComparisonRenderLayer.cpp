@@ -52,7 +52,8 @@ void ImageComparisonRenderLayer::Initialize(Renderer::RenderMatrix* rm)
     m_Shader.Initialize();
     SetupBuffers();
 
-    m_Uniforms.projection[0]    = m_Shader.UniformLocation(Shader::u_projection_a);
+    m_Uniforms.projection[0]    = m_Shader.UniformLocation(Shader::u_inverse_proj_a);
+    m_Uniforms.projection[1]    = m_Shader.UniformLocation(Shader::u_inverse_proj_b);
     m_Uniforms.texture[0]       = m_Shader.UniformLocation(Shader::u_texture_a);
     m_Uniforms.texture[1]       = m_Shader.UniformLocation(Shader::u_texture_b);
     m_Uniforms.exposure         = m_Shader.UniformLocation(Shader::u_exposure);
@@ -63,7 +64,6 @@ void ImageComparisonRenderLayer::Initialize(Renderer::RenderMatrix* rm)
     m_Uniforms.blending         = m_Shader.UniformLocation(Shader::u_blend_mode);
     m_Uniforms.swiper           = m_Shader.UniformLocation(Shader::u_swipe_x);
     m_Uniforms.peel             = m_Shader.UniformLocation(Shader::u_peel_factor);
-    m_Uniforms.texmode          = m_Shader.UniformLocation(Shader::u_tex_mode);
 
     glGenTextures(1, &m_TextureA);
     glGenTextures(1, &m_TextureB);
@@ -157,10 +157,6 @@ void ImageComparisonRenderLayer::SetImageB(const FloatImage& image)
 
 void ImageComparisonRenderLayer::Render()
 {
-    // std::memcpy(m_Projections, rm.projections, sizeof(glm::mat4) * 2);
-    // std::memcpy(m_Inversions, rm.inversions, sizeof(glm::mat4) * 2);
-    // m_Resolution = rm.viewRes;
-
     if (PreDraw())
         Draw();
 
@@ -171,7 +167,8 @@ void ImageComparisonRenderLayer::ReinitShaderProgram()
 {
     m_Shader.Reinitialize();
 
-    m_Uniforms.projection[0]    = m_Shader.UniformLocation(Shader::u_projection_a);
+    m_Uniforms.projection[0]    = m_Shader.UniformLocation(Shader::u_inverse_proj_a);
+    m_Uniforms.projection[1]    = m_Shader.UniformLocation(Shader::u_inverse_proj_b);
     m_Uniforms.texture[0]       = m_Shader.UniformLocation(Shader::u_texture_a);
     m_Uniforms.texture[1]       = m_Shader.UniformLocation(Shader::u_texture_b);
     m_Uniforms.exposure         = m_Shader.UniformLocation(Shader::u_exposure);
@@ -182,7 +179,6 @@ void ImageComparisonRenderLayer::ReinitShaderProgram()
     m_Uniforms.blending         = m_Shader.UniformLocation(Shader::u_blend_mode);
     m_Uniforms.swiper           = m_Shader.UniformLocation(Shader::u_swipe_x);
     m_Uniforms.peel             = m_Shader.UniformLocation(Shader::u_peel_factor);
-    m_Uniforms.texmode          = m_Shader.UniformLocation(Shader::u_tex_mode);
 }
 
 void ImageComparisonRenderLayer::SetupBuffers()
@@ -274,23 +270,16 @@ void ImageComparisonRenderLayer::Draw()
     // Comparison
     m_Shader.SetUniform(m_Uniforms.comparison, m_ComparisonMode);
     m_Shader.SetUniform(m_Uniforms.blending, m_BlendMode);
-
-    // m_Shader.SetUniform(m_Uniforms.swiper, m_SwipeX);
+    m_Shader.SetUniform(m_Uniforms.swiper, (m_SwipeX / m_RenderMatrix->viewRes.x));
     m_Shader.SetUniform(m_Uniforms.peel, m_PeelFactor);
 
-
-    /// Texture A
-    m_Shader.SetUniform(m_Uniforms.projection[0], 1, false, m_RenderMatrix->projections[0]);
-    m_Shader.SetUniform(m_Uniforms.texmode, 0);
-    m_Shader.SetUniform(m_Uniforms.swiper, NormalizedSwipex(m_RenderMatrix->inversions[0], m_RenderMatrix->viewRes.x));
-
-    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-
-    /// Texture B
-    m_Shader.SetUniform(m_Uniforms.projection[0], 1, false, m_RenderMatrix->projections[1]);
-    m_Shader.SetUniform(m_Uniforms.texmode, 1);
-    m_Shader.SetUniform(m_Uniforms.swiper, NormalizedSwipex(m_RenderMatrix->inversions[1], m_RenderMatrix->viewRes.x));
-
+    /// We set the inverse of the model view projection matrix and the calculation to get the mapped uv
+    /// for the image texture happens on the fragment shader
+    /// For now, we have this, can improve this later
+    /// The other approach with 2 draw calls had less compute on GPU, but came at the cost of
+    /// blending modes not working as expected...
+    m_Shader.SetUniform(m_Uniforms.projection[0], 1, false, m_RenderMatrix->inversions[0]);
+    m_Shader.SetUniform(m_Uniforms.projection[1], 1, false, m_RenderMatrix->inversions[1]);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }
 
@@ -302,13 +291,13 @@ void ImageComparisonRenderLayer::PostDraw()
     m_Shader.Release();
 }
 
-float ImageComparisonRenderLayer::NormalizedSwipex(const glm::mat4& inverse, float width) const
-{
-    const float ndx = ((m_SwipeX / float(width)) * 2.f) - 1.f;
-    glm::vec4 worldCoord = inverse * glm::vec4(ndx, 0.f, 0.f, 1.f);
+// float ImageComparisonRenderLayer::NormalizedSwipex(const glm::mat4& inverse, float width) const
+// {
+//     const float ndx = ((m_SwipeX / float(width)) * 2.f) - 1.f;
+//     glm::vec4 worldCoord = inverse * glm::vec4(ndx, 0.f, 0.f, 1.f);
 
-    // UV
-    return (worldCoord.x / worldCoord.w + 1.f) * 0.5f;
-}
+//     // UV
+//     return (worldCoord.x / worldCoord.w + 1.f) * 0.5f;
+// }
 
 VOID_NAMESPACE_CLOSE
