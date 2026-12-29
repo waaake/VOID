@@ -10,6 +10,7 @@
 #include "TagEditor.h"
 #include "VoidIconForge/IconForge.h"
 #include "VoidObjects/Media/Tag.h"
+#include "VoidQExtensions/Utility.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -71,18 +72,7 @@ TagWidget::~TagWidget()
 
 void TagWidget::MoveTo(const QPoint& position)
 {
-    QScreen* screen = QGuiApplication::screenAt(position);
-    if (!screen)
-        screen = QGuiApplication::primaryScreen();
-
-    const QRect bounds = screen->availableGeometry();
-    const QSize size = sizeHint();
-
-    // position based on the screen geometry
-    move(
-        std::max(bounds.left(), std::min(position.x(), bounds.right() - size.width())),
-        std::max(bounds.top(), std::min(position.y(), bounds.bottom() - size.height()))
-    );
+    Qtlity::Move(this, position);
 }
 
 void TagWidget::showEvent(QShowEvent* event)
@@ -127,18 +117,7 @@ TagEditor::~TagEditor()
 
 void TagEditor::MoveTo(const QPoint& position)
 {
-    QScreen* screen = QGuiApplication::screenAt(position);
-    if (!screen)
-        screen = QGuiApplication::primaryScreen();
-
-    const QRect bounds = screen->availableGeometry();
-    const QSize size = sizeHint();
-
-    // position based on the screen geometry
-    move(
-        std::max(bounds.left(), std::min(position.x(), bounds.right() - size.width())),
-        std::max(bounds.top(), std::min(position.y(), bounds.bottom() - size.height()))
-    );
+    Qtlity::Move(this, position);
 }
 
 void TagEditor::SetCurrentTag(const QModelIndex& index)
