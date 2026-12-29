@@ -13,7 +13,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class SwipeRenderLayer
+class VOID_API SwipeRenderLayer
 {
 public:
     SwipeRenderLayer();

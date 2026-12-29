@@ -14,7 +14,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class ViewerGuideRenderLayer
+class VOID_API ViewerGuideRenderLayer
 {
 public:
     ViewerGuideRenderLayer();

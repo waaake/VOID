@@ -12,7 +12,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class BackgroundRenderLayer
+class VOID_API BackgroundRenderLayer
 {
 public:
     BackgroundRenderLayer();

@@ -9,7 +9,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class GhostStrokeRenderLayer : public StrokeRenderLayer
+class VOID_API GhostStrokeRenderLayer : public StrokeRenderLayer
 {
 public:
     using StrokeRenderLayer::StrokeRenderLayer;

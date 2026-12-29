@@ -14,7 +14,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class ImageRenderLayer
+class VOID_API ImageRenderLayer
 {
 public:
     ImageRenderLayer();

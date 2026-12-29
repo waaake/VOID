@@ -24,7 +24,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class StrokeRenderLayer
+class VOID_API StrokeRenderLayer
 {
 public:
     StrokeRenderLayer();

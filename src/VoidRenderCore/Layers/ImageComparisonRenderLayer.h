@@ -15,7 +15,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class ImageComparisonRenderLayer
+class VOID_API ImageComparisonRenderLayer
 {
 public:
     ImageComparisonRenderLayer();

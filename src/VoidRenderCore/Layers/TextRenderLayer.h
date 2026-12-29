@@ -29,7 +29,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class TextAnnotationsRenderLayer
+class VOID_API TextAnnotationsRenderLayer
 {
 public:
     TextAnnotationsRenderLayer();

@@ -26,7 +26,7 @@ struct ImageData
     constexpr ImageData(int width, int height) : width(width), height(height) {}
 };
 
-class GridRenderLayer
+class VOID_API GridRenderLayer
 {
 public:
     GridRenderLayer();
