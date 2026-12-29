@@ -43,10 +43,10 @@ QColor RenderLog::Foreground() const
 {
     switch (m_Level)
     {
-        case Renderer::LogLevel::INFO:      return QColor(10, 70, 160);
-        case Renderer::LogLevel::WARNING:   return QColor(130, 100, 0);
-        case Renderer::LogLevel::ERROR:     return QColor(245, 210, 210);
-        case Renderer::LogLevel::CRITICAL:  return Qt::white;
+        case Renderer::LogLevel::L_INFO:      return QColor(10, 70, 160);
+        case Renderer::LogLevel::L_WARNING:   return QColor(130, 100, 0);
+        case Renderer::LogLevel::L_ERROR:     return QColor(245, 210, 210);
+        case Renderer::LogLevel::L_CRITICAL:  return Qt::white;
     }
 
     return Qt::black;
@@ -56,10 +56,10 @@ QColor RenderLog::Background() const
 {
     switch (m_Level)
     {
-        case Renderer::LogLevel::INFO:      return QColor(227, 242, 253);
-        case Renderer::LogLevel::WARNING:   return QColor(250, 210, 100);
-        case Renderer::LogLevel::ERROR:     return QColor(185, 20, 20);
-        case Renderer::LogLevel::CRITICAL:  return QColor(155, 40, 40);
+        case Renderer::LogLevel::L_INFO:      return QColor(227, 242, 253);
+        case Renderer::LogLevel::L_WARNING:   return QColor(250, 210, 100);
+        case Renderer::LogLevel::L_ERROR:     return QColor(185, 20, 20);
+        case Renderer::LogLevel::L_CRITICAL:  return QColor(155, 40, 40);
     }
 
     return Qt::white;
