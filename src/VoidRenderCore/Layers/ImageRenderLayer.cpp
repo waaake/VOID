@@ -14,10 +14,6 @@ VOID_NAMESPACE_OPEN
 
 ImageRenderLayer::ImageRenderLayer()
     : m_RenderMatrix(nullptr)
-    , m_Exposure(0.f)
-    , m_Gamma(1.f)
-    , m_Gain(1.f)
-    , m_ChannelMode(5) /* RGBA */
     , m_VAO(0)
     , m_VBO(0)
     , m_IBO(0)
@@ -185,10 +181,10 @@ void ImageRenderLayer::Draw()
     m_Shader.SetUniform(m_Uniforms.projection[0], 1, false, m_RenderMatrix->projections[0]);
 
     // Viewer properties
-    m_Shader.SetUniform(m_Uniforms.exposure, m_Exposure);
-    m_Shader.SetUniform(m_Uniforms.gamma, m_Gamma);
-    m_Shader.SetUniform(m_Uniforms.gain, m_Gain);
-    m_Shader.SetUniform(m_Uniforms.channels, m_ChannelMode);
+    m_Shader.SetUniform(m_Uniforms.exposure, m_RenderMatrix->exposure);
+    m_Shader.SetUniform(m_Uniforms.gamma, m_RenderMatrix->gamma);
+    m_Shader.SetUniform(m_Uniforms.gain, m_RenderMatrix->gain);
+    m_Shader.SetUniform(m_Uniforms.channels, static_cast<int>(m_RenderMatrix->channels));
 
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }

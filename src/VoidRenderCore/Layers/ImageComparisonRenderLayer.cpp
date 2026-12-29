@@ -14,14 +14,6 @@ VOID_NAMESPACE_OPEN
 
 ImageComparisonRenderLayer::ImageComparisonRenderLayer()
     : m_RenderMatrix(nullptr)
-    , m_Exposure(0.f)
-    , m_Gamma(1.f)
-    , m_Gain(1.f)
-    , m_ChannelMode(5) /* RGBA */
-    , m_BlendMode(0)
-    , m_ComparisonMode(0)
-    , m_SwipeX(0.5f)
-    , m_PeelFactor(0.5f)
     , m_VAO(0)
     , m_VBO(0)
     , m_IBO(0)
@@ -261,17 +253,17 @@ void ImageComparisonRenderLayer::Draw()
     m_Shader.SetUniform(m_Uniforms.texture[1], 1);
 
     // Update the viewer properties to the shader
-    m_Shader.SetUniform(m_Uniforms.exposure, m_Exposure);
-    m_Shader.SetUniform(m_Uniforms.gamma, m_Gamma);
-    m_Shader.SetUniform(m_Uniforms.gain, m_Gain);
+    m_Shader.SetUniform(m_Uniforms.exposure, m_RenderMatrix->exposure);
+    m_Shader.SetUniform(m_Uniforms.gamma, m_RenderMatrix->gamma);
+    m_Shader.SetUniform(m_Uniforms.gain, m_RenderMatrix->gain);
 
-    m_Shader.SetUniform(m_Uniforms.channels, m_ChannelMode);
+    m_Shader.SetUniform(m_Uniforms.channels, static_cast<int>(m_RenderMatrix->channels));
 
     // Comparison
-    m_Shader.SetUniform(m_Uniforms.comparison, m_ComparisonMode);
-    m_Shader.SetUniform(m_Uniforms.blending, m_BlendMode);
-    m_Shader.SetUniform(m_Uniforms.swiper, (m_SwipeX / m_RenderMatrix->viewRes.x));
-    m_Shader.SetUniform(m_Uniforms.peel, m_PeelFactor);
+    m_Shader.SetUniform(m_Uniforms.comparison, static_cast<int>(m_RenderMatrix->compare));
+    m_Shader.SetUniform(m_Uniforms.blending, static_cast<int>(m_RenderMatrix->blend));
+    m_Shader.SetUniform(m_Uniforms.swiper, m_RenderMatrix->NormalizedSwipex());
+    m_Shader.SetUniform(m_Uniforms.peel, m_RenderMatrix->peelFactor);
 
     /// We set the inverse of the model view projection matrix and the calculation to get the mapped uv
     /// for the image texture happens on the fragment shader

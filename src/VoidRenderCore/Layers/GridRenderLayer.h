@@ -37,13 +37,6 @@ public:
 
     void SetImages(const std::vector<FloatImage>& images);
 
-    inline void SetExposure(const float exposure) { m_Exposure = exposure; }
-    inline void SetGamma(const float gamma) { m_Gamma = gamma; }
-    inline void SetGain(const float gain) { m_Gain = gain; }
-
-    inline void SetChannelMode(const int mode) { m_ChannelMode = mode; }
-    inline void SetChannelMode(const Renderer::ChannelMode& mode) { m_ChannelMode = static_cast<int>(mode); }
-
     void SetRows(int rows);
     void SetColumns(int columns);
 
@@ -59,12 +52,6 @@ private: /* Members */
     ImageShaderProgram m_Shader;
     Renderer::RenderMatrix* m_RenderMatrix;
     Shader::ImageUniforms<1> m_Uniforms;
-
-    /* Render Attributes affecting how the image is displayed */
-    float m_Exposure;
-    float m_Gamma;
-    float m_Gain;
-    int m_ChannelMode;
 
     float m_CellWidth, m_CellHeight;
     int m_Rows, m_Columns;

@@ -19,9 +19,6 @@ public:
     SwipeRenderLayer();
     void Initialize(Renderer::RenderMatrix* rm);
 
-    inline float SwipeX() const { return m_SwipeX; }
-    inline void SetSwipeX(const float x) { m_SwipeX = x; }
-
     void ReinitShaderProgram();
     void Render();
 
@@ -31,8 +28,6 @@ private: /* Members */
     Renderer::RenderMatrix* m_RenderMatrix;
 
     SwiperShaderProgram m_Shader;
-
-    float m_SwipeX;
 
     unsigned int m_VAO;
     unsigned int m_VBO;

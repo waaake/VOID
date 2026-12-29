@@ -14,7 +14,6 @@ VOID_NAMESPACE_OPEN
 
 SwipeRenderLayer::SwipeRenderLayer()
     : m_Color(1.f, 1.f, 1.f)
-    , m_SwipeX(1.f)
     , m_VAO(0)
     , m_VBO(0)
     , m_UProjection(-1)
@@ -50,7 +49,7 @@ void SwipeRenderLayer::ReinitShaderProgram()
 
 void SwipeRenderLayer::UpdateProjectionMatrix()
 {
-    const float normalized = ((m_SwipeX / m_RenderMatrix->viewRes.x) * 2.f) - 1.f;
+    const float normalized = (m_RenderMatrix->NormalizedSwipex() * 2.f) - 1.f;
     const glm::mat4 projection = glm::ortho(-1.f, 1.f, -1.f, 1.f);
     const glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(normalized, 0.f, 0.f));
     m_Projection = projection * model;

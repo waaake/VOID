@@ -20,10 +20,6 @@ VOID_NAMESPACE_OPEN
 
 GridRenderLayer::GridRenderLayer()
     : m_RenderMatrix(nullptr)
-    , m_Exposure(0.f)
-    , m_Gamma(1.f)
-    , m_Gain(1.f)
-    , m_ChannelMode(5) /* RGBA */
     , m_CellWidth(1.f)
     , m_CellHeight(1.f)
     , m_Rows(1)
@@ -151,10 +147,10 @@ void GridRenderLayer::Render()
 
     glBindVertexArray(m_VAO);
 
-    m_Shader.SetUniform(m_Uniforms.exposure, m_Exposure);
-    m_Shader.SetUniform(m_Uniforms.gamma, m_Gamma);
-    m_Shader.SetUniform(m_Uniforms.gain, m_Gain);
-    m_Shader.SetUniform(m_Uniforms.channels, m_ChannelMode);
+    m_Shader.SetUniform(m_Uniforms.exposure, m_RenderMatrix->exposure);
+    m_Shader.SetUniform(m_Uniforms.gamma, m_RenderMatrix->gamma);
+    m_Shader.SetUniform(m_Uniforms.gain, m_RenderMatrix->gain);
+    m_Shader.SetUniform(m_Uniforms.channels, static_cast<int>(m_RenderMatrix->channels));
 
     for (int i = 0; i < static_cast<int>(m_Textures.size()); ++i)
     {
