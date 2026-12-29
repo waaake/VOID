@@ -10,7 +10,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class TextBoxShaderProgram : public ShaderProgram
+class VOID_API TextBoxShaderProgram : public ShaderProgram
 {
 public:
     // TextBoxShaderProgram() = default;

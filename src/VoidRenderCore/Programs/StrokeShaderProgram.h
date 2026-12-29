@@ -10,7 +10,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class StrokeShaderProgram : public ShaderProgram
+class VOID_API StrokeShaderProgram : public ShaderProgram
 {
 public:
     // StrokeShaderProgram() = default;

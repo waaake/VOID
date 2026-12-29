@@ -18,7 +18,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class ShaderProgram
+class VOID_API ShaderProgram
 {
 public:
     virtual ~ShaderProgram();

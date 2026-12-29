@@ -78,7 +78,7 @@ bool ShaderProgram::Compile(const std::string_view vertex, const std::string_vie
         char info[512];
         glGetProgramInfoLog(m_Program, 512, nullptr, info);
 
-        spdlog::error("Unable to link program.\nError Log: {}", info);
+        VOID_LOG_ERROR("Unable to link program.\nError Log: {}", info);
     }
 
     glDeleteShader(vshader);

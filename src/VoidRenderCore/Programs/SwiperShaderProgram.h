@@ -10,7 +10,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class SwiperShaderProgram : public ShaderProgram
+class VOID_API SwiperShaderProgram : public ShaderProgram
 {
 public:
     // SwiperShaderProgram() = default;

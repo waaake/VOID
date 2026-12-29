@@ -10,7 +10,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class ViewerGuideShaderProgram : public ShaderProgram
+class VOID_API ViewerGuideShaderProgram : public ShaderProgram
 {
 public:
     bool Setup() override;
