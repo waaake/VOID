@@ -11,6 +11,7 @@
 
 /* Internal */
 #include "Definition.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -24,22 +25,25 @@ struct RenderMatrix
     glm::vec2 imageRes[2];
     glm::vec2 viewRes;
 
+    glm::vec2 pan       = glm::vec2(0.f);
+
     float pixelAspect;
+    float swipex        = 1.f;
 
-    // constexpr RenderMatrix()
-    //     : pixelAspect(1.f) {}
+    float exposure      = 0.f;
+    float gamma         = 1.f;
+    float gain          = 1.f;
 
-    // constexpr RenderMatrix(const glm::mat4& proj, glm::vec2& res, glm::vec2& a)
-    //     : RenderMatrix(proj, proj, res, a, a, 1.f) {}
+    float peelFactor    = 0.5f;
 
-    // constexpr RenderMatrix(const glm::mat4& proj, glm::vec2& res, glm::vec2& a, glm::vec2& b)
-    //     : RenderMatrix(proj, proj, res, a, b, 1.f) {}
-
-    // constexpr RenderMatrix(const glm::mat4& a, const glm::mat4 b, glm::vec2& res, glm::vec2& ima, glm::vec2& imb, float pa)
-    //     : projections{a , b}, viewRes(res), imageRes{ima, imb}, pixelAspect(pa) {}
+    ComparisonMode compare  = ComparisonMode::NONE;
+    BlendMode blend         = BlendMode::UNDER;
+    DrawType draw           = DrawType::NONE;
+    ChannelMode channels    = ChannelMode::RGBA;
 
     inline float ViewAspect() const { return (viewRes.x / (viewRes.y ? viewRes.y : 1.f)); }
     inline float ImageAspect() const { return (imageRes[0].x / (imageRes[0].y ? imageRes[0].y : 1.f)) * pixelAspect; }
+    inline float NormalizedSwipex() const { return swipex / viewRes.x; }
 };
 
 struct RenderBackground
