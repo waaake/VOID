@@ -11,6 +11,10 @@ VOID_NAMESPACE_OPEN
 
 namespace Qtlity {
 
+/// @brief Moves a widget to the position. Considers the widget's sizeHint and the screen
+///     bounds when doing so. Ensures that the widget is moved within the bounds of the screen.
+/// @param widget Widget to move.
+/// @param position Where to move.
 void Move(QWidget* widget, const QPoint& position);
 
 } // namespace Qtlity
