@@ -22,19 +22,11 @@ VoidRenderer::VoidRenderer(QWidget* parent)
     , CoreRenderer()
     , m_ImageA(nullptr)
     , m_ImageB(nullptr)
-    , m_CompareMode(ComparisonMode::NONE)
-    , m_BlendMode(BlendMode::UNDER)
-    , m_DrawType(DrawType::NONE)
-    , m_SwipeX(0.5f)
-    , m_SwipeOffet(0.f)
     , m_Swiping(false)
     , m_ZoomFactor(1.f)
-    , m_TranslateX(0.f)
-    , m_TranslateY(0.f)
     , m_Pressed(false)
     , m_Annotating(false)
     , m_Ghosting(false)
-    , m_Pan(0.f, 0.f)
 {
     setFocusPolicy(Qt::StrongFocus);
     installEventFilter(this);
@@ -51,7 +43,7 @@ void VoidRenderer::Initialize()
 
 void VoidRenderer::Draw()
 {
-    if (m_CompareMode == ComparisonMode::GRID)
+    if (m_RenderMatrix.compare == ComparisonMode::GRID)
     {
         CoreRenderer::RenderGrid();
         glUseProgram(0);
@@ -60,14 +52,14 @@ void VoidRenderer::Draw()
 
     if (m_ImageA && !m_ImageA->Empty())
     {
-        const float w = m_CompareMode == ComparisonMode::HORIZONTAL ? width() * 0.5f : width();
-        const float h = m_CompareMode == ComparisonMode::VERTICAL ? height() * 0.5f : height();
+        const float w = m_RenderMatrix.compare == ComparisonMode::HORIZONTAL ? width() * 0.5f : width();
+        const float h = m_RenderMatrix.compare == ComparisonMode::VERTICAL ? height() * 0.5f : height();
 
-        m_RenderMatrix.projections[0]   = ModelViewProjectionMat(m_ImageA, w, h, m_ZoomFactor, m_Pan);
+        m_RenderMatrix.projections[0]   = ModelViewProjectionMat(m_ImageA, w, h, m_ZoomFactor, m_RenderMatrix.pan);
         m_RenderMatrix.inversions[0]    = glm::inverse(m_RenderMatrix.projections[0]);
 
         // Render Layers
-        if (m_CompareMode == ComparisonMode::NONE)
+        if (m_RenderMatrix.compare == ComparisonMode::NONE)
         {
             RenderImage();
             if (m_Annotating)
@@ -80,11 +72,11 @@ void VoidRenderer::Draw()
         {
             if (m_ImageB)
             {
-                m_RenderMatrix.projections[1]   = ModelViewProjectionMat(m_ImageB, w, h, m_ZoomFactor, m_Pan);
+                m_RenderMatrix.projections[1]   = ModelViewProjectionMat(m_ImageB, w, h, m_ZoomFactor, m_RenderMatrix.pan);
                 m_RenderMatrix.inversions[1]    = glm::inverse(m_RenderMatrix.projections[1]);
             }
 
-            RenderComparison(m_CompareMode);
+            RenderComparison(m_RenderMatrix.compare);
         }
 
         RenderGuide();
@@ -113,10 +105,9 @@ void VoidRenderer::mousePressEvent(QMouseEvent* event)
     m_LastMouse = event->pos();
     #endif // _QT6
 
-    if (m_CompareMode == ComparisonMode::WIPE)
+    if (m_RenderMatrix.compare == ComparisonMode::WIPE)
     {
-        const float swipex = SwipeX();
-        if (std::abs(m_LastMouse.x() - swipex) < 10.f)
+        if (std::abs(m_LastMouse.x() - m_RenderMatrix.swipex) < 10.f)
             m_Swiping = true;
     }
 
@@ -126,16 +117,16 @@ void VoidRenderer::mousePressEvent(QMouseEvent* event)
         const float glY = 1.f - (m_LastMouse.y() / float(height()) * 2.f);
 
         const glm::vec2 p = InverseWorldPoint(m_RenderMatrix.inversions[0], {glX, glY});
-        if (m_DrawType == DrawType::BRUSH)
+        if (m_RenderMatrix.draw == DrawType::BRUSH)
         {
             EnsureHasAnnotation();
             DrawPoint(p);
         }
-        else if (m_DrawType == DrawType::ERASER)
+        else if (m_RenderMatrix.draw == DrawType::ERASER)
         {
             EraseStroke(p);
         }
-        else if (m_DrawType == DrawType::TEXT)
+        else if (m_RenderMatrix.draw == DrawType::TEXT)
         {
             EnsureCanType(p);
             setFocus();
@@ -171,12 +162,12 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
         const float glX = ((x / float(width())) * 2.f) - 1.f;
         const float glY = 1.f - (y / float(height()) * 2.f);
 
-        if (m_DrawType == DrawType::BRUSH)
+        if (m_RenderMatrix.draw == DrawType::BRUSH)
         {
             DrawPoint(InverseWorldPoint(m_RenderMatrix.inversions[0], {glX, glY}));
             update();
         }
-        else if (m_DrawType == DrawType::ERASER)
+        else if (m_RenderMatrix.draw == DrawType::ERASER)
         {
             EraseStroke(InverseWorldPoint(m_RenderMatrix.inversions[0], {glX, glY}));
             update();
@@ -184,17 +175,16 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
         return;
     }
 
-    if (m_CompareMode == ComparisonMode::WIPE)
+    if (m_RenderMatrix.compare == ComparisonMode::WIPE)
     {
-        const float swipex = SwipeX();
-        if (std::abs(x - swipex) < 10.f)
+        if (std::abs(x - m_RenderMatrix.swipex) < 10.f)
             setCursor(Qt::SizeHorCursor);
         else
             unsetCursor();
 
         if (m_Swiping)
         {
-            SetSwipeX(x);
+            m_RenderMatrix.swipex = x;
             update();
             return;
         }
@@ -219,26 +209,11 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
         const float dx = float(delta.x()) / width();
         const float dy = float(delta.y()) / height();
 
-        /**
-         * Pan speed scales the movement to match the translated OpenGL normalized
-         * coordinates which has happened over Screen-space units (or pixels)
-         * This speed is also governed by how much we have zoomed in
-         */
-        float speed = 2.f / m_ZoomFactor;
-
-        /**
-         * Update the offset with which the swipe handle needs to be moved to maintain a 1:1
-         * placement with the panned texture
-         */
-        m_SwipeOffet += dx;
-
-        /**
-         * Open GL expects the 0, 0 of the texture on the bottom left
-         * where we're rendering the image upside down to compensate that
-         * hence the negated delta y so that the mouse movement correctly corresponds
-         * to the movement
-         */
-        m_Pan += glm::vec2(dx * speed, -dy * speed);
+        /// GL expects the 0 of the texture on the bottom left
+        /// hence the y is negated
+        /// When we're rendering image comparison, we use the inverse matrix which for some reason
+        /// goes in the opposite direction, TODO: need a bit more info on that
+        m_RenderMatrix.pan += glm::vec2(dx * 2.f, -dy * 2.f);
         update();
     }
 
@@ -259,15 +234,6 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
 
 void VoidRenderer::wheelEvent(QWheelEvent* event)
 {
-    // Normalize to GL Coords
-    #if _QT6_COMPAT        /* Qt6 Compat */
-    m_TranslateX = (2.f * event->position().x() / width()) - 1.f;
-    m_TranslateY = 1.f - (2.f * event->position().y() / height());
-    #else
-    m_TranslateX = (2.f * event->pos().x() / width()) - 1.f;
-    m_TranslateY = 1.f - (2.f * event->pos().y() / height());
-    #endif // _QT6_COMPAT
-
     if (event->angleDelta().y() > 0)
     {
         /* +ve or Zoom In */
@@ -320,7 +286,7 @@ void VoidRenderer::Render(const FloatImage& image)
     m_ImageA = image;
     m_ImageB = nullptr;
 
-    m_CompareMode = ComparisonMode::NONE;
+    m_RenderMatrix.compare = ComparisonMode::NONE;
 
     if (m_ImageA)
     {
@@ -340,7 +306,7 @@ void VoidRenderer::Render(const FloatImage& image, const SharedAnnotation& annot
     m_ImageB = nullptr;
     // SetMessage("");
 
-    m_CompareMode = ComparisonMode::NONE;
+    m_RenderMatrix.compare = ComparisonMode::NONE;
 
     if (m_ImageA)
     {
@@ -361,7 +327,7 @@ void VoidRenderer::Render(const FloatImage& image, const SharedAnnotation& annot
     m_ImageB = nullptr;
     // SetMessage("");
 
-    m_CompareMode = ComparisonMode::NONE;
+    m_RenderMatrix.compare = ComparisonMode::NONE;
 
     if (m_ImageA)
     {
@@ -382,8 +348,8 @@ void VoidRenderer::Compare(const FloatImage& a, const FloatImage& b, const Compa
     m_ImageA = a;
     m_ImageB = b;
 
-    m_CompareMode = comparison;
-    m_BlendMode = blend;
+    m_RenderMatrix.compare = comparison;
+    m_RenderMatrix.blend = blend;
 
     // SetMessage("");
     if (m_ImageA)
@@ -396,7 +362,7 @@ void VoidRenderer::Compare(const FloatImage& a, const FloatImage& b, const Compa
     if (m_ImageB)
         m_RenderMatrix.imageRes[1]      = glm::vec2(static_cast<float>(m_ImageB->width), static_cast<float>(m_ImageB->height));
 
-    Push(a, b, comparison, blend);
+    Push(a, b);
 
     update();
 }
@@ -407,7 +373,7 @@ void VoidRenderer::RenderGrid(const std::vector<FloatImage>& grid)
     // Hide the Error Label
     // SetMessage("");
 
-    m_CompareMode = ComparisonMode::GRID;
+    m_RenderMatrix.compare = ComparisonMode::GRID;
 
     m_RenderStatus->SetRenderResolution(width(), height());
     update();
@@ -454,12 +420,9 @@ void VoidRenderer::SetZoom(float zoom)
 
 void VoidRenderer::ZoomToFit()
 {
-    m_ZoomFactor = 1.f;
-    m_TranslateX = 0.f;
-    m_TranslateY = 0.f;
+    m_ZoomFactor        = 1.f;
+    m_RenderMatrix.pan  = {0.f, 0.f};
 
-    m_Pan = {0.f, 0.f};
-    m_SwipeOffet = 0.f;
     emit zoomChanged(Zoom());
     update();
 }
@@ -488,31 +451,31 @@ void VoidRenderer::SetColumns(int columns)
 
 void VoidRenderer::SetExposure(const float exposure)
 {
-    ResetExposure(exposure);
+    m_RenderMatrix.exposure = exposure;
     update();
 }
 
 void VoidRenderer::SetGamma(const float gamma)
 {
-    ResetGamma(gamma);
+    m_RenderMatrix.gamma = gamma;
     update();
 }
 
 void VoidRenderer::SetGain(const float gain)
 {
-    ResetGain(gain);
+    m_RenderMatrix.gain = gain;
     update();
 }
 
 void VoidRenderer::SetChannelMode(int mode)
 {
-    ResetChannels(mode);
+    m_RenderMatrix.channels = static_cast<Renderer::ChannelMode>(mode);
     update();
 }
 
 void VoidRenderer::SetPeelFactor(float factor)
 {
-    ResetPeelFactor(factor);
+    m_RenderMatrix.peelFactor = factor;
     update();
 }
 
@@ -530,7 +493,7 @@ void VoidRenderer::Reinit()
 
 void VoidRenderer::ReloadTextures()
 {
-    if (m_CompareMode != ComparisonMode::NONE)
+    if (m_RenderMatrix.compare != ComparisonMode::NONE)
     {
         // Set The Image Buffer with the Images
         Push(m_ImageA, m_ImageB);
@@ -576,7 +539,7 @@ void VoidRenderer::SetAnnotationSize(const float size)
 
 void VoidRenderer::SetAnnotationDrawType(const int type)
 {
-    m_DrawType = static_cast<Renderer::DrawType>(type);
+    m_RenderMatrix.draw = static_cast<Renderer::DrawType>(type);
     ResetAnnotationCursor();
 }
 
@@ -599,7 +562,7 @@ void VoidRenderer::ResetAnnotationCursor()
 
     const int diameter = (BrushSize() * 500) + 4; // 4 units for boundaries
 
-    if (m_DrawType == Renderer::DrawType::BRUSH)
+    if (m_RenderMatrix.draw == Renderer::DrawType::BRUSH)
     {
         QPixmap p(diameter, diameter);
         p.fill(Qt::transparent);
@@ -614,7 +577,7 @@ void VoidRenderer::ResetAnnotationCursor()
         const int hotspot = diameter * 0.5;
         setCursor(QCursor(p, hotspot, hotspot));
     }
-    else if (m_DrawType == Renderer::DrawType::ERASER)
+    else if (m_RenderMatrix.draw == Renderer::DrawType::ERASER)
     {
         QPixmap p(diameter + 4, diameter + 4);
         p.fill(Qt::transparent);
@@ -628,7 +591,7 @@ void VoidRenderer::ResetAnnotationCursor()
         const int hotspot = diameter * 0.5;
         setCursor(QCursor(p, hotspot, hotspot));
     }
-    else if (m_DrawType == Renderer::DrawType::TEXT)
+    else if (m_RenderMatrix.draw == Renderer::DrawType::TEXT)
     {
         setCursor(Qt::IBeamCursor);
     }

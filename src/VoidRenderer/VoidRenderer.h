@@ -72,7 +72,7 @@ public:
 
     void SetChannelMode(int mode);
 
-    // float PeelFactor() const { return CoreRenderer::PeelFactor(); }
+    float PeelFactor() const { return m_RenderMatrix.peelFactor; }
     void SetPeelFactor(float factor);
     void SetViewerGuides(Renderer::ViewerGuides* guides);
 
@@ -102,27 +102,17 @@ private: /* Members */
     FloatImage m_ImageB;
 
     SharedAnnotation m_Annotation;
-
     Renderer::RenderMatrix m_RenderMatrix;
-
-    ComparisonMode m_CompareMode;
-    BlendMode m_BlendMode;
-    DrawType m_DrawType;
-
-    float m_SwipeX;
-    float m_SwipeOffet;
 
     bool m_Swiping;
 
     float m_ZoomFactor;
-    float m_TranslateX, m_TranslateY;
 
     bool m_Pressed;
     bool m_Annotating;
     bool m_Ghosting;
     bool m_Fullscreen;
 
-    glm::vec2 m_Pan;
     _QPoint m_LastMouse;
 
 private: /* Methods */
