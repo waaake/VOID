@@ -25,6 +25,11 @@ ViewerGuideRegistry* GetViewerGuideRegistry()
     return g_ViewerGuideRegistry;
 }
 
+void SetViewerGuideRegistry(ViewerGuideRegistry* reg)
+{
+    g_ViewerGuideRegistry = reg;
+}
+
 void InitColorEngine(bool enable)
 {
     g_ColorEngine = new ColorEngine;
