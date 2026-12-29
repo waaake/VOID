@@ -97,14 +97,6 @@ void CoreRenderer::Push(const FloatImage& a, const FloatImage& b)
     m_CmpRenderer.SetImageB(b);
 }
 
-void CoreRenderer::Push(const FloatImage& a, const FloatImage& b, const Renderer::ComparisonMode& cmp, const Renderer::BlendMode& blend)
-{
-    m_CmpRenderer.SetComparisonMode(cmp);
-    m_CmpRenderer.SetBlendMode(blend);
-    m_CmpRenderer.SetImageA(a);
-    m_CmpRenderer.SetImageB(b);
-}
-
 void CoreRenderer::DeleteAnnotation()
 {
     m_StrokeRenderer.DeleteAnnotation();
@@ -117,12 +109,6 @@ void CoreRenderer::Reset()
     m_CmpRenderer.Reset();
 }
 
-void CoreRenderer::SetSwipeX(float x)
-{
-    m_SwipeRenderer.SetSwipeX(x);
-    m_CmpRenderer.SetSwipeX(x);
-}
-
 void CoreRenderer::ResetAnnotationColor(const glm::vec3& color)
 {
     m_StrokeRenderer.SetColor(color);
@@ -133,34 +119,6 @@ void CoreRenderer::ResetAnnotationSize(float size)
 {
     m_StrokeRenderer.SetBrushSize(size);
     m_TextRenderer.SetFontSize(static_cast<size_t>(size));
-}
-
-void CoreRenderer::ResetExposure(float exposure)
-{
-    m_ImRenderer.SetExposure(exposure);
-    m_CmpRenderer.SetExposure(exposure);
-    m_GridRenderer.SetExposure(exposure);
-}
-
-void CoreRenderer::ResetGamma(float gamma)
-{
-    m_ImRenderer.SetGamma(gamma);
-    m_CmpRenderer.SetGamma(gamma);
-    m_GridRenderer.SetGamma(gamma);
-}
-
-void CoreRenderer::ResetGain(float gain)
-{
-    m_ImRenderer.SetGain(gain);
-    m_CmpRenderer.SetGain(gain);
-    m_GridRenderer.SetGain(gain);
-}
-
-void CoreRenderer::ResetChannels(int mode)
-{
-    m_ImRenderer.SetChannelMode(mode);
-    m_CmpRenderer.SetChannelMode(mode);
-    m_GridRenderer.SetChannelMode(mode);
 }
 
 bool CoreRenderer::InitEngine()
