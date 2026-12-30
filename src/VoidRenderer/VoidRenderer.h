@@ -48,7 +48,7 @@ public:
     void ZoomToFit();
     float MinZoom() const;
     float MaxZoom() const;
-    float Zoom() const { return m_ImageA ? (float)width() / m_ImageA->width * m_ZoomFactor * 100 : 0.f; }
+    float Zoom() const { return m_ImageA ? (float)width() / m_ImageA->width * m_RenderMatrix.zoom * 100 : 50.f; }
 
     void SetRows(int rows);
     void SetColumns(int columns);
@@ -105,9 +105,6 @@ private: /* Members */
     Renderer::RenderMatrix m_RenderMatrix;
 
     bool m_Swiping;
-
-    float m_ZoomFactor;
-
     bool m_Pressed;
     bool m_Annotating;
     bool m_Ghosting;

@@ -23,12 +23,12 @@ VoidRenderer::VoidRenderer(QWidget* parent)
     , m_ImageA(nullptr)
     , m_ImageB(nullptr)
     , m_Swiping(false)
-    , m_ZoomFactor(1.f)
     , m_Pressed(false)
     , m_Annotating(false)
     , m_Ghosting(false)
 {
     setFocusPolicy(Qt::StrongFocus);
+    /// This is required for key presses when annotating
     installEventFilter(this);
 }
 
@@ -55,7 +55,7 @@ void VoidRenderer::Draw()
         const float w = m_RenderMatrix.compare == ComparisonMode::HORIZONTAL ? width() * 0.5f : width();
         const float h = m_RenderMatrix.compare == ComparisonMode::VERTICAL ? height() * 0.5f : height();
 
-        m_RenderMatrix.projections[0]   = ModelViewProjectionMat(m_ImageA, w, h, m_ZoomFactor, m_RenderMatrix.pan);
+        m_RenderMatrix.projections[0]   = ModelViewProjectionMat(m_ImageA, w, h, m_RenderMatrix.zoom, m_RenderMatrix.pan);
         m_RenderMatrix.inversions[0]    = glm::inverse(m_RenderMatrix.projections[0]);
 
         // Render Layers
@@ -72,7 +72,7 @@ void VoidRenderer::Draw()
         {
             if (m_ImageB)
             {
-                m_RenderMatrix.projections[1]   = ModelViewProjectionMat(m_ImageB, w, h, m_ZoomFactor, m_RenderMatrix.pan);
+                m_RenderMatrix.projections[1]   = ModelViewProjectionMat(m_ImageB, w, h, m_RenderMatrix.zoom, m_RenderMatrix.pan);
                 m_RenderMatrix.inversions[1]    = glm::inverse(m_RenderMatrix.projections[1]);
             }
 
@@ -219,32 +219,29 @@ void VoidRenderer::mouseMoveEvent(QMouseEvent* event)
 
     // Update the X and Y Coordinates for the mouse movements
     m_RenderStatus->SetMouseCoordinates(x, y);
-
-    // Fetch color values at the given point
-    float pixels[4] = { 0.f }; /* R G B A*/
     #if _QT6
-    glReadPixels(event->globalPosition().x(), height() - y + pos().y(), 1, 1, GL_RGBA, GL_FLOAT, pixels);
+    glReadPixels(event->globalPosition().x(), height() - y + pos().y(), 1, 1, GL_RGBA, GL_FLOAT, m_RenderStatus->Color());
     #else
-    glReadPixels(event->globalX(), height() - y + pos().y(), 1, 1, GL_RGBA, GL_FLOAT, pixels);
+    glReadPixels(event->globalX(), height() - y + pos().y(), 1, 1, GL_RGBA, GL_FLOAT, m_RenderStatus->Color());
     #endif // _QT6
 
-    /* Update the Pixel values on the Renderer Status bar */
-    m_RenderStatus->SetColourValues(pixels[0], pixels[1], pixels[2], pixels[3]);
+    // Update the Pixel values on the Renderer Status bar
+    m_RenderStatus->ResetColor();
 }
 
 void VoidRenderer::wheelEvent(QWheelEvent* event)
 {
     if (event->angleDelta().y() > 0)
     {
-        /* +ve or Zoom In */
-        m_ZoomFactor *= 1.1f;
-        m_ZoomFactor = std::min(m_ZoomFactor, MAX_ZOOM);
+        // +ve or Zoom In
+        m_RenderMatrix.zoom *= 1.1f;
+        m_RenderMatrix.zoom = std::min(m_RenderMatrix.zoom, MAX_ZOOM);
     }
     else
     {
-        /* Zoom out */
-        m_ZoomFactor *= 0.9091f;
-        m_ZoomFactor = std::max(m_ZoomFactor, MIN_ZOOM);
+        // Zoom out
+        m_RenderMatrix.zoom *= 0.9091f;
+        m_RenderMatrix.zoom = std::max(m_RenderMatrix.zoom, MIN_ZOOM);
     }
 
     emit zoomChanged(Zoom());
@@ -254,10 +251,7 @@ void VoidRenderer::wheelEvent(QWheelEvent* event)
 void VoidRenderer::keyPressEvent(QKeyEvent* event)
 {
     if (m_Annotating && Typing())
-    {
-        HandleAnnotationTyping(event);
-        return;
-    }
+        return HandleAnnotationTyping(event);
 
     BasicRenderWidget::keyPressEvent(event);
 }
@@ -360,7 +354,7 @@ void VoidRenderer::Compare(const FloatImage& a, const FloatImage& b, const Compa
     }
 
     if (m_ImageB)
-        m_RenderMatrix.imageRes[1]      = glm::vec2(static_cast<float>(m_ImageB->width), static_cast<float>(m_ImageB->height));
+        m_RenderMatrix.imageRes[1] = glm::vec2(static_cast<float>(m_ImageB->width), static_cast<float>(m_ImageB->height));
 
     Push(a, b);
 
@@ -374,7 +368,6 @@ void VoidRenderer::RenderGrid(const std::vector<FloatImage>& grid)
     // SetMessage("");
 
     m_RenderMatrix.compare = ComparisonMode::GRID;
-
     m_RenderStatus->SetRenderResolution(width(), height());
     update();
 }
@@ -413,14 +406,14 @@ void VoidRenderer::SetZoom(float zoom)
 {
     if (m_ImageA)
     {
-        m_ZoomFactor = float(m_ImageA->width) * zoom / (width() * 100);
+        m_RenderMatrix.zoom = float(m_ImageA->width) * zoom / (width() * 100);
         update();
     }
 }
 
 void VoidRenderer::ZoomToFit()
 {
-    m_ZoomFactor        = 1.f;
+    m_RenderMatrix.zoom = 1.f;
     m_RenderMatrix.pan  = {0.f, 0.f};
 
     emit zoomChanged(Zoom());
@@ -434,7 +427,7 @@ float VoidRenderer::MinZoom() const
 
 float VoidRenderer::MaxZoom() const
 {
-    return m_ImageA ? (float)width() / m_ImageA->width * MAX_ZOOM * 100 : 0.f;
+    return m_ImageA ? (float)width() / m_ImageA->width * MAX_ZOOM * 100 : 100.f;
 }
 
 void VoidRenderer::SetRows(int rows)
@@ -526,7 +519,6 @@ void VoidRenderer::SetAnnotationColor(const glm::vec3& color)
 void VoidRenderer::SetAnnotationColor(const QColor& color)
 {
     // This Renderer accepts colors normalized to 0.f - 1.f
-    // const glm::vec3 c = { color.red() / 255.f, color.green() / 255.f, color.blue() / 255.f };
     ResetAnnotationColor({ color.red() / 255.f, color.green() / 255.f, color.blue() / 255.f });
     ResetAnnotationCursor();
 }
