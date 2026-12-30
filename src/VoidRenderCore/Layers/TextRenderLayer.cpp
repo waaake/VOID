@@ -22,6 +22,7 @@ TextAnnotationsRenderLayer::TextAnnotationsRenderLayer()
     , m_UBoxProjection(-1)
     , m_UBoxMin(-1)
     , m_UBoxMax(-1)
+    , m_UResolution(-1)
     , m_Typing(false)
     , m_Color(1.f, 1.f, 1.f)
     , m_Size(40)
@@ -185,6 +186,7 @@ void TextAnnotationsRenderLayer::Initialize(Renderer::RenderMatrix* rm)
     m_UBoxProjection    = m_BoxShader.UniformLocation(Shader::u_mvp);
     m_UBoxMin           = m_BoxShader.UniformLocation(Shader::u_min);
     m_UBoxMax           = m_BoxShader.UniformLocation(Shader::u_max);
+    m_UResolution       = m_BoxShader.UniformLocation(Shader::u_resolution);
 }
 
 void TextAnnotationsRenderLayer::Render()
@@ -437,6 +439,7 @@ void TextAnnotationsRenderLayer::DrawTextbox()
     m_BoxShader.SetUniform(m_UBoxProjection, 1, false, m_RenderMatrix->projections[0]);
     m_BoxShader.SetUniform(m_UBoxMin, a.x, a.y);
     m_BoxShader.SetUniform(m_UBoxMax, b.x, b.y);
+    m_BoxShader.SetUniform(m_UResolution, 1, m_RenderMatrix->viewRes);
 
     glBindVertexArray(m_BoxVAO);
 

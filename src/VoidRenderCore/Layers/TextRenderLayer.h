@@ -85,6 +85,7 @@ private: /* Members */
     int m_UBoxProjection;
     int m_UBoxMin;
     int m_UBoxMax;
+    int m_UResolution;
 
     FT_Face m_Ft_Face;
 
