@@ -33,8 +33,8 @@ inline constexpr const char* u_swipe_x          = "u_swipe_x";
 inline constexpr const char* u_peel_factor      = "u_peel_factor";
 
 inline constexpr const char* u_thickness        = "uThickness";
-inline constexpr const char* u_min              = "uMin";
-inline constexpr const char* u_max              = "uMax";
+inline constexpr const char* u_min              = "u_min";
+inline constexpr const char* u_max              = "u_max";
 
 inline constexpr const char* u_resolution       = "u_resolution";
 inline constexpr const char* u_aspect_ratio     = "u_aspect_ratio";
