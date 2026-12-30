@@ -27,8 +27,10 @@ struct RenderMatrix
 
     glm::vec2 pan       = glm::vec2(0.f);
 
-    float pixelAspect;
+    float pixelAspect   = 1.f;
+
     float swipex        = 1.f;
+    float zoom          = 1.f;
 
     float exposure      = 0.f;
     float gamma         = 1.f;
