@@ -19,15 +19,13 @@ ImageComparisonRenderLayer::ImageComparisonRenderLayer()
     , m_IBO(0)
     , m_PBOIndexA(0)
     , m_PBOIndexB(0)
-    , m_TextureA(0)
-    , m_TextureB(0)
+    , m_Textures{0, 0}
 {
 }
 
 ImageComparisonRenderLayer::~ImageComparisonRenderLayer()
 {
-    glDeleteTextures(1, &m_TextureA);
-    glDeleteTextures(1, &m_TextureB);
+    glDeleteTextures(2, m_Textures);
 }
 
 void ImageComparisonRenderLayer::Reset()
@@ -57,8 +55,7 @@ void ImageComparisonRenderLayer::Initialize(Renderer::RenderMatrix* rm)
     m_Uniforms.swiper           = m_Shader.UniformLocation(Shader::u_swipe_x);
     m_Uniforms.peel             = m_Shader.UniformLocation(Shader::u_peel_factor);
 
-    glGenTextures(1, &m_TextureA);
-    glGenTextures(1, &m_TextureB);
+    glGenTextures(2, m_Textures);
 }
 
 void ImageComparisonRenderLayer::InitTextureA(const FloatImage& image)
@@ -68,7 +65,7 @@ void ImageComparisonRenderLayer::InitTextureA(const FloatImage& image)
     {
         glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_A[0]);
         glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
-    
+
         glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_A[1]);
         glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
     }
@@ -85,7 +82,7 @@ void ImageComparisonRenderLayer::InitTextureB(const FloatImage& image)
     {
         glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_B[0]);
         glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
-    
+
         glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_PBOs_B[1]);
         glBufferData(GL_PIXEL_UNPACK_BUFFER, image->Size(), nullptr, GL_STREAM_DRAW);
     }
@@ -101,7 +98,7 @@ void ImageComparisonRenderLayer::SetImageA(const FloatImage& image)
         return;
 
     // Bind the Generated texture for Render
-    glBindTexture(GL_TEXTURE_2D, m_TextureA);
+    glBindTexture(GL_TEXTURE_2D, m_Textures[0]);
     if (!m_BufferDesc[0].IsSameAs(image))
         InitTextureA(image);
 
@@ -127,7 +124,7 @@ void ImageComparisonRenderLayer::SetImageB(const FloatImage& image)
         return;
 
     // Bind the Generated texture for Render
-    glBindTexture(GL_TEXTURE_2D, m_TextureB);
+    glBindTexture(GL_TEXTURE_2D, m_Textures[1]);
     if (!m_BufferDesc[1].IsSameAs(image))
         InitTextureB(image);
 
@@ -244,10 +241,10 @@ bool ImageComparisonRenderLayer::PreDraw()
 void ImageComparisonRenderLayer::Draw()
 {
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, m_TextureA);
+    glBindTexture(GL_TEXTURE_2D, m_Textures[0]);
 
     glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, m_TextureB);
+    glBindTexture(GL_TEXTURE_2D, m_Textures[1]);
 
     m_Shader.SetUniform(m_Uniforms.texture[0], 0);
     m_Shader.SetUniform(m_Uniforms.texture[1], 1);

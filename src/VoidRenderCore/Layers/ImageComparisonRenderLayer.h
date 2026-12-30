@@ -53,9 +53,7 @@ private: /* Members */
     int m_PBOIndexA;
     int m_PBOIndexB;
 
-    /* Render Texture */
-    unsigned int m_TextureA;
-    unsigned int m_TextureB;
+    unsigned int m_Textures[2];
 
 private: /* Members */
     void InitTextureA(const FloatImage& image);
