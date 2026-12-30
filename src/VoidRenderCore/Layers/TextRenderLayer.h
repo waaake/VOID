@@ -70,7 +70,6 @@ private: /* Members */
     TextShaderProgram m_Shader;
     TextBoxShaderProgram m_BoxShader;
     std::string m_EditText;
-    // glm::mat4 m_Projection;
     Renderer::RenderMatrix* m_RenderMatrix;
 
     /* Array Buffers */

@@ -40,7 +40,6 @@ public:
     int GridRows() const { return m_GridRenderer.Rows(); }
     int GridColumns() const { return m_GridRenderer.Columns(); }
 
-    // void RenderImage();
     void RenderBg() { m_BgRenderer.Render(); }
     void RenderImage() { m_ImRenderer.Render(); }
     void RenderComparison(const Renderer::ComparisonMode& cmp);
