@@ -27,40 +27,44 @@ inline constexpr std::string_view s_FragmentShaderSrc = R"(
 in vec2 FragPos;
 out vec4 FragColor;
 
-uniform vec2 uMin;
-uniform vec2 uMax;
+uniform vec2 u_resolution;
+uniform vec2 u_min;
+uniform vec2 u_max;
 
-void main() {
-    float thickness = 0.004;
-    float dashsize  = 0.018;
+void main()
+{
+    const float thickness = 4.0;
+    const float dashsize = 14.0;
 
-    bool border = ( FragPos.x <= uMin.x + thickness ||
-                    FragPos.x >= uMax.x - thickness ||
-                    FragPos.y <= uMin.y + thickness ||
-                    FragPos.y >= uMax.y - thickness );
+    vec2 line = thickness / u_resolution;
+
+    float width  = u_max.x - u_min.x;
+    float height = u_max.y - u_min.y;
+
+    bool border =
+        FragPos.x <= u_min.x + line.x ||
+        FragPos.x >= u_max.x - line.x ||
+        FragPos.y <= u_min.y + line.y ||
+        FragPos.y >= u_max.y - line.y;
 
     if (!border)
         discard;
 
-    float width = uMax.x - uMin.x;
-    float height = uMax.y - uMin.y;
+    float x = FragPos.x - u_min.x;
+    float y = FragPos.y - u_min.y;
 
-    float x = FragPos.x - uMin.x;
-    float y = FragPos.y - uMin.y;
+    float position;
 
-    // position along the perimeter of the rect border
-    float position = 0.0;
-
-    if (FragPos.y <= uMin.y + thickness)
+    if (FragPos.y <= u_min.y + line.y)
         position = x;
-    else if (FragPos.x >= uMax.x - thickness)
+    else if (FragPos.x >= u_max.x - line.x)
         position = width + y;
-    else if (FragPos.y >= uMax.y - thickness)
+    else if (FragPos.y >= u_max.y - line.y)
         position = width + height + (width - x);
     else
         position = 2.0 * width + height + (height - y);
 
-    float pattern = mod(floor(position / dashsize), 2.0);
+    float pattern = mod(floor((position * u_resolution.x) / dashsize), 2.0);
     vec3 color = pattern < 1.0 ? vec3(1.0) : vec3(0.0);
 
     FragColor = vec4(color, 0.5);
