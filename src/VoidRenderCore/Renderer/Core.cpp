@@ -13,18 +13,18 @@
 
 VOID_NAMESPACE_OPEN
 
-void CoreRenderer::Init()
+void CoreRenderer::Init(Renderer::RenderMatrix* rm)
 {
     InitEngine();
-    m_BgRenderer.Initialize();
-    m_ImRenderer.Initialize();
-    m_CmpRenderer.Initialize();
-    m_SwipeRenderer.Initialize();
-    m_StrokeRenderer.Initialize();
-    m_GhostRenderer.Initialize();
-    m_TextRenderer.Initialize();
-    m_GridRenderer.Initialize();
-    m_GuidesRenderer.Initialize();
+    m_BgRenderer.Initialize(rm);
+    m_ImRenderer.Initialize(rm);
+    m_CmpRenderer.Initialize(rm);
+    m_SwipeRenderer.Initialize(rm);
+    m_StrokeRenderer.Initialize(rm);
+    m_GhostRenderer.Initialize(rm);
+    m_TextRenderer.Initialize(rm);
+    m_GridRenderer.Initialize(rm);
+    m_GuidesRenderer.Initialize(rm);
 }
 
 void CoreRenderer::ReinitShaders()
@@ -34,20 +34,20 @@ void CoreRenderer::ReinitShaders()
     m_GridRenderer.ReinitShaderProgram();
 }
 
-void CoreRenderer::RenderComparison(const Renderer::RenderMatrix& rm, const Renderer::ComparisonMode& cmp)
+void CoreRenderer::RenderComparison(const Renderer::ComparisonMode& cmp)
 {
-    m_CmpRenderer.Render(rm);
+    m_CmpRenderer.Render();
     if (cmp == Renderer::ComparisonMode::WIPE)
         m_SwipeRenderer.Render();
 }
 
-void CoreRenderer::RenderAnnotations(const Renderer::RenderMatrix& rm)
+void CoreRenderer::RenderAnnotations()
 {
-    m_StrokeRenderer.Render(rm);
-    m_TextRenderer.Render(rm);
+    m_StrokeRenderer.Render();
+    m_TextRenderer.Render();
 }
 
-void CoreRenderer::RenderOrnaments(const Renderer::RenderMatrix&)
+void CoreRenderer::RenderOrnaments()
 {
     m_SwipeRenderer.Render();
 }
@@ -55,6 +55,20 @@ void CoreRenderer::RenderOrnaments(const Renderer::RenderMatrix&)
 glm::mat4 CoreRenderer::ModelViewProjectionMat(FloatImage& image, float w, float h, float zoom, const glm::vec2& pan) const
 {
     const float aspect = w / h;
+    const float imgaspect = image->Aspect();
+
+    const glm::vec2 scale = (imgaspect > aspect) ? glm::vec2(1.f, aspect / imgaspect) : glm::vec2(imgaspect / aspect, 1.f);
+    glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(pan, 0.f));
+
+    model = glm::scale(model, glm::vec3(scale.x * zoom, scale.y * zoom, 1.f));
+    const glm::mat4 projection = glm::ortho(-1.f, 1.f, -1.f, 1.f);
+
+    return model * projection; // * unity view i.e. glm::mat4(1.f)
+}
+
+glm::mat4 CoreRenderer::ModelViewProjectionMat(FloatImage& image, const glm::vec2& resolution, const glm::vec2& pan, float zoom) const
+{
+    const float aspect = resolution.x / resolution.y;
     const float imgaspect = image->Aspect();
 
     const glm::vec2 scale = (imgaspect > aspect) ? glm::vec2(1.f, aspect / imgaspect) : glm::vec2(imgaspect / aspect, 1.f);
@@ -83,14 +97,6 @@ void CoreRenderer::Push(const FloatImage& a, const FloatImage& b)
     m_CmpRenderer.SetImageB(b);
 }
 
-void CoreRenderer::Push(const FloatImage& a, const FloatImage& b, const Renderer::ComparisonMode& cmp, const Renderer::BlendMode& blend)
-{
-    m_CmpRenderer.SetComparisonMode(cmp);
-    m_CmpRenderer.SetBlendMode(blend);
-    m_CmpRenderer.SetImageA(a);
-    m_CmpRenderer.SetImageB(b);
-}
-
 void CoreRenderer::DeleteAnnotation()
 {
     m_StrokeRenderer.DeleteAnnotation();
@@ -103,12 +109,6 @@ void CoreRenderer::Reset()
     m_CmpRenderer.Reset();
 }
 
-void CoreRenderer::SetSwipeX(float x)
-{
-    m_SwipeRenderer.SetSwipeX(x);
-    m_CmpRenderer.SetSwipeX(x);
-}
-
 void CoreRenderer::ResetAnnotationColor(const glm::vec3& color)
 {
     m_StrokeRenderer.SetColor(color);
@@ -119,34 +119,6 @@ void CoreRenderer::ResetAnnotationSize(float size)
 {
     m_StrokeRenderer.SetBrushSize(size);
     m_TextRenderer.SetFontSize(static_cast<size_t>(size));
-}
-
-void CoreRenderer::ResetExposure(float exposure)
-{
-    m_ImRenderer.SetExposure(exposure);
-    m_CmpRenderer.SetExposure(exposure);
-    m_GridRenderer.SetExposure(exposure);
-}
-
-void CoreRenderer::ResetGamma(float gamma)
-{
-    m_ImRenderer.SetGamma(gamma);
-    m_CmpRenderer.SetGamma(gamma);
-    m_GridRenderer.SetGamma(gamma);
-}
-
-void CoreRenderer::ResetGain(float gain)
-{
-    m_ImRenderer.SetGain(gain);
-    m_CmpRenderer.SetGain(gain);
-    m_GridRenderer.SetGain(gain);
-}
-
-void CoreRenderer::ResetChannels(int mode)
-{
-    m_ImRenderer.SetChannelMode(mode);
-    m_CmpRenderer.SetChannelMode(mode);
-    m_GridRenderer.SetChannelMode(mode);
 }
 
 bool CoreRenderer::InitEngine()

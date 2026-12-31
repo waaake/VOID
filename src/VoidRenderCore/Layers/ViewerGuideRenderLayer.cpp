@@ -8,16 +8,16 @@ VOID_NAMESPACE_OPEN
 
 ViewerGuideRenderLayer::ViewerGuideRenderLayer()
     : m_Guides(nullptr)
-    , m_Color(1.f, 1.f, 1.f, 1.f)
-    , m_Resolution(1920.0, 1080.0)
-    , m_Aspect(2.39f / 1.f)
+    , m_RenderMatrix(nullptr)
     , m_VAO(0)
     , m_VBO(0)
 {
 }
 
-void ViewerGuideRenderLayer::Initialize()
+void ViewerGuideRenderLayer::Initialize(Renderer::RenderMatrix* rm)
 {
+    m_RenderMatrix = rm;
+
     m_Shader.Initialize();
     SetupBuffers();
 
@@ -33,11 +33,8 @@ void ViewerGuideRenderLayer::Initialize()
     m_Uniforms.showTitleSafe    = m_Shader.UniformLocation(Shader::u_show_title_safe);
 }
 
-void ViewerGuideRenderLayer::Render(const Renderer::RenderMatrix& rm)
+void ViewerGuideRenderLayer::Render()
 {
-    m_Resolution.x = rm.width;
-    m_Resolution.y = rm.height;
-
     if (PreDraw())
         Draw();
     PostDraw();
@@ -77,7 +74,7 @@ bool ViewerGuideRenderLayer::PreDraw()
     glBindVertexArray(m_VAO);
     glEnableVertexAttribArray(0);
 
-    return (bool)m_Guides;
+    return (bool)m_Guides && (bool)m_RenderMatrix;
 }
 
 void ViewerGuideRenderLayer::Draw()
@@ -92,7 +89,7 @@ void ViewerGuideRenderLayer::Draw()
     {
         FrameGuide& f = m_Guides->guides[i];
 
-        m_Shader.SetUniform(m_Uniforms.resolution, 1, m_Resolution);
+        m_Shader.SetUniform(m_Uniforms.resolution, 1, m_RenderMatrix->viewRes);
         m_Shader.SetUniform(m_Uniforms.aspect, f.aspect.Ratio());
 
         m_Shader.SetUniform(m_Uniforms.color1, 1, color1);

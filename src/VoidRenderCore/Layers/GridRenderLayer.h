@@ -26,23 +26,16 @@ struct ImageData
     constexpr ImageData(int width, int height) : width(width), height(height) {}
 };
 
-class GridRenderLayer
+class VOID_API GridRenderLayer
 {
 public:
     GridRenderLayer();
     ~GridRenderLayer();
 
-    void Initialize();
+    void Initialize(Renderer::RenderMatrix* rm);
     void Reset();
 
     void SetImages(const std::vector<FloatImage>& images);
-
-    inline void SetExposure(const float exposure) { m_Exposure = exposure; }
-    inline void SetGamma(const float gamma) { m_Gamma = gamma; }
-    inline void SetGain(const float gain) { m_Gain = gain; }
-
-    inline void SetChannelMode(const int mode) { m_ChannelMode = mode; }
-    inline void SetChannelMode(const Renderer::ChannelMode& mode) { m_ChannelMode = static_cast<int>(mode); }
 
     void SetRows(int rows);
     void SetColumns(int columns);
@@ -51,19 +44,14 @@ public:
     inline int Columns() const { return m_Columns; }
 
     void ReinitShaderProgram();
-    void Render(const Renderer::RenderMatrix& rm);
+    void Render();
 
 private: /* Members */
-    Shader::ImageUniforms<1> m_Uniforms;
     std::vector<unsigned int> m_Textures;
     std::vector<ImageData> m_TexData;
     ImageShaderProgram m_Shader;
-
-    /* Render Attributes affecting how the image is displayed */
-    float m_Exposure;
-    float m_Gamma;
-    float m_Gain;
-    int m_ChannelMode;
+    Renderer::RenderMatrix* m_RenderMatrix;
+    Shader::ImageUniforms<1> m_Uniforms;
 
     float m_CellWidth, m_CellHeight;
     int m_Rows, m_Columns;

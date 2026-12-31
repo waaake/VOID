@@ -35,7 +35,10 @@ public:
 
     void SetRenderResolution(const int width, const int height);
     void SetMouseCoordinates(const int x, const int y);
-    void SetColourValues(const float r, const float g, const float b, const float a);
+    void SetColorValues(const float r, const float g, const float b, const float a);
+
+    float* Color() { return m_Color; }
+    void ResetColor() { SetColorValues(m_Color[0], m_Color[1], m_Color[2], m_Color[3]); }
 
 private: /* Members */
     QHBoxLayout* m_Layout;
@@ -62,6 +65,8 @@ private: /* Members */
     QLabel* m_GValue;
     QLabel* m_BValue;
     QLabel* m_AValue;
+
+    float m_Color[4];
 
 private: /* Methods */
     void Build();

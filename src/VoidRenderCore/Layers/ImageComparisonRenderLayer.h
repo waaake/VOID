@@ -15,60 +15,28 @@
 
 VOID_NAMESPACE_OPEN
 
-class ImageComparisonRenderLayer
+class VOID_API ImageComparisonRenderLayer
 {
 public:
     ImageComparisonRenderLayer();
     ~ImageComparisonRenderLayer();
 
-    void Initialize();
+    void Initialize(Renderer::RenderMatrix* rm);
 
     void Reset();
 
     void SetImageA(const FloatImage& image);
     void SetImageB(const FloatImage& image);
 
-    /* Set Attributes for Render */
-    inline void SetExposure(const float exposure) { m_Exposure = exposure; }
-    inline void SetGamma(const float gamma) { m_Gamma = gamma; }
-    inline void SetGain(const float gain) { m_Gain = gain; }
-
-    inline void SetChannelMode(const int mode) { m_ChannelMode = mode; }
-    inline void SetChannelMode(const Renderer::ChannelMode& mode) { m_ChannelMode = static_cast<int>(mode); }
-
-    inline void SetComparisonMode(const int mode) { m_ComparisonMode = mode; }
-    inline void SetComparisonMode(const Renderer::ComparisonMode& mode) { m_ComparisonMode = static_cast<int>(mode); }
-
-    inline void SetBlendMode(const int mode) { m_BlendMode = mode; }
-    inline void SetBlendMode(const Renderer::BlendMode& mode) { m_BlendMode = static_cast<int>(mode); }
-
-    inline float SwipeX() const { return m_SwipeX; }
-    inline void SetSwipeX(const float x) { m_SwipeX = x; }
-
-    float PeelFactor() const { return m_PeelFactor; }
-    void SetPeelFactor(float factor) { m_PeelFactor = factor; }
-
     void ReinitShaderProgram();
-    void Render(const Renderer::RenderMatrix& rm);
+    void Render();
 
 private: /* Members */
-    glm::mat4 m_Projection;
-    Shader::ImageUniforms<2> m_Uniforms;
-    Shader::BufferDesc m_BufferDesc[2];
-
-    /* Render Components */
     ImageComparisonShaderProgram m_Shader;
 
-    /* Render Attributes affecting how the image is displayed */
-    float m_Exposure;
-    float m_Gamma;
-    float m_Gain;
-    int m_ChannelMode;
-    int m_ComparisonMode;
-    int m_BlendMode;
-
-    float m_SwipeX;
-    float m_PeelFactor;
+    Shader::BufferDesc m_BufferDesc[2];
+    Shader::ImageUniforms<2> m_Uniforms;
+    Renderer::RenderMatrix* m_RenderMatrix;
 
     /**
      * Array and Buffer objects
@@ -85,9 +53,7 @@ private: /* Members */
     int m_PBOIndexA;
     int m_PBOIndexB;
 
-    /* Render Texture */
-    unsigned int m_TextureA;
-    unsigned int m_TextureB;
+    unsigned int m_Textures[2];
 
 private: /* Members */
     void InitTextureA(const FloatImage& image);
@@ -96,6 +62,7 @@ private: /* Members */
     bool PreDraw();
     void Draw();
     void PostDraw();
+    // float NormalizedSwipex(const glm::mat4& inverse, float width) const;
 };
 
 VOID_NAMESPACE_CLOSE

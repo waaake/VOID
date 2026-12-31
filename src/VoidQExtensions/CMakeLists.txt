@@ -12,6 +12,7 @@ set(SOURCES
     SpinBox.cpp
     Table.cpp
     Tooltip.cpp
+    Utility.cpp
     Window.cpp
 )
 

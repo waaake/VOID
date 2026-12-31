@@ -7,35 +7,27 @@
 /* Internal */
 #include "Definition.h"
 #include "Types.h"
+#include "VoidRenderCore/Renderer/Types.h"
 #include "VoidRenderCore/Internal/RenderTypes.h"
 #include "VoidRenderCore/Programs/SwiperShaderProgram.h"
 
 VOID_NAMESPACE_OPEN
 
-class SwipeRenderLayer
+class VOID_API SwipeRenderLayer
 {
 public:
     SwipeRenderLayer();
-
-    void Initialize();
-
-    inline float SwipeX() const { return m_SwipeX; }
-    void SetSwipeX(const float x);
-
-    inline float SwipeOffset() const { return m_Offset; }
-    inline void SetSwipeOffset(const float x) { m_Offset = x; }
+    void Initialize(Renderer::RenderMatrix* rm);
 
     void ReinitShaderProgram();
     void Render();
 
-private: /* Members */    
+private: /* Members */
     glm::mat4 m_Projection;
     glm::vec3 m_Color;
+    Renderer::RenderMatrix* m_RenderMatrix;
 
     SwiperShaderProgram m_Shader;
-
-    float m_SwipeX;
-    float m_Offset;
 
     unsigned int m_VAO;
     unsigned int m_VBO;

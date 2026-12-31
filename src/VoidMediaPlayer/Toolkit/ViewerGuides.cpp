@@ -13,6 +13,7 @@
 #include "VoidIconForge/IconForge.h"
 #include "VoidObjects/Viewer/Guides.h"
 #include "VoidQExtensions/Frame.h"
+#include "VoidQExtensions/Utility.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -46,7 +47,7 @@ void ViewerGuidesController::Setup()
     connect(m_GuidesButton, &QToolButton::clicked, this, [this]() -> void
     {
         const QSize s = m_GuidesSelector->sizeHint();
-		m_GuidesSelector->move(mapToGlobal(QPoint(-s.width() * 0.5, y() + height())));
+		Qtlity::Move(m_GuidesSelector, mapToGlobal(QPoint(-s.width() * 0.5, y() + height())));
         m_GuidesSelector->exec();
     });
     connect(m_GuidesSelector, &ViewerGuidesSelector::updated, this, [this]() -> void

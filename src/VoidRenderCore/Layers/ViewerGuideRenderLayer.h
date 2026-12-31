@@ -14,23 +14,20 @@
 
 VOID_NAMESPACE_OPEN
 
-class ViewerGuideRenderLayer
+class VOID_API ViewerGuideRenderLayer
 {
 public:
     ViewerGuideRenderLayer();
 
-    void Initialize();
+    void Initialize(Renderer::RenderMatrix* rm);
     void Reset(Renderer::ViewerGuides* guides) { m_Guides = guides; }
-    void Render(const Renderer::RenderMatrix& rm);
+    void Render();
 
 private:
     ViewerGuideShaderProgram m_Shader;
     Shader::ViewerGuideUniforms m_Uniforms;
     Renderer::ViewerGuides* m_Guides;
-
-    glm::vec4 m_Color;
-    glm::vec2 m_Resolution;
-    float m_Aspect;
+    Renderer::RenderMatrix* m_RenderMatrix;
 
     unsigned int m_VAO;
     unsigned int m_VBO;

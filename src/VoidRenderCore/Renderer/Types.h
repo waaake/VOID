@@ -6,10 +6,12 @@
 
 /* GLM */
 #include <glm/mat4x4.hpp>
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
 /* Internal */
 #include "Definition.h"
+#include "VoidRenderCore/Internal/RenderTypes.h"
 
 VOID_NAMESPACE_OPEN
 
@@ -17,29 +19,33 @@ namespace Renderer {
 
 struct RenderMatrix
 {
-    glm::mat4 projectionA;
-    glm::mat4 projectionB;
+    glm::mat4 projections[2];
+    glm::mat4 inversions[2]; // glm::inverse of the projections
 
-    float width;
-    float height;
-    float imageWidth;
-    float imageHeight;
-    float pixelAspect;
+    glm::vec2 imageRes[2];
+    glm::vec2 viewRes;
 
-    constexpr RenderMatrix()
-        : width(0.f), height(0.f), imageWidth(0.f), imageHeight(0.f), pixelAspect(1.f) {}
+    glm::vec2 pan       = glm::vec2(0.f);
 
-    constexpr RenderMatrix(const glm::mat4& proj, float w, float h)
-        : RenderMatrix(proj, proj, w, h, 0.f, 0.f, 1.f) {}
+    float pixelAspect   = 1.f;
 
-    constexpr RenderMatrix(const glm::mat4& proj, float w, float h, float imw, float imh)
-        : RenderMatrix(proj, proj, w, h, imw, imh, 1.f) {}
+    float swipex        = 1.f;
+    float zoom          = 1.f;
 
-    constexpr RenderMatrix(const glm::mat4& a, const glm::mat4 b, float w, float h, float imw, float imh, float pa)
-        : projectionA(a), projectionB(b), width(w), height(h), imageWidth(imw), imageHeight(imh), pixelAspect(pa) {}
+    float exposure      = 0.f;
+    float gamma         = 1.f;
+    float gain          = 1.f;
 
-    inline float ViewAspect() const { return (width / (height ? height : 1.f)); }
-    inline float ImageAspect() const { return (imageWidth / (imageHeight ? imageHeight : 1.f)) * pixelAspect; }
+    float peelFactor    = 0.5f;
+
+    ComparisonMode compare  = ComparisonMode::NONE;
+    BlendMode blend         = BlendMode::UNDER;
+    DrawType draw           = DrawType::NONE;
+    ChannelMode channels    = ChannelMode::RGBA;
+
+    inline float ViewAspect() const { return (viewRes.x / (viewRes.y ? viewRes.y : 1.f)); }
+    inline float ImageAspect() const { return (imageRes[0].x / (imageRes[0].y ? imageRes[0].y : 1.f)) * pixelAspect; }
+    inline float NormalizedSwipex() const { return swipex / viewRes.x; }
 };
 
 struct RenderBackground

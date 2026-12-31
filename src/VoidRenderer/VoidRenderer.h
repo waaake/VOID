@@ -48,7 +48,7 @@ public:
     void ZoomToFit();
     float MinZoom() const;
     float MaxZoom() const;
-    float Zoom() const { return m_ImageA ? (float)width() / m_ImageA->width * m_ZoomFactor * 100 : 0.f; }
+    float Zoom() const { return m_ImageA ? (float)width() / m_ImageA->width * m_RenderMatrix.zoom * 100 : 50.f; }
 
     void SetRows(int rows);
     void SetColumns(int columns);
@@ -72,7 +72,7 @@ public:
 
     void SetChannelMode(int mode);
 
-    // float PeelFactor() const { return CoreRenderer::PeelFactor(); }
+    float PeelFactor() const { return m_RenderMatrix.peelFactor; }
     void SetPeelFactor(float factor);
     void SetViewerGuides(Renderer::ViewerGuides* guides);
 
@@ -102,51 +102,17 @@ private: /* Members */
     FloatImage m_ImageB;
 
     SharedAnnotation m_Annotation;
-
     Renderer::RenderMatrix m_RenderMatrix;
-    glm::mat4 m_InverseProjection;
-
-    ComparisonMode m_CompareMode;
-    BlendMode m_BlendMode;
-    DrawType m_DrawType;
-
-    float m_SwipeX;
-    float m_SwipeOffet;
 
     bool m_Swiping;
-
-    float m_ZoomFactor;
-    float m_TranslateX, m_TranslateY;
-
     bool m_Pressed;
     bool m_Annotating;
     bool m_Ghosting;
     bool m_Fullscreen;
 
-    glm::vec2 m_Pan;
     _QPoint m_LastMouse;
 
 private: /* Methods */
-    /**
-     * Based on the Comparison Mode this returns the factor with which the width of the view is divided
-     * to get the correct aspect for the Rendering of the texture
-     * This is needed for Horizontal and Vertical Comparisons to retain the aspect when two (or more) textures
-     * are simultaneously played
-     */
-    inline float WidthDivisor() const
-    {
-        return (m_CompareMode == ComparisonMode::HORIZONTAL) ? 0.5f : 1.f;
-    }
-    inline float HeightDivisor() const
-    {
-        return (m_CompareMode == ComparisonMode::VERTICAL) ? 0.5f : 1.f;
-    }
-
-    /**
-     * Calculates the ModelViewProjection Matrix for the Image Texture
-     */
-    // void CalculateModelViewProjection();
-
     /**
      * @brief Applies inverse Projection tranformation to the Normalized x, y position
      * for the mouse to represent a point accurately in 2D world irrespective of the zoom
@@ -160,9 +126,9 @@ private: /* Methods */
      * 
      * @param normalized Normalized Device Converted Coordinates from the Mouse.x Mouse.y.
      */
-    inline glm::vec2 InverseWorldPoint(const glm::vec2& normalized) const
+    inline glm::vec2 InverseWorldPoint(const glm::mat4& inverse, const glm::vec2& normalized) const
     {
-        glm::vec4 worldCoord = m_InverseProjection * glm::vec4(normalized.x, normalized.y, 0.f, 1.f);
+        glm::vec4 worldCoord = inverse * glm::vec4(normalized.x, normalized.y, 0.f, 1.f);
         return glm::vec2(worldCoord.x, worldCoord.y);
     }
 

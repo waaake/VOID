@@ -34,39 +34,35 @@ class VOID_API CoreRenderer
 public:
     CoreRenderer() = default;
 
-    void Init();
+    void Init(Renderer::RenderMatrix* rm);
     void ReinitShaders();
 
-    float PeelFactor() const { return m_CmpRenderer.PeelFactor(); }
     int GridRows() const { return m_GridRenderer.Rows(); }
     int GridColumns() const { return m_GridRenderer.Columns(); }
 
-    // void RenderImage();
     void RenderBg() { m_BgRenderer.Render(); }
-    void RenderImage(const Renderer::RenderMatrix& rm) { m_ImRenderer.Render(rm); }
-    void RenderComparison(const Renderer::RenderMatrix&, const Renderer::ComparisonMode& cmp);
-    void RenderGrid(const Renderer::RenderMatrix& rm) { m_GridRenderer.Render(rm); }
-    void RenderAnnotations(const Renderer::RenderMatrix&);
-    void RenderGhosts(const Renderer::RenderMatrix& rm) { m_GhostRenderer.Render(rm); }
-    void RenderOrnaments(const Renderer::RenderMatrix&);
-    void RenderGuide(const Renderer::RenderMatrix& rm) { m_GuidesRenderer.Render(rm); }
+    void RenderImage() { m_ImRenderer.Render(); }
+    void RenderComparison(const Renderer::ComparisonMode& cmp);
+    void RenderGrid() { m_GridRenderer.Render(); }
+    void RenderAnnotations();
+    void RenderGhosts() { m_GhostRenderer.Render(); }
+    void RenderOrnaments();
+    void RenderGuide() { m_GuidesRenderer.Render(); }
 
 protected:
     glm::mat4 ModelViewProjectionMat(FloatImage& image, float w, float h, float zoom, const glm::vec2& pan) const;
+    glm::mat4 ModelViewProjectionMat(FloatImage& image, const glm::vec2& resolution, const glm::vec2& pan, float zoom) const;
     void Push(const std::vector<FloatImage>& images) { m_GridRenderer.SetImages(images); }
     void Push(const Renderer::SharedAnnotation& annotation);
     void Push(const Renderer::SharedAnnotationGhosts& ghosts) { m_GhostRenderer.Set(ghosts); }
     void Push(const FloatImage& a) { m_ImRenderer.SetImage(a); }
     void Push(const FloatImage& a, const FloatImage& b);
-    void Push(const FloatImage& a, const FloatImage& b, const Renderer::ComparisonMode& cmp, const Renderer::BlendMode& blend);
     void DeleteAnnotation();
     void Reset();
     void ResetGrid() { m_GridRenderer.Reset(); }
     void ResetBackground(const Renderer::RenderBackground& bg) { m_BgRenderer.Reset(bg); }
 
     bool Typing() const { return m_TextRenderer.Typing(); }
-    float SwipeX() const { return m_SwipeRenderer.SwipeX(); }
-    void SetSwipeX(float x);
 
     float BrushSize() const { return m_StrokeRenderer.BrushSize(); }
     glm::vec3 BrushColor() const { return m_StrokeRenderer.Color(); }
@@ -97,11 +93,6 @@ protected:
     bool HasAnnotation() const { return m_StrokeRenderer.HasAnnotation(); }
     bool HasGhosts() const { return m_GhostRenderer.HasGhosts(); }
 
-    void ResetExposure(float exposure);
-    void ResetGamma(float gamma);
-    void ResetGain(float gain);
-    void ResetChannels(int mode);
-    void ResetPeelFactor(float f) { m_CmpRenderer.SetPeelFactor(f); }
     void ResetGridRows(int rows) { m_GridRenderer.SetRows(rows); }
     void ResetGridColumns(int cols) { m_GridRenderer.SetColumns(cols); }
     void ResetGuides(Renderer::ViewerGuides* guides) { m_GuidesRenderer.Reset(guides); }

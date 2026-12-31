@@ -95,6 +95,7 @@ list(APPEND SOURCES
         ../VoidObjects/Sequence/Sequence.h
         ../VoidObjects/Sequence/Track.h
         ../VoidObjects/Sequence/TrackItem.h
+        ../VoidObjects/Viewer/Guides.h
         ../VoidQExtensions/Frame.h
         ../VoidQExtensions/Label.h
         ../VoidQExtensions/ProgressTask.h

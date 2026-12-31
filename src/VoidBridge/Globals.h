@@ -21,6 +21,7 @@ extern VOID_API bool g_AudioEnabled;
 
 VOID_API ColorEngine* ColorController();
 VOID_API ViewerGuideRegistry* GetViewerGuideRegistry();
+VOID_API void SetViewerGuideRegistry(ViewerGuideRegistry* reg);
 VOID_API void InitColorEngine(bool enable = true);
 VOID_API void SetFramerate(float rate);
 VOID_API float Framerate();

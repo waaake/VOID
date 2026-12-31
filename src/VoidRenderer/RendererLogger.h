@@ -16,11 +16,11 @@ namespace Renderer {
 
 enum class VOID_API LogLevel
 {
-    NONE,
-    INFO,
-    WARNING,
-    ERROR,
-    CRITICAL
+    L_NONE,
+    L_INFO,
+    L_WARNING,
+    L_ERROR,
+    L_CRITICAL
 };
 
 } // namespace Renderer

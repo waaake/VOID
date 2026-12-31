@@ -46,6 +46,7 @@ if (WIN32)
         ../VoidObjects/Media/MediaClip.h
         ../VoidObjects/Models/TagModel.h
         ../VoidObjects/Preferences/Preferences.h
+        ../VoidObjects/Viewer/Guides.h
         ../VoidPreferences/PreferencesUI.h
         ../VoidQExtensions/Frame.h
         ../VoidQExtensions/Label.h

@@ -27,7 +27,7 @@ VoidMainWindow::VoidMainWindow(QWidget* parent)
     setAttribute(Qt::WA_QuitOnClose);
 
     m_GuidesRegistry = new ViewerGuideRegistry;
-    EngineGlobals::g_ViewerGuideRegistry = m_GuidesRegistry;
+    EngineGlobals::SetViewerGuideRegistry(m_GuidesRegistry);
 
     Build();
     Connect();

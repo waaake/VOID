@@ -10,7 +10,7 @@
 
 VOID_NAMESPACE_OPEN
 
-class ImageComparisonShaderProgram : public ShaderProgram
+class VOID_API ImageComparisonShaderProgram : public ShaderProgram
 {
 public:
     // ImageComparisonShaderProgram() = default;

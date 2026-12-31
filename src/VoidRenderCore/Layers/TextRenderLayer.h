@@ -29,12 +29,12 @@
 
 VOID_NAMESPACE_OPEN
 
-class TextAnnotationsRenderLayer
+class VOID_API TextAnnotationsRenderLayer
 {
 public:
     TextAnnotationsRenderLayer();
 
-    void Initialize();
+    void Initialize(Renderer::RenderMatrix* rm);
     void Begin(const glm::vec2& position);
     void Type(const std::string& text);
     void Backspace();
@@ -47,7 +47,7 @@ public:
     void MoveCaretRight();
     void MoveCaretEnd();
 
-    void Render(const Renderer::RenderMatrix& rm);
+    void Render();
     
     inline void DeleteAnnotation() { m_Annotation = nullptr; }
     inline void SetAnnotation(const Renderer::SharedAnnotation& annotation) { m_Annotation = annotation; }
@@ -70,7 +70,7 @@ private: /* Members */
     TextShaderProgram m_Shader;
     TextBoxShaderProgram m_BoxShader;
     std::string m_EditText;
-    glm::mat4 m_Projection;
+    Renderer::RenderMatrix* m_RenderMatrix;
 
     /* Array Buffers */
     unsigned int m_VAO;
@@ -85,6 +85,7 @@ private: /* Members */
     int m_UBoxProjection;
     int m_UBoxMin;
     int m_UBoxMax;
+    int m_UResolution;
 
     FT_Face m_Ft_Face;
 

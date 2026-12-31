@@ -15,11 +15,13 @@ inline constexpr std::string_view s_VertexShaderSrc = R"(
 layout (location = 0) in vec2 position;
 layout (location = 1) in vec2 v_TexCoord;
 
-uniform mat4 uMVP;
+// uniform mat4 u_projection_a;
 out vec2 TexCoord;
 
 void main() {
-    gl_Position = uMVP * vec4(position, 0.0, 1.0);
+    // gl_Position = u_projection_a * vec4(position, 0.0, 1.0);
+
+    gl_Position = vec4(position, 0.0, 1.0);
     TexCoord = v_TexCoord;
 }
 )";
@@ -43,225 +45,159 @@ uniform float gain;
 uniform int channelMode;
 
 // Comparison
-uniform int comparisonMode;
-uniform int blendMode;
+uniform int u_comparison_mode;
+uniform int u_blend_mode;
 
 // Swipe
-uniform float swipeX;
+uniform float u_swipe_x;
+uniform float u_peel_factor;
 
-// Onion Skin
-uniform float peelFactor;
+uniform mat4 u_inverse_projection_a;
+uniform mat4 u_inverse_projection_b;
 
-// Input Colorspace
-// uniform int inputColorSpaceA;
-// uniform int inputColorSpaceB;
+// float normalized_swipex(float x, mat4 inverse_projection)
+// {
+//     float ndx = x * 2.0 - 1.0;
+//     vec4 local_pos = inverse_projection * vec4(ndx, 0.0, 0.0, 1.0);
+//     return (local_pos.x / local_pos.w + 1.0) * 0.5;
+// }
 
-float Rec709ToLinear(float value)
+vec2 calculate_uv_coord(vec2 tex_coord, mat4 inverse_projection)
 {
-    return (value <= 0.081) ? value / 4.5 : pow((value + 0.099) / 1.099, 1.0 / 0.45);
+    // We'd want our tex coord to be in device coords
+    vec2 ndc = tex_coord * 2.0 - 1.0;
+    vec4 local_pos = inverse_projection * vec4(ndc, 0.0, 1.0);
+    return (local_pos.xy / local_pos.w + 1.0) * 0.5;
 }
 
-float SRGBToLinear(float value)
+vec4 sample_texture(vec2 tex_coord, mat4 inverse_projection, sampler2D tex_sampler)
 {
-    return (value <= 0.04045) ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4);
+    vec2 uv = calculate_uv_coord(tex_coord, inverse_projection);
+    if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0))))
+    {
+        return texture(tex_sampler, uv);
+    }
+    
+    return vec4(0.0);
 }
 
-float LogCToLinear(float value)
+vec4 invert_add(vec4 color_a, vec4 color_b)
 {
-    // Defined Constants
-    float cut = 0.149;
-    float offset = 0.385;
-    float gain = 5.555556;
-    float linearOffset = 0.0928;
-    float slope = 5.367655;
-
-    return (value < cut) ? ( value - linearOffset ) / slope : (pow(10.f, (value - offset)) - 1) / gain;
-}
-
-vec3 inverseRec709(vec3 c)
-{
-    vec3 linear;
-
-    linear.r = Rec709ToLinear(c.r);
-    linear.g = Rec709ToLinear(c.g);
-    linear.b = Rec709ToLinear(c.b);
-
-    return linear;
-}
-
-vec3 inverseSRGB(vec3 c)
-{
-    vec3 linear;
-
-    linear.r = SRGBToLinear(c.r);
-    linear.g = SRGBToLinear(c.g);
-    linear.b = SRGBToLinear(c.b);
-
-    return linear;
-}
-
-vec3 inverseLogC(vec3 c)
-{
-    vec3 linear;
-
-    linear.r = LogCToLinear(c.r);
-    linear.g = LogCToLinear(c.g);
-    linear.b = LogCToLinear(c.b);
-
-    return linear;
-}
-
-// Converts into Linear Colorspace from the input colorspace
-// Returns the converted vec4 color
-vec4 Linearize(vec4 color, int colorspace)
-{
-    // No Conversion as the Colorspace is already Linear
-    if (colorspace == 0)                                    // Linear
-        return color;
-    else if (colorspace == 1)                               // Rec.709
-        return vec4(inverseRec709(color.rgb), color.a);
-    else if (colorspace == 2)                               // standard RGB
-        return vec4(inverseSRGB(color.rgb), color.a);
-    else if (colorspace == 4)                               // LogC
-        return vec4(inverseLogC(color.rgb), color.a);
-
-    // Default
-    return color;
+    // In case we don't have any alpha on the color -- it's going to be the default outcolor that we have
+    float alpha = max(color_a.a, color_b.a);
+    return vec4(clamp((1 - color_a.rgb) + color_b.rgb, 0.0, 1.0), alpha);
 }
 
 // OCIO SHADER PLACEHOLDER //
 
 void main() {
-    // Out Color
-    vec4 color = vec4(1.f);
-
-    // Texture pixel values from the buffers
-    // Ensure we have linear output depending on the input colorspaces for each of the texture
-    // Linearize not needed anymore as VOID now ensures the image data to the shader is in Linear working space
-    // vec4 colorA = Linearize(texture(uTexture, TexCoord), inputColorSpaceA);
-    // vec4 colorB = Linearize(texture(uTextureB, TexCoord), inputColorSpaceB);
-    vec4 colorA = texture(uTexture, TexCoord);
-    vec4 colorB = texture(uTextureB, TexCoord);
+    // Out Color -- default
+    vec4 color = vec4(0.f);
 
     // Clamped swipe to Texture Coordinates
-    float swipe = clamp(swipeX, 0.0, 1.0);
+    float swipe = clamp(u_swipe_x, 0.0, 1.0);
 
-    // The Comparison mode Decides if we're displaying A Buffer or B or a Swipe Comparison
-    // 0 indicates No Comparison (OFF state for Compare Mode)
-    // 1 indicates Wipe (The swipe determines what pixels to read from A and what from B)
-    // 2 indicates Stack (full pixels be it from A or B)
-    // 3 indicates Horizontal Stacking ([Texture A] [Texture B])
-    // 4 indicates Vertical Stacking
-    // ( [Texture A]
-    //   [Texture B] )
-    if (comparisonMode == 0)
+    if (u_comparison_mode > 2)
     {
-        // The Color will always be the Primary Buffer (A or B in renderer terms)
-        color = colorA;
-    }
-    else if (comparisonMode == 1)
-    {
-        // Outcolor considers blend mode
-        // Two Blend Modes work with Wipe
-        switch (blendMode)
+        if (u_comparison_mode == 3)
         {
-            case 0: // A Under B
-                if (TexCoord.x < swipe)
-                    color = colorB;
-                else
-                    color = colorA;
-    
-                break;
-            case 1: // A Over B
-            default:
-                if (TexCoord.x < swipe)
-                    color = colorA;
-                else
-                    color = colorB;
-        }
-    }
-    else if (comparisonMode == 2)
-    {
-        // Outcolor based on blend mode
-        switch (blendMode)
-        {
-            case 0: // A Under B
-                color = colorB;
-                break;
-            case 1: // A Over B
-                color = colorA;
-                break;
-            case 2: // Onion Peel
-                color = mix(colorA, colorB, peelFactor * colorB.a);
-                break;
-            case 3: // Minus
-                color = vec4(max(colorA.rgb - colorB.rgb, 0.0), 1.0);
-                break;
-            case 4: // Difference
-                color = vec4(abs(colorA.rgb - colorB.rgb), 1.0);
-                break;
-            case 5: // Invert & Add
-                color = vec4(clamp((1 - colorA.rgb) + colorB.rgb, 0.0, 1.0), 1.0);
-                break;
-            default:
-                color = colorA; 
-        }
-    }
-    else if (comparisonMode == 3)
-    {
-        // Outcolor uses both textures (Left side is Texture A | Right Side is Texture B)
-        // Split by half (0.5)
-        if (TexCoord.x < 0.5)
-        {
-            // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
-            // [0.0, 0.5] when multiplied gives [0.0 - 1.0]
-            vec2 texCoordA = vec2(TexCoord.x * 2.0, TexCoord.y);
-
-            // Fetch the color from the calculated Texture Coordinate
-            // Not needed anymore as VOID now ensures the image data to the shader is in Linear working space
-            // color = Linearize(texture(uTexture, texCoordA), inputColorSpaceA);
-            color = texture(uTexture, texCoordA);
+            // Outcolor uses both textures (Left side is Texture A | Right Side is Texture B)
+            // Split by half (0.5)
+            if (TexCoord.x < 0.5)
+            {
+                // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
+                // [0.0, 0.5] when multiplied gives [0.0 - 1.0]
+                vec2 texCoordA = vec2(TexCoord.x * 2.0, TexCoord.y);
+                color = sample_texture(texCoordA, u_inverse_projection_a, uTexture);
+            }
+            else if (TexCoord.x >= 0.5)
+            {
+                // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
+                // [0.5, 1.0] when multiplied gives [0.0 - 1.0] effectively covering entire device coordinates
+                vec2 texCoordB = vec2((TexCoord.x - 0.5) * 2.0, TexCoord.y);
+                color = sample_texture(texCoordB, u_inverse_projection_b, uTextureB);
+            }
         }
         else
         {
-            // Multiply the x of the TexCoord by 2 to cover off the entire screen worth of pixels (fragments)
-            // [0.5, 1.0] when multiplied gives [0.0 - 1.0] effectively covering entire device coordinates
-            vec2 texCoordB = vec2((TexCoord.x - 0.5) * 2.0, TexCoord.y);
-
-            // Fetch the color from the calculated Texture Coordinate
-            // Not needed anymore as VOID now ensures the image data to the shader is in Linear working space
-            // color = Linearize(texture(uTextureB, texCoordB), inputColorSpaceB);
-            color = texture(uTextureB, texCoordB);
+            // Outcolor uses both textures (Top is Texture A | Bottom is Texture B)
+            // Split Height by half (0.5)
+            if (TexCoord.y < 0.5)
+            {
+                // The Top Half of the screen
+                // When Multiplied gives the y range as [0.0 - 1.0]
+                vec2 texCoordA = vec2(TexCoord.x, TexCoord.y * 2.0);
+                color = sample_texture(texCoordA, u_inverse_projection_a, uTexture);
+            }
+            else if (TexCoord.y >= 0.5)
+            {   
+                // The Bottom Half of the screen
+                // When Multiplied gives the y range as [0.0 - 1.0]
+                vec2 texCoordB = vec2(TexCoord.x, (TexCoord.y - 0.5) * 2.0);
+                color = sample_texture(texCoordB, u_inverse_projection_b, uTextureB);
+            }
         }
     }
     else
     {
-        // Outcolor uses both textures (Top is Texture A | Bottom is Texture B)
-        // Split Height by half (0.5)
-        if (TexCoord.y < 0.5)
+        vec4 colorA = sample_texture(TexCoord, u_inverse_projection_a, uTexture);
+        vec4 colorB = sample_texture(TexCoord, u_inverse_projection_b, uTextureB);
+    
+        if (u_comparison_mode == 0)
         {
-            // The Top Half of the screen
-            // When Multiplied gives the y range as [0.0 - 1.0]
-            vec2 texCoordA = vec2(TexCoord.x, TexCoord.y * 2.0);
-
-            // Not needed anymore as VOID now ensures the image data to the shader is in Linear working space
-            // color = Linearize(texture(uTexture, texCoordA), inputColorSpaceA);
-            color = texture(uTexture, texCoordA);
+            color = colorA;
         }
-        else
-        {   
-            // The Bottom Half of the screen
-            // When Multiplied gives the y range as [0.0 - 1.0]
-            vec2 texCoordB = vec2(TexCoord.x, (TexCoord.y - 0.5) * 2.0);
-
-            // Not needed anymore as VOID now ensures the image data to the shader is in Linear working space
-            // color = Linearize(texture(uTextureB, texCoordB), inputColorSpaceB);
-            color = texture(uTextureB, texCoordB);
+    
+        else if (u_comparison_mode == 1)
+        {
+            // Outcolor considers blend mode
+            // Two Blend Modes work with Wipe
+            switch (u_blend_mode)
+            {
+                case 0: // A Under B
+                    if (TexCoord.x < swipe)
+                        color = colorB;
+                    else
+                        color = colorA;
+        
+                    break;
+                case 1: // A Over B
+                default:
+                    if (TexCoord.x < swipe)
+                        color = colorA;
+                    else
+                        color = colorB;
+            }
+        }
+        else if (u_comparison_mode == 2)
+        {
+            // Outcolor based on blend mode
+            switch (u_blend_mode)
+            {
+                case 0: // A Under B
+                    color = colorB;
+                    break;
+                case 1: // A Over B
+                    color = colorA;
+                    break;
+                case 2: // Onion Peel
+                    color = mix(colorA, colorB, u_peel_factor * colorB.a);
+                    break;
+                case 3: // Minus
+                    color = vec4(max(colorA.rgb - colorB.rgb, 0.0), 1.0);
+                    break;
+                case 4: // Difference
+                    color = vec4(abs(colorA.rgb - colorB.rgb), 1.0);
+                    break;
+                case 5: // Invert & Add
+                    // color = vec4(clamp((1 - colorA.rgb) + colorB.rgb, 0.0, 1.0), 1.0);
+                    color = invert_add(colorA, colorB);
+                    break;
+                default:
+                    color = colorA; 
+            }
         }
     }
-
-    // By Now we know the pixel color which will be finally rendered
-    // Next are the adjustments for exposure and color
 
     // Once the pixel is converted to linear color space
     // Add the viewer transform to that linear pixel

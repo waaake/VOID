@@ -33,6 +33,7 @@ void ColorWidget::SetColor(const QColor& color)
 
 RendererStatusBar::RendererStatusBar(QWidget* parent)
     : QWidget(parent)
+    , m_Color{ 0.f }
 {
     Build();
     setFixedHeight(30);
@@ -131,7 +132,7 @@ void RendererStatusBar::SetMouseCoordinates(const int x, const int y)
     m_YValue->setText(QString::number(y));
 }
 
-void RendererStatusBar::SetColourValues(const float r, const float g, const float b, const float a)
+void RendererStatusBar::SetColorValues(const float r, const float g, const float b, const float a)
 {
     m_RValue->setText(QString::number(r, 'f', 5));
     m_GValue->setText(QString::number(g, 'f', 5));
