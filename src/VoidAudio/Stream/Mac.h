@@ -34,6 +34,11 @@ public:
     bool Muted() const { return m_Volume == 0; }
 
     double Latency() const;
+    uint32_t QueuedSamples() const
+    {
+        std::lock_guard<std::mutex> lock(m_Mutex);
+        return static_cast<uint32_t>(m_Samples.size());
+    }
 
 private:
     int m_Samplerate, m_Channels;
