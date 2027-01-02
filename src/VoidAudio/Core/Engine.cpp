@@ -17,6 +17,12 @@
 
 VOID_NAMESPACE_OPEN
 
+namespace {
+
+inline constexpr uint32_t MAX_QUEUED_SAMPLES = 1024;
+
+} // namespace
+
 AudioEngine::AudioEngine()
 {
     #if defined(_VOID_PLATFORM_LINUX)
@@ -56,6 +62,11 @@ void AudioEngine::Play(const SharedFrameAudio& buffer)
     /// There's no point (atleast what I think) in pushing samples, multiplying everything by 0 and then copying
     /// them onto the dervice buffer if we're muted, so better return from here
     if (m_AudioStream->Muted() || !buffer || buffer->Empty())
+        return;
+
+    /// This ensures we don't queue too many samples for playback at once,
+    /// Which may lead to a latency against the current video frame being displayed...
+    if (m_AudioStream->QueuedSamples() > MAX_QUEUED_SAMPLES)
         return;
 
     // VOID_LOG_INFO("Writing {} bytes with {} samplecount", buffer->Bytes(), buffer->samplecount);
