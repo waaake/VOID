@@ -33,9 +33,10 @@ public:
     bool Muted() const { return m_Volume == 0; }
 
     double Latency() const;
+    uint32_t QueuedSamples() const { return 0; } // Is blocking-call and we read from the same memory, overwritten everytime
 
 private:
-    std::vector<float> m_InternalBuffer;
+    std::vector<float> m_Buffer;
     pa_sample_spec m_SampleSpec;
     pa_simple* m_Stream;
     float m_Volume;

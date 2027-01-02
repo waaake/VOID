@@ -71,12 +71,12 @@ bool AudioStream::WriteSamples(const void* data, std::size_t bytes, int samples)
         return false;
 
     std::size_t count = bytes / sizeof(float);
-    m_InternalBuffer.resize(count);
-    Process(static_cast<const float*>(data), m_InternalBuffer.data(), count);
+    m_Buffer.resize(count);
+    Process(static_cast<const float*>(data), m_Buffer.data(), count);
 
     int error;
     // if (pa_simple_write(m_Stream, data, bytes, &error) < 0)
-    if (pa_simple_write(m_Stream, static_cast<void*>(m_InternalBuffer.data()), bytes, &error) < 0)
+    if (pa_simple_write(m_Stream, static_cast<void*>(m_Buffer.data()), bytes, &error) < 0)
     {
         VOID_LOG_ERROR("AudioStream: Unable to write samples: {0}", pa_strerror(error));
         return false;
