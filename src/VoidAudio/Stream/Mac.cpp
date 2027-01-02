@@ -113,6 +113,13 @@ double AudioStream::Latency() const
     return 0.0;
 }
 
+uint32_t AudioStream::QueuedSamples()
+{
+    std::lock_guard<std::mutex> lock(m_Mutex);
+    return static_cast<uint32_t>(m_Samples.size());
+    // return 0;
+}
+
 void AudioStream::ApplyVolume(const float* source, float* dest, std::size_t count)
 {
     for (std::size_t i = 0; i < count; ++i)
