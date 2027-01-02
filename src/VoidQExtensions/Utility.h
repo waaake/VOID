@@ -15,7 +15,7 @@ namespace Qtlity {
 ///     bounds when doing so. Ensures that the widget is moved within the bounds of the screen.
 /// @param widget Widget to move.
 /// @param position Where to move.
-void Move(QWidget* widget, const QPoint& position);
+void VOID_API Move(QWidget* widget, const QPoint& position);
 
 } // namespace Qtlity
 
