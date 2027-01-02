@@ -19,7 +19,7 @@ VOID_NAMESPACE_OPEN
 
 namespace {
 
-inline constexpr uint32_t MAX_QUEUED_SAMPLES = 1024;
+inline constexpr uint32_t MAX_QUEUED_SAMPLES = 2048;
 
 } // namespace
 
@@ -64,16 +64,23 @@ void AudioEngine::Play(const SharedFrameAudio& buffer)
     if (m_AudioStream->Muted() || !buffer || buffer->Empty())
         return;
 
+    std::size_t size = buffer->Size();
+    const std::size_t queued = static_cast<std::size_t>(m_AudioStream->QueuedSamples());
+
     /// This ensures we don't queue too many samples for playback at once,
     /// Which may lead to a latency against the current video frame being displayed...
-    if (m_AudioStream->QueuedSamples() > MAX_QUEUED_SAMPLES)
-        return;
+    if (queued > MAX_QUEUED_SAMPLES)
+    {
+        std::size_t diff = queued - MAX_QUEUED_SAMPLES;
+        size -= diff;
+        // return;
+    }
 
     // VOID_LOG_INFO("Writing {} bytes with {} samplecount", buffer->Bytes(), buffer->samplecount);
     #if defined(_VOID_PLATFORM_LINUX)
     m_AudioStream->WriteSamples(buffer->Data(), buffer->Bytes(), buffer->samplecount);
     #else
-    m_AudioStream->WriteSamples(buffer->Data(), buffer->Size(), buffer->samplecount);
+    m_AudioStream->WriteSamples(buffer->Data(), size, buffer->samplecount);
     #endif
 }
 
